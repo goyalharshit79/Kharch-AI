@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare } from 'lucide-react';
+import AssistantSidebar from './AssistantSidebar.jsx';
+import clsx from 'clsx';
+
+export default function Layout() {
+  const location = useLocation();
+  const isProfile = location.pathname === '/profile';
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+
+  const navItems = [
+    { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { to: '/ledger', icon: ReceiptText, label: 'The Ledger' },
+    { to: '/intelligence', icon: BrainCircuit, label: 'Intelligence' },
+    { to: '/profile', icon: Settings, label: 'Settings' },
+  ];
+
+  return (
+    <div className="h-screen flex flex-col overflow-hidden bg-background-light text-text-main">
+      {/* Top Navigation */}
+      <nav className="h-[72px] w-full bg-surface border-b-2 border-pure-black flex items-center justify-between px-4 md:px-8 shrink-0 z-40">
+        <div className="flex items-center gap-4 md:gap-12">
+          {/* Mobile Menu Toggle */}
+          <button 
+            className="lg:hidden text-pure-black"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X /> : <Menu />}
+          </button>
+
+          {/* Brand / User Profile */}
+          <div className="flex items-center gap-3">
+            <div 
+              className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8 md:size-10 grayscale border border-border-color" 
+              style={{ backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCGCtRC8ydSO51dIlWIRy2v-qbJsDqrgEsfD3gPKsioyAOTCId4s4bEoSCm4xgCMe_7k--Nvzld3j9qpd8w0vGzLkNhZgp5D-p5RF7OyRvsWaZnioLelEIC4IDqIQSYGxAXyuAWH8rb8GnGWjyoTxjGetxXldKjSTWmMZzmYsGxrp8nfhgbYJq_rorcGkZXyQEU0FFalUUta2CQl84Fk0-QnRL86zWY2fBQkLF1Z8-FFUkTkqdZECUNpQZOjR0PD3LTJGvbpXEV1Qaf")' }}
+            ></div>
+            <div className="flex flex-col">
+              <h1 className="text-pure-black text-sm md:text-base font-display font-medium leading-tight">Editorial Executive</h1>
+              <p className="text-text-muted text-[8px] md:text-[10px] uppercase tracking-widest font-medium">Command Center</p>
+            </div>
+          </div>
+
+          {/* Desktop Nav Links */}
+          <div className="hidden lg:flex items-center gap-1">
+            {navItems.map((item) => (
+              <NavLink 
+                key={item.to}
+                to={item.to} 
+                className={({ isActive }) => clsx(
+                  "flex items-center gap-2 px-4 py-2 transition-colors group border",
+                  isActive ? "bg-pure-black text-surface border-pure-black" : "text-text-main hover:bg-background-light border-transparent"
+                )}
+              >
+                <item.icon className="w-[18px] h-[18px] group-hover:text-pure-black transition-colors" />
+                <span className="text-xs uppercase tracking-wider font-semibold">{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:block text-[10px] text-text-muted font-mono uppercase tracking-tighter">
+            System Status: <span className="text-primary font-bold">Online</span>
+          </div>
+          {/* Mobile Assistant Toggle */}
+          {!isProfile && (
+            <button 
+              className="lg:hidden text-pure-black p-2"
+              onClick={() => setIsAssistantOpen(!isAssistantOpen)}
+            >
+              <MessageSquare className="w-6 h-6" />
+            </button>
+          )}
+        </div>
+      </nav>
+
+      {/* Mobile Nav Menu */}
+      {isMobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 top-[72px] bg-surface z-50 p-4 flex flex-col gap-2">
+          {navItems.map((item) => (
+            <NavLink 
+              key={item.to}
+              to={item.to} 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={({ isActive }) => clsx(
+                "flex items-center gap-4 p-4 transition-colors border-b border-border-color",
+                isActive ? "bg-primary/10 text-pure-black font-bold" : "text-text-main"
+              )}
+            >
+              <item.icon className="w-6 h-6" />
+              <span className="text-sm uppercase tracking-widest">{item.label}</span>
+            </NavLink>
+          ))}
+        </div>
+      )}
+
+      {/* Lower Layout Wrapper */}
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* Main Content Area */}
+        <main className="flex-1 flex flex-col h-full bg-surface relative overflow-hidden">
+          <Outlet />
+        </main>
+
+        {/* Persistent AI Chatbot - Desktop */}
+        {!isProfile && (
+          <div className={clsx(
+            "fixed lg:relative inset-0 lg:inset-auto z-50 lg:z-20 lg:flex transition-transform duration-300",
+            isAssistantOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0",
+            !isAssistantOpen && "hidden lg:flex"
+          )}>
+            {/* Mobile Overlay */}
+            <div 
+              className="lg:hidden absolute inset-0 bg-black/20 backdrop-blur-sm"
+              onClick={() => setIsAssistantOpen(false)}
+            />
+            <div className="relative ml-auto h-full w-[320px] bg-surface shadow-2xl lg:shadow-none">
+              <AssistantSidebar onClose={() => setIsAssistantOpen(false)} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
