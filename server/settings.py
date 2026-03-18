@@ -1,0 +1,40 @@
+"""
+Centralized configuration for the ExecutiveEdge backend.
+All environment variables and app-wide settings live here.
+"""
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+# --- App ---
+ENV: str = os.getenv("ENV", "development")
+DEBUG: bool = ENV != "production"
+APP_TITLE: str = "ExecutiveEdge API"
+APP_VERSION: str = "2.0.0"
+
+# --- Server ---
+HOST: str = os.getenv("HOST", "0.0.0.0")
+PORT: int = int(os.getenv("PORT", "8000"))
+ALLOWED_ORIGINS: list[str] = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+
+# --- Supabase ---
+SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
+SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+SUPABASE_JWT_SECRET: str = os.getenv("SUPABASE_JWT_SECRET", "")
+SUPABASE_JWT_ALGORITHM: str = "HS256"
+SUPABASE_JWT_AUDIENCE: str = "authenticated"
+
+# --- Vertex AI ---
+VERTEX_AI_PROJECT_ID: str = os.getenv("VERTEX_AI_PROJECT_ID", "custom-seeker-488306-u6")
+VERTEX_AI_LOCATION: str = os.getenv("VERTEX_AI_LOCATION", "us-central1")
+VERTEX_AI_MODEL: str = os.getenv("VERTEX_AI_MODEL", "gemini-2.5-pro")
+
+# --- Validation ---
+if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+    raise RuntimeError(
+        "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables. "
+        "Copy .env.example to .env and fill in your Supabase credentials."
+    )

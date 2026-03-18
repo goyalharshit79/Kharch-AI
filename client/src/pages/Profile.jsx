@@ -1,6 +1,73 @@
-import { User, CreditCard, ExternalLink, LogOut } from 'lucide-react';
+import { User, CreditCard, LogOut } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { fetchWithAuth } from '../lib/api';
+import { supabase } from '../lib/supabase';
+import { useNavigate } from 'react-router-dom';
 
 export default function Profile() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    async function loadProfile() {
+      // Try backend API first
+      try {
+        const data = await fetchWithAuth('/profile');
+        if (data) { setUser(data); setLoading(false); return; }
+      } catch (error) {
+        console.error('Failed to load profile from API:', error);
+      }
+
+      // Fallback: build profile from Supabase auth session
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          const u = session.user;
+          setUser({
+            id: u.id,
+            email: u.email,
+            name: u.user_metadata?.full_name || u.user_metadata?.name || '',
+            full_name: u.user_metadata?.full_name || u.user_metadata?.name || '',
+            avatar_url: u.user_metadata?.avatar_url || u.user_metadata?.picture || '',
+            company: null,
+            role: null,
+            plan: 'Executive Basic',
+            plan_billing: 'monthly',
+            plan_renews: null,
+          });
+          setLoading(false);
+          return;
+        }
+      } catch {}
+
+      // Last resort: localStorage cache
+      const cached = localStorage.getItem('ee_user');
+      if (cached) {
+        try { setUser(JSON.parse(cached)); } catch {}
+      }
+      setLoading(false);
+    }
+    loadProfile();
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    localStorage.removeItem('ee_token');
+    localStorage.removeItem('ee_user');
+    localStorage.removeItem('ee_provider_token');
+    localStorage.removeItem('ee_provider_refresh_token');
+    navigate('/login');
+  };
+
+  if (loading) {
+    return <div className="p-8 text-center text-text-muted">Loading profile...</div>;
+  }
+
+  if (!user) {
+    return <div className="p-8 text-center text-red-500">Failed to load profile data.</div>;
+  }
+
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-8 scrollbar-hide">
       {/* Header */}
@@ -21,18 +88,27 @@ export default function Profile() {
             </h3>
             <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
               <div 
-                className="w-24 h-24 md:w-32 md:h-32 bg-center bg-no-repeat bg-cover border-2 border-pure-black grayscale"
-                style={{ backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCGCtRC8ydSO51dIlWIRy2v-qbJsDqrgEsfD3gPKsioyAOTCId4s4bEoSCm4xgCMe_7k--Nvzld3j9qpd8w0vGzLkNhZgp5D-p5RF7OyRvsWaZnioLelEIC4IDqIQSYGxAXyuAWH8rb8GnGWjyoTxjGetxXldKjSTWmMZzmYsGxrp8nfhgbYJq_rorcGkZXyQEU0FFalUUta2CQl84Fk0-QnRL86zWY2fBQkLF1Z8-FFUkTkqdZECUNpQZOjR0PD3LTJGvbpXEV1Qaf")' }}
-              />
+                className="w-24 h-24 md:w-32 md:h-32 bg-center bg-no-repeat bg-cover border-2 border-pure-black grayscale bg-gray-200 flex items-center justify-center text-4xl font-bold text-gray-500 uppercase"
+              >
+                  {(user.name || user.email || '?').charAt(0).toUpperCase()}
+              </div>
               <div className="space-y-4 flex-1 w-full">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[10px] uppercase font-bold text-text-muted">Full Name</label>
-                    <p className="text-sm font-medium border-b border-border-color pb-2">Editorial Executive</p>
+                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.name || user.full_name || 'Not provided'}</p>
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] uppercase font-bold text-text-muted">Email Address</label>
-                    <p className="text-sm font-medium border-b border-border-color pb-2">executive@editorialedge.com</p>
+                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.email || 'Not provided'}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-bold text-text-muted">Company</label>
+                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.company || 'Not provided'}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-bold text-text-muted">Role</label>
+                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.role || 'Not provided'}</p>
                   </div>
                 </div>
                 <button className="text-[10px] uppercase font-bold tracking-widest text-primary hover:underline">
@@ -52,12 +128,12 @@ export default function Profile() {
             </h3>
             <div className="space-y-4">
               <div>
-                <p className="text-2xl font-display italic">Editorial Premium</p>
-                <p className="text-[10px] uppercase tracking-widest opacity-70 mt-1">Billed Annually</p>
+                <p className="text-2xl font-display italic cursor-default">{user.plan || (user.tier === 'premium' ? 'Executive Premium' : 'Executive Basic')}</p>
+                <p className="text-[10px] uppercase tracking-widest opacity-70 mt-1">Billed {user.plan_billing || 'Annually'}</p>
               </div>
               <div className="pt-4 border-t border-surface/20">
                 <p className="text-[10px] uppercase tracking-widest opacity-70">Next Renewal</p>
-                <p className="text-sm font-medium">January 12, 2027</p>
+                <p className="text-sm font-medium">{user.plan_renews || 'Not set'}</p>
               </div>
               <div className="space-y-3 pt-6">
                 <button className="w-full py-3 bg-surface text-primary text-[10px] uppercase font-bold tracking-widest hover:bg-opacity-90 transition-all">
@@ -75,10 +151,13 @@ export default function Profile() {
             <div className="space-y-4">
               <p className="text-xs text-text-main leading-relaxed">
                 For assistance, please reach out to our support team at:<br/>
-                <a href="mailto:support@editorialedge.com" className="font-bold hover:text-primary transition-colors">support@editorialedge.com</a>
+                <a href="mailto:support@executiveedge.com" className="font-bold hover:text-primary transition-colors">support@executiveedge.com</a>
               </p>
               <div className="pt-4 border-t border-border-color">
-                <button className="flex items-center gap-2 text-xs text-red-600 font-bold hover:underline">
+                <button 
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 text-xs text-red-600 font-bold hover:underline"
+                >
                   <LogOut className="w-4 h-4" />
                   Sign Out
                 </button>
