@@ -1,0 +1,910 @@
+INFO:     Will watch for changes in these directories: ['D:\\Projects\\Expense_tracker\\server']
+INFO:     Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)
+INFO:     Started reloader process [49976] using WatchFiles
+INFO:     Started server process [6972]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:64898 - "GET /api/health HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'services\pipeline.py'. Reloading...
+ INFO:     100.98.110.51:40748 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:40748 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:40760 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56164 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56164 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+Email sync pipeline failed for user e74bcec7-04a7-4a9b-b857-1bdcc5588b2c: The credentials do not contain the necessary fields need to refresh the access token. You must specify refresh_token, token_uri, client_id, and client_secret.
+INFO:     100.98.110.51:56164 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56166 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56244 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56238 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56244 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56238 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56258 - "OPTIONS /api/dashboard HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "OPTIONS /api/dashboard HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56258 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     100.98.110.51:42448 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+D:\Projects\Expense_tracker\server\venv\Lib\site-packages\vertexai\generative_models\_generative_models.py:433: UserWarning: This feature is deprecated as of June 24, 2025 and will be removed on June 24, 2026. For details, see https://cloud.google.com/vertex-ai/generative-ai/docs/deprecations/genai-vertexai-sdk.
+  warning_logs.show_deprecation_warning()
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+D:\Projects\Expense_tracker\server\venv\Lib\site-packages\vertexai\generative_models\_generative_models.py:433: UserWarning: This feature is deprecated as of June 24, 2025 and will be removed on June 24, 2026. For details, see https://cloud.google.com/vertex-ai/generative-ai/docs/deprecations/genai-vertexai-sdk.
+  warning_logs.show_deprecation_warning()
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     100.98.110.51:42454 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44882 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:39986 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42454 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:39986 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:39986 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:39986 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:39986 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42454 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42454 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42448 - "OPTIONS /api/email-sync/jobs/8 HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42454 - "OPTIONS /api/email-sync/jobs/8 HTTP/1.1" 200 OK
+INFO:     100.98.110.51:44888 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 204 No Content
+INFO:     100.98.110.51:39986 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:44898 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42448 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42454 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:44888 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:39986 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42448 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:44888 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42448 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:44888 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42448 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:44888 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:44888 - "DELETE /api/email-sync/jobs/8 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:51832 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51840 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     100.98.110.51:51840 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     100.98.110.51:51832 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51840 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35814 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35814 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:51832 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35814 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35814 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35840 - "OPTIONS /api/email-sync/jobs/9 HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35826 - "OPTIONS /api/email-sync/jobs/9 HTTP/1.1" 200 OK
+INFO:     100.98.110.51:35814 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 204 No Content
+INFO:     100.98.110.51:51832 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35840 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35814 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35826 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:51832 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35814 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:51832 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35814 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35826 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35826 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35814 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35826 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:35814 - "DELETE /api/email-sync/jobs/9 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:56718 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     100.98.110.51:56718 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     100.98.110.51:56718 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:39912 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42580 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42592 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42580 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42592 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42580 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42592 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42580 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42592 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42580 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42580 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42580 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:42600 - "OPTIONS /api/email-sync/jobs/10 HTTP/1.1" 200 OK
+INFO:     100.98.110.51:56718 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 204 No Content
+INFO:     100.98.110.51:42580 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42600 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:56718 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42592 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42580 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:56718 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42580 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:56718 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:56718 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42580 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:56718 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:42580 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:56718 - "DELETE /api/email-sync/jobs/10 HTTP/1.1" 404 Not Found
+INFO:     100.98.110.51:37724 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:37724 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:37558 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     100.98.110.51:37558 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52390 - "OPTIONS /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63527 - "OPTIONS /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63527 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52390 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55199 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55199 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55199 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54778 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60759 - "OPTIONS /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60847 - "OPTIONS /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60847 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60759 - "GET /api/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:64558 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50619 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55007 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51724 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50570 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49810 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64558 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50619 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55007 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50570 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50619 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55007 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51724 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49810 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64558 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50619 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55007 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50570 - "OPTIONS /api/email-sync/jobs/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51724 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50570 - "DELETE /api/email-sync/jobs/11 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:51958 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58840 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64896 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62267 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55985 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58840 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51958 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55985 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58840 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62267 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63927 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64896 - "OPTIONS /api/email-sync/jobs/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51958 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58840 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64896 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62267 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63927 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55985 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51958 - "DELETE /api/email-sync/jobs/12 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53896 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53896 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64740 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53092 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61983 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61983 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61983 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53896 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65386 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65534 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64740 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53092 - "OPTIONS /api/email-sync/jobs/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65386 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65534 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53092 - "DELETE /api/email-sync/jobs/13 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63711 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     127.0.0.1:62165 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63531 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63531 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63531 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63531 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63531 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63531 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63531 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62165 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61510 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56597 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:64608 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64608 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56597 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56597 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64608 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64608 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56597 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56597 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63711 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63711 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56597 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "OPTIONS /api/email-sync/jobs/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64608 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56597 - "DELETE /api/email-sync/jobs/14 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     127.0.0.1:55481 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59156 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51937 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59156 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51937 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51608 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59156 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54505 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58547 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59156 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51608 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54505 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55481 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51937 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58547 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59156 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51937 - "OPTIONS /api/email-sync/jobs/15 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51937 - "DELETE /api/email-sync/jobs/15 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "POST /api/email-sync HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+Failed to process email 19cfa02abceb16e3: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf798a97a5098a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf75c4b901c8f5: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5367f6e73a35: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5354e3c69946: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cf5141debf62ae: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cefce9fa2a633a: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2b1d0355d2ee: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce2962d54de486: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19ce1c88cfad9903: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cddbe899bebf05: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdd0d4dd1ef22c: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbcafbc573a81: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc064f1f91f7: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+Failed to process email 19cdbc00dc1a2895: 404 Publisher Model `projects/custom-seeker-488306-u6/locations/us-central1/publishers/google/models/gemini-2.0-flash` was not found or your project does not have access to it. Please ensure you are using a valid model version. For more information, see: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "GET /api/email-sync/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54377 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "GET /api/transactions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60066 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60066 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60066 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60066 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62007 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56021 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65339 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60066 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54377 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65339 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62007 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62007 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "OPTIONS /api/email-sync/jobs/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65339 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62007 - "DELETE /api/email-sync/jobs/16 HTTP/1.1" 404 Not Found
