@@ -179,7 +179,7 @@ export default function Dashboard() {
           value={formatCurrency(total_expenses)}
           trend={trendLabel}
           type={trendType}
-          subtitle={hasTrend ? 'vs previous period' : 'no previous data'}
+          subtitle={hasTrend ? 'vs previous period' : 'not enough prior data to compare'}
         />
         <KpiCard
           title="Daily Average"

@@ -1,13 +1,20 @@
 """
-Email sync endpoints: start sync, poll status, acknowledge/cleanup.
+Email sync endpoints: start sync, poll status, acknowledge/cleanup, token refresh.
 """
 
+import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from core.auth import get_current_user
 from core.database import supabase
-from core.schemas import EmailSyncRequest, EmailSyncJobOut
+from core.schemas import (
+    EmailSyncRequest,
+    EmailSyncJobOut,
+    GoogleRefreshTokenRequest,
+    GoogleAccessTokenOut,
+)
 from services.pipeline import run_email_sync
+import settings
 
 router = APIRouter(prefix="/api/email-sync", tags=["email-sync"])
 
@@ -89,3 +96,39 @@ async def acknowledge_job(job_id: int, user_id: str = Depends(get_current_user))
         raise HTTPException(status_code=400, detail="Can only delete completed or failed jobs.")
 
     supabase.table("ai_processing_jobs").delete().eq("id", job_id).execute()
+
+
+@router.post("/refresh-token", response_model=GoogleAccessTokenOut)
+async def refresh_google_token(
+    body: GoogleRefreshTokenRequest,
+    user_id: str = Depends(get_current_user),
+):
+    """Exchange a Google refresh_token for a fresh access_token (server-side fallback)."""
+    if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
+        raise HTTPException(
+            status_code=501,
+            detail="Server-side Google token refresh is not configured. "
+                   "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables.",
+        )
+
+    async with httpx.AsyncClient() as client:
+        resp = await client.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "refresh_token": body.refresh_token,
+                "grant_type": "refresh_token",
+            },
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+
+    if resp.status_code != 200:
+        detail = resp.json().get("error_description", "Failed to refresh Google token")
+        raise HTTPException(status_code=401, detail=detail)
+
+    data = resp.json()
+    return GoogleAccessTokenOut(
+        access_token=data["access_token"],
+        expires_in=data.get("expires_in", 3600),
+    )

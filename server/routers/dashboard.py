@@ -55,14 +55,17 @@ async def get_dashboard(
     total_expenses = sum(t["amount"] for t in period_txns)
 
     # --- Expense trend: compare selected period vs previous equivalent ---
-    # If there's no data in the previous period, trend is null (not meaningful)
+    # Null when: no previous data, too few previous transactions (< 3), or
+    # previous total is negligible (< 5% of current) — avoids misleading 1000%+ swings
     prev_total = sum(t["amount"] for t in prev_txns)
-    if not prev_txns:
-        expense_trend = None  # No previous data to compare against
+    if not prev_txns or len(prev_txns) < 3:
+        expense_trend = None  # Not enough previous data for a meaningful comparison
     elif prev_total == 0:
-        expense_trend = 100.0 if total_expenses > 0 else 0.0
+        expense_trend = None
     else:
-        expense_trend = round(((total_expenses - prev_total) / prev_total) * 100, 1)
+        trend = round(((total_expenses - prev_total) / prev_total) * 100, 1)
+        # If the swing is absurdly large, it's not useful — suppress it
+        expense_trend = trend if abs(trend) <= 500 else None
 
     # --- Daily spending sums ---
     daily_sums: dict[str, float] = defaultdict(float)

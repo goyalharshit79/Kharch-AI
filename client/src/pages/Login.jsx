@@ -1,16 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Shield, ArrowRight } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 export default function Login() {
-  const [isLogin, setIsLogin] = useState(true);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleGoogleLogin = async () => {
     setError('');
@@ -27,31 +20,6 @@ export default function Login() {
     });
     if (error) {
       setError(error.message);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setIsLoading(true);
-
-    try {
-      if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: name } },
-        });
-        if (error) throw error;
-      }
-      // Session is handled by App.jsx onAuthStateChange — it will redirect to dashboard
-    } catch (err) {
-      setError(err.message || 'Authentication failed. Please try again.');
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -73,14 +41,18 @@ export default function Login() {
         <div className="bg-surface border-2 border-pure-black p-8">
           <h2 className="text-lg font-display font-medium italic text-pure-black mb-8 flex items-center gap-2">
             <span className="w-2 h-2 bg-primary inline-block" />
-            {isLogin ? 'Initialize Session' : 'Request Access'}
+            Initialize Session
           </h2>
+
+          <p className="text-[10px] font-mono uppercase tracking-widest text-text-muted text-center mb-6">
+            Authenticate via secure provider
+          </p>
 
           {/* Google OAuth */}
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 border-2 border-pure-black py-3 px-4 text-[10px] uppercase font-bold tracking-widest hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all"
+            className="w-full flex items-center justify-center gap-3 bg-pure-black text-surface border-2 border-pure-black py-4 px-4 text-[10px] uppercase font-bold tracking-widest hover:shadow-[4px_4px_0px_0px_rgba(14,216,159,1)] transition-all"
           >
             <svg viewBox="0 0 24 24" className="w-4 h-4" aria-hidden="true">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -91,94 +63,11 @@ export default function Login() {
             Continue with Google
           </button>
 
-          {/* Divider */}
-          <div className="flex items-center gap-4 my-6">
-            <div className="flex-1 h-[2px] bg-pure-black/10" />
-            <span className="text-[9px] uppercase tracking-widest text-text-muted font-mono">or</span>
-            <div className="flex-1 h-[2px] bg-pure-black/10" />
-          </div>
-
-          {/* Email/Password Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {!isLogin && (
-              <div>
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-text-muted mb-2">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full border-2 border-border-color bg-background-light px-4 py-3 text-sm text-text-main font-sans focus:outline-none focus:border-pure-black transition-colors"
-                  placeholder="Alex Morgan"
-                  required={!isLogin}
-                />
-              </div>
-            )}
-
-            <div>
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-text-muted mb-2">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border-2 border-border-color bg-background-light px-4 py-3 text-sm text-text-main font-sans focus:outline-none focus:border-pure-black transition-colors"
-                placeholder="executive@corp.com"
-                required
-              />
+          {error && (
+            <div className="mt-6 px-4 py-3 bg-red-50 border-2 border-red-500/30">
+              <p className="text-[10px] text-red-600 font-mono uppercase tracking-wide text-center">{error}</p>
             </div>
-
-            <div>
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-text-muted mb-2">
-                Password
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full border-2 border-border-color bg-background-light px-4 py-3 text-sm text-text-main font-mono tracking-widest focus:outline-none focus:border-pure-black transition-colors"
-                placeholder="••••••••"
-                required
-              />
-            </div>
-
-            {error && (
-              <div className="px-4 py-3 bg-red-50 border-2 border-red-500/30">
-                <p className="text-[10px] text-red-600 font-mono uppercase tracking-wide text-center">{error}</p>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-pure-black text-surface py-3 text-[10px] uppercase font-bold tracking-widest hover:bg-pure-black/90 transition-all flex items-center justify-center gap-2 group disabled:opacity-60 disabled:cursor-not-allowed mt-2"
-            >
-              {isLoading ? (
-                <span className="w-4 h-4 border-2 border-surface/30 border-t-surface rounded-full animate-spin" />
-              ) : (
-                <>
-                  {isLogin ? 'Authenticate' : 'Create Account'}
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Toggle */}
-          <div className="mt-6 pt-6 border-t-2 border-border-color text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setIsLogin(!isLogin);
-                setError('');
-              }}
-              className="text-[10px] text-text-muted hover:text-primary transition-colors font-mono uppercase tracking-widest"
-            >
-              {isLogin ? "Don't have access? Request clearance" : 'Already cleared? Initialize session'}
-            </button>
-          </div>
+          )}
         </div>
 
         {/* Footer */}

@@ -19,7 +19,7 @@ CRITICAL RULES:
    - amount: The transaction amount (numeric only, no currency symbols)
    - currency: The currency code (e.g., USD, INR, EUR)
    - transaction_date: The date of the transaction in YYYY-MM-DD format
-   - category_suggestion: One of: Travel, Dining, Shopping, Utilities, Software, Transport, Healthcare, Entertainment, Education, Other
+   - category_suggestion: One of: Travel, Dining, Shopping, Utilities, Software, Transport, Healthcare, Entertainment, Education, Bills & Recharges, Groceries, Subscriptions, Insurance, Investments, Fuel, Rent & Housing, Personal Care, Other
    - description: A brief description of the transaction
    - payment_method: One of: Credit Card, Debit Card, UPI, Net Banking, Wallet, EMI, Auto-Debit, Other
    - bank_name: The bank or financial institution used (e.g., HDFC, Axis, SBI, ICICI, Kotak, PayTM, PhonePe, etc.)
@@ -99,7 +99,7 @@ Return ONLY a pure JSON object in this exact format:
 EXPENSE_CATEGORIZE_SYSTEM_PROMPT = """You are a transaction categorization assistant for ExecutiveEdge.
 
 Given a merchant name and optional description, categorize the transaction into one of these categories:
-Travel, Dining, Shopping, Utilities, Software, Transport, Healthcare, Entertainment, Education, Other
+Travel, Dining, Shopping, Utilities, Software, Transport, Healthcare, Entertainment, Education, Bills & Recharges, Groceries, Subscriptions, Insurance, Investments, Fuel, Rent & Housing, Personal Care, Other
 
 Return JSON:
 {
@@ -111,13 +111,21 @@ Return JSON:
 Be accurate. Use the merchant name as the primary signal. Common patterns:
 - Airlines, hotels, booking sites -> Travel
 - Restaurants, cafes, food delivery -> Dining
-- Retail stores, Amazon, ecommerce -> Shopping
-- Electric, water, internet, phone -> Utilities
+- Retail stores, Amazon, Flipkart, ecommerce -> Shopping
+- Electric, water, internet, broadband -> Utilities
 - SaaS, cloud services, dev tools -> Software
-- Uber, Lyft, taxis, gas stations -> Transport
-- Hospitals, pharmacies, doctors -> Healthcare
-- Streaming, movies, games, concerts -> Entertainment
-- Courses, books, tuition -> Education
+- Uber, Lyft, Ola, taxis, metro, auto -> Transport
+- Hospitals, pharmacies, doctors, lab tests -> Healthcare
+- Streaming, movies, games, concerts, sports -> Entertainment
+- Courses, books, tuition, coaching -> Education
+- Jio, Airtel, Vi, mobile recharge, DTH, electricity bill, gas bill, postpaid -> Bills & Recharges
+- BigBasket, Blinkit, Zepto, D-Mart, supermarket, kirana -> Groceries
+- Netflix, Spotify, YouTube Premium, iCloud, recurring memberships -> Subscriptions
+- LIC, health insurance, car insurance, term plan -> Insurance
+- Mutual funds, SIP, stocks, Groww, Zerodha, gold -> Investments
+- Petrol, diesel, HP, BPCL, IOCL, EV charging -> Fuel
+- Rent, housing society, maintenance, property tax -> Rent & Housing
+- Salon, spa, grooming, skincare, gym, fitness -> Personal Care
 """
 
 SPENDING_PROJECTION_SYSTEM_PROMPT = """You are a financial projection AI for ExecutiveEdge, an expense tracking app.

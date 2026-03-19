@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare } from 'lucide-react';
 import AssistantSidebar from './AssistantSidebar.jsx';
@@ -9,6 +9,11 @@ export default function Layout() {
   const isProfile = location.pathname === '/profile';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+
+  const cachedUser = useMemo(() => {
+    try { return JSON.parse(localStorage.getItem('ee_user') || '{}'); } catch { return {}; }
+  }, []);
+  const avatarUrl = cachedUser.avatar_url || '';
 
   const navItems = [
     { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -32,10 +37,18 @@ export default function Layout() {
 
           {/* Brand / User Profile */}
           <div className="flex items-center gap-3">
-            <div 
-              className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8 md:size-10 grayscale border border-border-color" 
-              style={{ backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCGCtRC8ydSO51dIlWIRy2v-qbJsDqrgEsfD3gPKsioyAOTCId4s4bEoSCm4xgCMe_7k--Nvzld3j9qpd8w0vGzLkNhZgp5D-p5RF7OyRvsWaZnioLelEIC4IDqIQSYGxAXyuAWH8rb8GnGWjyoTxjGetxXldKjSTWmMZzmYsGxrp8nfhgbYJq_rorcGkZXyQEU0FFalUUta2CQl84Fk0-QnRL86zWY2fBQkLF1Z8-FFUkTkqdZECUNpQZOjR0PD3LTJGvbpXEV1Qaf")' }}
-            ></div>
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="Avatar"
+                referrerPolicy="no-referrer"
+                className="rounded-full size-8 md:size-10 border border-border-color object-cover"
+              />
+            ) : (
+              <div className="rounded-full size-8 md:size-10 border border-border-color bg-gray-200 flex items-center justify-center text-sm font-bold text-gray-500 uppercase">
+                {(cachedUser.name || cachedUser.email || '?').charAt(0)}
+              </div>
+            )}
             <div className="flex flex-col">
               <h1 className="text-pure-black text-sm md:text-base font-display font-medium leading-tight">Editorial Executive</h1>
               <p className="text-text-muted text-[8px] md:text-[10px] uppercase tracking-widest font-medium">Command Center</p>

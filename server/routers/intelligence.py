@@ -2,7 +2,7 @@ import json
 import logging
 from collections import defaultdict
 from datetime import date, timedelta
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from core.database import supabase
 from core.schemas import AiWeeklyInsightOut
@@ -20,7 +20,10 @@ def get_most_recent_monday(d: date) -> date:
 
 
 @router.get("", response_model=AiWeeklyInsightOut)
-async def get_weekly_insights(user_id: str = Depends(get_current_user)):
+async def get_weekly_insights(
+    user_id: str = Depends(get_current_user),
+    force: bool = Query(False, description="Force regeneration of the insight"),
+):
     """
     Get or generate the weekly AI insight for the user.
     Refreshes automatically if today is Monday and the insight is stale.
@@ -36,7 +39,10 @@ async def get_weekly_insights(user_id: str = Depends(get_current_user)):
     # Only generate if: no insight exists at all, OR existing insight is from a previous week AND today is Monday
     should_generate = False
     
-    if not existing:
+    if force:
+        # User explicitly requested regeneration
+        should_generate = True
+    elif not existing:
         # Never generated before -> generate now regardless of day
         should_generate = True
     elif existing["week_start_date"] >= most_recent_monday.isoformat():

@@ -87,11 +87,18 @@ export default function Profile() {
               User Details
             </h3>
             <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
-              <div 
-                className="w-24 h-24 md:w-32 md:h-32 bg-center bg-no-repeat bg-cover border-2 border-pure-black grayscale bg-gray-200 flex items-center justify-center text-4xl font-bold text-gray-500 uppercase"
-              >
+              {user.avatar_url ? (
+                <img
+                  src={user.avatar_url}
+                  alt={user.name || 'Avatar'}
+                  referrerPolicy="no-referrer"
+                  className="w-24 h-24 md:w-32 md:h-32 border-2 border-pure-black object-cover"
+                />
+              ) : (
+                <div className="w-24 h-24 md:w-32 md:h-32 border-2 border-pure-black bg-gray-200 flex items-center justify-center text-4xl font-bold text-gray-500 uppercase">
                   {(user.name || user.email || '?').charAt(0).toUpperCase()}
-              </div>
+                </div>
+              )}
               <div className="space-y-4 flex-1 w-full">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">

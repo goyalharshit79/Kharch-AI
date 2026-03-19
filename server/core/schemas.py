@@ -92,6 +92,15 @@ class EmailSyncJobOut(BaseModel):
     error_message: Optional[str] = None
 
 
+class GoogleRefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+
+class GoogleAccessTokenOut(BaseModel):
+    access_token: str
+    expires_in: int
+
+
 # --- AI Weekly Insights ---
 
 class AiWeeklyInsightOut(BaseModel):

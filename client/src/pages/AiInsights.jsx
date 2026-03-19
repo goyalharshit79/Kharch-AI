@@ -1,25 +1,39 @@
-import { useState, useEffect } from 'react';
-import { BrainCircuit, TrendingUp, TrendingDown, AlertCircle, Loader2 } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { BrainCircuit, TrendingUp, TrendingDown, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { fetchWithAuth } from '../lib/api';
 
 export default function AiInsights() {
   const [loading, setLoading] = useState(true);
+  const [regenerating, setRegenerating] = useState(false);
   const [insight, setInsight] = useState(null);
 
-  useEffect(() => {
-    const fetchInsight = async () => {
-      try {
-        const data = await fetchWithAuth('/intelligence');
-        setInsight(data);
-      } catch (err) {
-        console.error("Failed to load insights:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchInsight();
+  const fetchInsight = useCallback(async (force = false) => {
+    try {
+      const url = force ? '/intelligence?force=true' : '/intelligence';
+      const data = await fetchWithAuth(url);
+      setInsight(data);
+    } catch (err) {
+      console.error("Failed to load insights:", err);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchInsight().finally(() => setLoading(false));
+  }, [fetchInsight]);
+
+  const handleRegenerate = async () => {
+    setRegenerating(true);
+    await fetchInsight(true);
+    setRegenerating(false);
+  };
+
+  // Markdown renderers for inline text (key driver / recommendation cards)
+  const inlineMarkdown = {
+    p: ({node, ...props}) => <p className="mb-2 last:mb-0" {...props} />,
+    strong: ({node, ...props}) => <strong className="font-bold text-pure-black" {...props} />,
+    em: ({node, ...props}) => <em className="italic" {...props} />,
+  };
 
   // Map API response or use fallbacks
   const summaryData = {
@@ -51,6 +65,14 @@ export default function AiInsights() {
           <h2 className="text-3xl md:text-4xl font-display font-medium text-pure-black italic">Intelligence Core</h2>
           <p className="text-text-muted text-[10px] md:text-xs uppercase tracking-[0.2em] mt-2 font-medium">Automated Financial Analysis</p>
         </div>
+        <button
+          onClick={handleRegenerate}
+          disabled={regenerating || loading}
+          className="flex items-center gap-2 px-4 py-2 border-2 border-pure-black text-[10px] uppercase font-bold tracking-widest hover:bg-pure-black hover:text-surface transition-all disabled:opacity-50 w-fit"
+        >
+          <RefreshCw className={`w-3 h-3 ${regenerating ? 'animate-spin' : ''}`} />
+          {regenerating ? 'Regenerating...' : 'Regenerate'}
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -113,9 +135,11 @@ export default function AiInsights() {
               ) : (
                 <>
                   <p className="text-sm font-medium mb-2">{summaryData.keyDriverName}</p>
-                  <p className="text-[11px] text-text-muted leading-relaxed">
-                    {summaryData.keyDriverDesc}
-                  </p>
+                  <div className="text-[11px] text-text-muted leading-relaxed">
+                    <ReactMarkdown components={inlineMarkdown}>
+                      {summaryData.keyDriverDesc}
+                    </ReactMarkdown>
+                  </div>
                 </>
               )}
             </div>
@@ -126,9 +150,11 @@ export default function AiInsights() {
               ) : (
                 <>
                   <p className="text-sm font-medium mb-2">{summaryData.recommendationName}</p>
-                  <p className="text-[11px] text-text-muted leading-relaxed">
-                    {summaryData.recommendationDesc}
-                  </p>
+                  <div className="text-[11px] text-text-muted leading-relaxed">
+                    <ReactMarkdown components={inlineMarkdown}>
+                      {summaryData.recommendationDesc}
+                    </ReactMarkdown>
+                  </div>
                 </>
               )}
             </div>

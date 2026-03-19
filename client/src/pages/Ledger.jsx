@@ -2,14 +2,22 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, Filter, ChevronDown, ChevronUp, Trash2, Plus, CreditCard, Building2, Calendar, X, Pencil, Check } from 'lucide-react';
 import { fetchWithAuth } from '../lib/api';
 import { useEmailSync } from '../contexts/EmailSyncContext';
+import { useToast } from '../contexts/ToastContext';
 import EmailSyncButton from '../components/EmailSyncButton';
+import AddTransactionModal from '../components/AddTransactionModal';
+import ConfirmModal from '../components/ConfirmModal';
 
 export default function Ledger() {
   const { onSyncComplete } = useEmailSync();
+  const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState('');
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+
+  // Modal state
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null); // { id, merchant } or null
 
   // Filter state
   const [showFilters, setShowFilters] = useState(false);
@@ -31,16 +39,14 @@ export default function Ledger() {
   const [categories, setCategories] = useState([]);
   const [saving, setSaving] = useState(false);
 
-  const tabs = [
-    { label: 'All', value: '' },
-    { label: 'Travel', value: 'Travel' },
-    { label: 'Dining', value: 'Dining' },
-    { label: 'Shopping', value: 'Shopping' },
-    { label: 'Utilities', value: 'Utilities' },
-    { label: 'Software', value: 'Software' },
-    { label: 'Transport', value: 'Transport' },
-    { label: 'Income', value: 'Income' }
-  ];
+  // Build tabs dynamically from fetched categories
+  const tabs = useMemo(() => {
+    const base = [{ label: 'All', value: '' }];
+    const catTabs = categories
+      .filter(c => c.name !== 'Other') // Other is always last / not a tab
+      .map(c => ({ label: c.name, value: c.name }));
+    return [...base, ...catTabs];
+  }, [categories]);
 
   const loadTransactions = async () => {
     setLoading(true);
@@ -146,15 +152,18 @@ export default function Ledger() {
     setDateTo('');
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this transaction?')) return;
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    const { id, merchant } = deleteTarget;
+    setDeleteTarget(null);
 
     try {
       await fetchWithAuth(`/transactions/${id}`, { method: 'DELETE' });
-      setTransactions(transactions.filter(tx => tx.id !== id));
+      setTransactions(prev => prev.filter(tx => tx.id !== id));
+      addToast(`Deleted transaction: ${merchant}`, 'success');
     } catch (error) {
       console.error('Failed to delete transaction:', error);
-      alert('Failed to delete transaction');
+      addToast('Failed to delete transaction', 'error');
     }
   };
 
@@ -200,29 +209,15 @@ export default function Ledger() {
       cancelEditing();
     } catch (error) {
       console.error('Failed to update transaction:', error);
-      alert('Failed to save changes');
+      addToast('Failed to save changes', 'error');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleAddDemoTransaction = async () => {
-    try {
-      const newTx = {
-        transaction_date: new Date().toISOString().split('T')[0],
-        merchant: 'Demo Merchant ' + Math.floor(Math.random() * 1000),
-        category_id: 2,
-        amount: 50 + Math.round(Math.random() * 100),
-      };
-      await fetchWithAuth('/transactions', {
-        method: 'POST',
-        body: JSON.stringify(newTx)
-      });
-      loadTransactions();
-    } catch (error) {
-      console.error('Failed to add demo transaction', error);
-      alert('Failed to add demo transaction');
-    }
+  const handleAddSuccess = () => {
+    loadTransactions();
+    addToast('Transaction added successfully', 'success');
   };
 
   return (
@@ -236,7 +231,7 @@ export default function Ledger() {
         <div className="flex items-center gap-3">
           <EmailSyncButton />
           <button
-            onClick={handleAddDemoTransaction}
+            onClick={() => setShowAddModal(true)}
             className="flex items-center gap-2 px-4 py-2 border-2 border-pure-black text-[10px] uppercase font-bold tracking-widest hover:bg-pure-black hover:text-surface transition-all w-fit"
           >
             <Plus className="w-3 h-3" />
@@ -621,7 +616,7 @@ export default function Ledger() {
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(tx.id)}
+                          onClick={() => setDeleteTarget({ id: tx.id, merchant: tx.merchant })}
                           className="text-text-muted hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"
                           title="Delete"
                         >
@@ -656,6 +651,25 @@ export default function Ledger() {
           </div>
         )}
       </div>
+
+      {/* Add Transaction Modal */}
+      <AddTransactionModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={handleAddSuccess}
+        categories={categories}
+      />
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeleteTarget(null)}
+        title="Delete Transaction"
+        message={deleteTarget ? `Are you sure you want to delete the transaction from "${deleteTarget.merchant}"? This action cannot be undone.` : ''}
+        confirmLabel="Yes, Delete"
+        cancelLabel="Cancel"
+      />
     </div>
   );
 }

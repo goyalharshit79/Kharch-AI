@@ -1,13 +1,15 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from './lib/supabase';
 import { EmailSyncProvider } from './contexts/EmailSyncContext';
+import { ToastProvider } from './contexts/ToastContext';
 import Layout from './components/Layout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Ledger from './pages/Ledger.jsx';
 import AiInsights from './pages/AiInsights.jsx';
 import Profile from './pages/Profile.jsx';
 import Login from './pages/Login.jsx';
+import InitialSyncModal from './components/InitialSyncModal.jsx';
 
 function ProtectedRoute({ session }) {
   if (!session) {
@@ -26,6 +28,11 @@ function LoadingScreen() {
 
 export default function App() {
   const [session, setSession] = useState(undefined); // undefined = still loading
+  const [isFirstLogin, setIsFirstLogin] = useState(false);
+
+  const dismissInitialSync = useCallback(() => {
+    setIsFirstLogin(false);
+  }, []);
 
   useEffect(() => {
     // onAuthStateChange fires for INITIAL_SESSION, SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED.
@@ -40,7 +47,16 @@ export default function App() {
           localStorage.removeItem('ee_user');
           localStorage.removeItem('ee_provider_token');
           localStorage.removeItem('ee_provider_refresh_token');
+          sessionStorage.removeItem('ee_initial_sync_shown');
         }
+
+        // Detect genuine first login (OAuth redirect), not page reload.
+        // Use sessionStorage flag to ensure we only show the sync modal once per login.
+        if (event === 'SIGNED_IN' && newSession && !sessionStorage.getItem('ee_initial_sync_shown')) {
+          sessionStorage.setItem('ee_initial_sync_shown', '1');
+          setIsFirstLogin(true);
+        }
+
         setSession(newSession);
       }
     );
@@ -54,8 +70,10 @@ export default function App() {
   }
 
   return (
+    <ToastProvider>
     <BrowserRouter>
       <EmailSyncProvider>
+        {isFirstLogin && <InitialSyncModal onDismiss={dismissInitialSync} />}
         <Routes>
           <Route path="/login" element={
             session ? <Navigate to="/dashboard" replace /> : <Login />
@@ -73,6 +91,7 @@ export default function App() {
         </Routes>
       </EmailSyncProvider>
     </BrowserRouter>
+    </ToastProvider>
   );
 }
 
