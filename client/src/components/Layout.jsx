@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare, IndianRupee } from 'lucide-react';
 import AssistantSidebar from './AssistantSidebar.jsx';
 import clsx from 'clsx';
 
@@ -35,24 +35,28 @@ export default function Layout() {
             {isMobileMenuOpen ? <X /> : <Menu />}
           </button>
 
-          {/* Brand / User Profile */}
+          {/* Brand Logo */}
           <div className="flex items-center gap-3">
-            {avatarUrl ? (
+            <div className="w-8 h-8 md:w-9 md:h-9 bg-pure-black flex items-center justify-center relative overflow-hidden shrink-0">
+              <IndianRupee className="w-4 h-4 text-primary" />
+              <div className="absolute top-0 right-0 w-1.5 h-1.5 bg-primary" />
+            </div>
+            <div className="flex flex-col">
+              <div className="flex items-baseline gap-0.5">
+                <span className="text-pure-black text-sm md:text-base font-display font-semibold tracking-tight leading-tight">Kharch</span>
+                <span className="text-primary text-sm md:text-base font-display font-semibold tracking-tight leading-tight">AI</span>
+              </div>
+              <p className="text-text-muted text-[7px] md:text-[8px] uppercase tracking-[0.2em] font-medium">Know where it went</p>
+            </div>
+            {/* User avatar */}
+            {avatarUrl && (
               <img
                 src={avatarUrl}
                 alt="Avatar"
                 referrerPolicy="no-referrer"
-                className="rounded-full size-8 md:size-10 border border-border-color object-cover"
+                className="rounded-full size-7 md:size-8 border border-border-color object-cover ml-2"
               />
-            ) : (
-              <div className="rounded-full size-8 md:size-10 border border-border-color bg-gray-200 flex items-center justify-center text-sm font-bold text-gray-500 uppercase">
-                {(cachedUser.name || cachedUser.email || '?').charAt(0)}
-              </div>
             )}
-            <div className="flex flex-col">
-              <h1 className="text-pure-black text-sm md:text-base font-display font-medium leading-tight">Editorial Executive</h1>
-              <p className="text-text-muted text-[8px] md:text-[10px] uppercase tracking-widest font-medium">Command Center</p>
-            </div>
           </div>
 
           {/* Desktop Nav Links */}

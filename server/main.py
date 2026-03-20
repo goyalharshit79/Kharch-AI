@@ -15,7 +15,7 @@ from routers import auth, transactions, categories, profile, dashboard, email_sy
 
 app = FastAPI(
     title=settings.APP_TITLE,
-    description="Backend for the ExecutiveEdge financial dashboard (Supabase + Vertex AI)",
+    description="Backend for KharchAI — AI-powered expense tracking (Supabase + Vertex AI)",
     version=settings.APP_VERSION,
     docs_url="/docs" if settings.DEBUG else None,
     redoc_url="/redoc" if settings.DEBUG else None,

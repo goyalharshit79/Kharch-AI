@@ -1,5 +1,5 @@
 """
-Authentication module for ExecutiveEdge.
+Authentication module for KharchAI.
 Verifies Supabase JWT tokens issued by Supabase Auth on the frontend.
 Supports both HS256 (symmetric) and ES256 (asymmetric) JWTs.
 """

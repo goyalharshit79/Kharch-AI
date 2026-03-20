@@ -1,5 +1,5 @@
 """
-Centralized configuration for the ExecutiveEdge backend.
+Centralized configuration for the KharchAI backend.
 All environment variables and app-wide settings live here.
 """
 
@@ -12,7 +12,7 @@ load_dotenv()
 # --- App ---
 ENV: str = os.getenv("ENV", "development")
 DEBUG: bool = ENV != "production"
-APP_TITLE: str = "ExecutiveEdge API"
+APP_TITLE: str = "KharchAI API"
 APP_VERSION: str = "2.0.0"
 
 # --- Server ---

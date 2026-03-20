@@ -1,5 +1,5 @@
 """
-Vertex AI integration for ExecutiveEdge.
+Vertex AI integration for KharchAI.
 Uses the google-genai SDK for all AI capabilities.
 
 Required env vars:

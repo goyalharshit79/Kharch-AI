@@ -9,6 +9,7 @@ import Ledger from './pages/Ledger.jsx';
 import AiInsights from './pages/AiInsights.jsx';
 import Profile from './pages/Profile.jsx';
 import Login from './pages/Login.jsx';
+import Landing from './pages/Landing.jsx';
 import InitialSyncModal from './components/InitialSyncModal.jsx';
 
 function ProtectedRoute({ session }) {
@@ -75,10 +76,15 @@ export default function App() {
       <EmailSyncProvider>
         {isFirstLogin && <InitialSyncModal onDismiss={dismissInitialSync} />}
         <Routes>
+          {/* Public pages */}
+          <Route path="/landing" element={
+            session ? <Navigate to="/dashboard" replace /> : <Landing />
+          } />
           <Route path="/login" element={
             session ? <Navigate to="/dashboard" replace /> : <Login />
           } />
 
+          {/* Protected app */}
           <Route element={<ProtectedRoute session={session} />}>
             <Route path="/" element={<Layout />}>
               <Route index element={<Navigate to="/dashboard" replace />} />
@@ -88,6 +94,11 @@ export default function App() {
               <Route path="profile" element={<Profile />} />
             </Route>
           </Route>
+
+          {/* Catch-all: unauthenticated → landing, authenticated → dashboard */}
+          <Route path="*" element={
+            session ? <Navigate to="/dashboard" replace /> : <Navigate to="/landing" replace />
+          } />
         </Routes>
       </EmailSyncProvider>
     </BrowserRouter>

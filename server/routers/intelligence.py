@@ -61,8 +61,9 @@ async def get_weekly_insights(
     # ==========================================
     logger.info(f"Generating new weekly insight for user {user_id}")
 
-    # Fetch last 30 days of transactions (needed for 30d projections too)
-    start_date = (today - timedelta(days=30)).isoformat()
+    # Fetch transactions from the previous Monday to today (exactly 2 boundaries)
+    previous_monday = most_recent_monday - timedelta(days=7)
+    start_date = previous_monday.isoformat()
     end_date = today.isoformat()
     
     tx_resp = (
@@ -89,7 +90,7 @@ async def get_weekly_insights(
     for t in txns:
         if t["transaction_date"] >= most_recent_monday.isoformat():
             current_txns.append(t)
-        else:
+        elif t["transaction_date"] >= previous_monday.isoformat() and t["transaction_date"] < most_recent_monday.isoformat():
             prev_txns.append(t)
 
     # Calculate Totals

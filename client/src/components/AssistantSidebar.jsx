@@ -48,7 +48,7 @@ export default function AssistantSidebar({ onClose }) {
           { role: 'user', parts: [{ text: input }] }
         ],
         config: {
-          systemInstruction: 'You are a helpful financial assistant for an executive. Keep your answers concise, professional, and grounded in the context of the app which manages a ledger, dashboard, and AI insights.',
+          systemInstruction: 'You are the KharchAI assistant — a helpful, smart financial assistant. Keep your answers concise and practical. You help users understand their expenses, find transactions, and manage their finances. The app has a ledger, dashboard, AI insights, and expense projections.',
         }
       });
 
@@ -76,7 +76,7 @@ export default function AssistantSidebar({ onClose }) {
       <div className="p-6 border-b border-border-color flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Cpu className="w-5 h-5 text-primary" />
-          <h2 className="text-sm font-display font-medium uppercase tracking-widest">Executive Assistant</h2>
+          <h2 className="text-sm font-display font-medium uppercase tracking-widest">AI Assistant</h2>
         </div>
         <div className="flex items-center gap-2">
           <button className="text-text-muted hover:text-pure-black transition-colors">

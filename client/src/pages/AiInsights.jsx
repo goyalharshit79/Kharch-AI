@@ -1,12 +1,32 @@
 import { useState, useEffect, useCallback } from 'react';
-import { BrainCircuit, TrendingUp, TrendingDown, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
+import { BrainCircuit, TrendingUp, TrendingDown, AlertCircle, Loader2, RefreshCw, Zap, Lightbulb, BarChart3 } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import ReactMarkdown from 'react-markdown';
 import { fetchWithAuth } from '../lib/api';
+
+const PROJECTION_TABS = [
+  { key: '7d', label: '7 Day' },
+  { key: '15d', label: '15 Day' },
+  { key: '30d', label: '30 Day' },
+];
+
+function ProjectionTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-pure-black text-surface px-4 py-2.5 border border-primary/30 text-xs">
+      <p className="font-bold mb-1">{label}</p>
+      <p className="font-mono text-primary">
+        {payload[0].value.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
+      </p>
+    </div>
+  );
+}
 
 export default function AiInsights() {
   const [loading, setLoading] = useState(true);
   const [regenerating, setRegenerating] = useState(false);
   const [insight, setInsight] = useState(null);
+  const [projTab, setProjTab] = useState('7d');
 
   const fetchInsight = useCallback(async (force = false) => {
     try {
@@ -28,11 +48,13 @@ export default function AiInsights() {
     setRegenerating(false);
   };
 
-  // Markdown renderers for inline text (key driver / recommendation cards)
-  const inlineMarkdown = {
-    p: ({node, ...props}) => <p className="mb-2 last:mb-0" {...props} />,
-    strong: ({node, ...props}) => <strong className="font-bold text-pure-black" {...props} />,
-    em: ({node, ...props}) => <em className="italic" {...props} />,
+  // Markdown renderers for card body text
+  const cardMarkdown = {
+    p: ({node, ...props}) => <p className="mb-3 last:mb-0" {...props} />,
+    strong: ({node, ...props}) => <strong className="font-semibold text-pure-black" {...props} />,
+    em: ({node, ...props}) => <em className="italic text-primary" {...props} />,
+    ul: ({node, ...props}) => <ul className="list-disc pl-4 mb-3 space-y-1" {...props} />,
+    li: ({node, ...props}) => <li {...props} />,
   };
 
   // Map API response or use fallbacks
@@ -47,6 +69,12 @@ export default function AiInsights() {
     recommendationName: insight?.recommendation_name || "—",
     recommendationDesc: insight?.recommendation_desc || "AI recommendations will appear here once enough spending history is established."
   };
+
+  // Projection data for active tab
+  const projectionData = insight?.[`projections_${projTab}`] || [];
+  const projTotal = projectionData.reduce((s, p) => s + (p.projected || 0), 0);
+  const projAvg = projectionData.length > 0 ? projTotal / projectionData.length : 0;
+  const projMax = projectionData.length > 0 ? Math.max(...projectionData.map(p => p.projected || 0)) : 0;
 
   // Format analysis period based on week_start_date
   let analysisPeriod = "—";
@@ -82,12 +110,12 @@ export default function AiInsights() {
             <div className="absolute top-0 right-0 p-4 opacity-10">
               <BrainCircuit className="w-24 h-24" />
             </div>
-            
+
             <h3 className="text-xs uppercase tracking-widest font-bold mb-6 flex items-center gap-2">
               <BrainCircuit className="w-4 h-4 text-primary" />
-              Executive Summary
+              AI Summary
             </h3>
-            
+
             <div className="space-y-6 relative z-10">
               {loading ? (
                 <div className="py-12 flex flex-col items-center justify-center text-text-muted gap-4">
@@ -110,7 +138,7 @@ export default function AiInsights() {
                       {summaryData.summaryText}
                     </ReactMarkdown>
                   </div>
-                  
+
                   <div className="pt-6 border-t border-border-color flex flex-wrap gap-8">
                     <div>
                       <p className="text-[10px] uppercase font-bold text-text-muted mb-1">Analysis Period</p>
@@ -126,36 +154,178 @@ export default function AiInsights() {
             </div>
           </div>
 
-          {/* Detailed Breakdown Placeholder */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-background-light border-2 border-pure-black p-6">
-              <h4 className="text-[10px] uppercase tracking-widest font-bold mb-4">Key Driver</h4>
-              {loading ? (
-                <div className="h-16 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-text-muted/50" /></div>
-              ) : (
-                <>
-                  <p className="text-sm font-medium mb-2">{summaryData.keyDriverName}</p>
-                  <div className="text-[11px] text-text-muted leading-relaxed">
-                    <ReactMarkdown components={inlineMarkdown}>
-                      {summaryData.keyDriverDesc}
-                    </ReactMarkdown>
+          {/* Key Driver & Recommendation — Full-width stacked cards */}
+          <div className="space-y-6">
+            {/* Key Driver */}
+            <div className="bg-surface border-2 border-pure-black relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1.5 h-full bg-primary" />
+              <div className="p-8 md:p-10 pl-10 md:pl-12">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 flex items-center justify-center bg-primary text-surface">
+                    <Zap className="w-5 h-5" />
                   </div>
-                </>
+                  <div>
+                    <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-text-muted">Key Driver</h4>
+                    <p className="text-[9px] uppercase tracking-wider text-text-muted/60">What drove your spending this week</p>
+                  </div>
+                </div>
+                {loading ? (
+                  <div className="py-10 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                ) : (
+                  <>
+                    <h3 className="text-xl md:text-2xl font-display font-bold text-pure-black mb-5 leading-tight">
+                      {summaryData.keyDriverName}
+                    </h3>
+                    <div className="text-sm text-text-main leading-[1.9] max-w-2xl">
+                      <ReactMarkdown components={cardMarkdown}>
+                        {summaryData.keyDriverDesc}
+                      </ReactMarkdown>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Recommendation */}
+            <div className="bg-pure-black text-surface relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1.5 h-full bg-primary" />
+              <div className="p-8 md:p-10 pl-10 md:pl-12">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 flex items-center justify-center bg-primary text-pure-black">
+                    <Lightbulb className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-surface/60">Recommendation</h4>
+                    <p className="text-[9px] uppercase tracking-wider text-surface/40">AI-generated action item for next week</p>
+                  </div>
+                </div>
+                {loading ? (
+                  <div className="py-10 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                ) : (
+                  <>
+                    <h3 className="text-xl md:text-2xl font-display font-bold text-surface mb-5 leading-tight">
+                      {summaryData.recommendationName}
+                    </h3>
+                    <div className="text-sm text-surface/80 leading-[1.9] max-w-2xl">
+                      <ReactMarkdown components={{
+                        p: ({node, ...props}) => <p className="mb-3 last:mb-0" {...props} />,
+                        strong: ({node, ...props}) => <strong className="font-semibold text-primary" {...props} />,
+                        em: ({node, ...props}) => <em className="italic text-primary" {...props} />,
+                        ul: ({node, ...props}) => <ul className="list-disc pl-4 mb-3 space-y-1" {...props} />,
+                        li: ({node, ...props}) => <li {...props} />,
+                      }}>
+                        {summaryData.recommendationDesc}
+                      </ReactMarkdown>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Expense Projections */}
+          <div className="bg-surface border-2 border-pure-black">
+            {/* Header + Tabs */}
+            <div className="p-8 pb-0">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 flex items-center justify-center bg-pure-black text-primary">
+                    <BarChart3 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-text-muted">Expense Projection</h4>
+                    <p className="text-[9px] uppercase tracking-wider text-text-muted/60">AI-predicted spending for upcoming days</p>
+                  </div>
+                </div>
+
+                {/* Timeframe tabs */}
+                <div className="flex border-2 border-pure-black">
+                  {PROJECTION_TABS.map(tab => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setProjTab(tab.key)}
+                      className={`px-4 py-1.5 text-[10px] uppercase font-bold tracking-widest transition-all ${
+                        projTab === tab.key
+                          ? 'bg-pure-black text-surface'
+                          : 'bg-surface text-text-main hover:bg-background-light'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Summary stats */}
+              {!loading && projectionData.length > 0 && (
+                <div className="flex flex-wrap gap-6 mb-6">
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-text-muted mb-0.5">Projected Total</p>
+                    <p className="text-lg font-mono font-bold text-pure-black">
+                      {projTotal.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-text-muted mb-0.5">Daily Average</p>
+                    <p className="text-lg font-mono font-bold text-text-main">
+                      {projAvg.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-text-muted mb-0.5">Peak Day</p>
+                    <p className="text-lg font-mono font-bold text-red-600">
+                      {projMax.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
+                    </p>
+                  </div>
+                </div>
               )}
             </div>
-            <div className="bg-background-light border-2 border-pure-black p-6">
-              <h4 className="text-[10px] uppercase tracking-widest font-bold mb-4">Recommendation</h4>
+
+            {/* Chart */}
+            <div className="px-4 pb-6">
               {loading ? (
-                <div className="h-16 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-text-muted/50" /></div>
+                <div className="h-[280px] flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                </div>
+              ) : projectionData.length === 0 ? (
+                <div className="h-[280px] flex flex-col items-center justify-center text-text-muted gap-2">
+                  <BarChart3 className="w-8 h-8 opacity-30" />
+                  <p className="text-xs">No projection data available. Regenerate insights to generate forecasts.</p>
+                </div>
               ) : (
-                <>
-                  <p className="text-sm font-medium mb-2">{summaryData.recommendationName}</p>
-                  <div className="text-[11px] text-text-muted leading-relaxed">
-                    <ReactMarkdown components={inlineMarkdown}>
-                      {summaryData.recommendationDesc}
-                    </ReactMarkdown>
-                  </div>
-                </>
+                <ResponsiveContainer width="100%" height={280}>
+                  <AreaChart data={projectionData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="projGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#0ed89f" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#0ed89f" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 10, fill: '#8D939C', fontFamily: 'IBM Plex Mono' }}
+                      axisLine={{ stroke: '#E5E7EB' }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: '#8D939C', fontFamily: 'IBM Plex Mono' }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={v => v >= 1000 ? `${(v/1000).toFixed(1)}k` : v}
+                    />
+                    <Tooltip content={<ProjectionTooltip />} />
+                    <Area
+                      type="monotone"
+                      dataKey="projected"
+                      stroke="#0ed89f"
+                      strokeWidth={2.5}
+                      fill="url(#projGradient)"
+                      dot={{ r: 4, fill: '#0ed89f', stroke: '#fff', strokeWidth: 2 }}
+                      activeDot={{ r: 6, fill: '#0ed89f', stroke: '#0B0C10', strokeWidth: 2 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
               )}
             </div>
           </div>
@@ -171,7 +341,7 @@ export default function AiInsights() {
                 {summaryData.isUp === false && <TrendingDown className="w-6 h-6 text-green-600" />}
                 {summaryData.isUp === null && <TrendingUp className="w-6 h-6 text-text-muted opacity-50" />}
               </div>
-              
+
               <div className="space-y-2">
                 <p className="text-sm font-medium text-text-muted uppercase tracking-wider">Expenses are</p>
                 <div className="flex items-baseline gap-2">
@@ -204,7 +374,7 @@ export default function AiInsights() {
               <h4 className="text-[10px] uppercase tracking-widest font-bold">System Note</h4>
             </div>
             <p className="text-[11px] leading-relaxed opacity-80">
-              This summary is generated by the Intelligence Core. Real-time data synchronization is active.
+              Projections are AI-generated based on your historical spending patterns. Actual expenses may vary.
             </p>
           </div>
         </div>

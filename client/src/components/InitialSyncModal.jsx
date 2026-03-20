@@ -70,11 +70,11 @@ export default function InitialSyncModal({ onDismiss }) {
       <div className="w-full max-w-lg mx-4 border-2 border-pure-black bg-surface p-10 flex flex-col items-center gap-8 animate-scale-in">
         {/* Brand */}
         <div className="text-center">
-          <h1 className="font-display text-3xl tracking-tight text-pure-black">
-            Executive<span className="text-primary">Edge</span>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-pure-black">
+            Kharch<span className="text-primary">AI</span>
           </h1>
           <p className="mt-2 text-xs uppercase tracking-widest text-text-muted">
-            Financial Command Center
+            Know where it went
           </p>
         </div>
 

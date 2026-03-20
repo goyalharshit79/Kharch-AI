@@ -1,5 +1,5 @@
 """
-Seed script for ExecutiveEdge (Supabase edition).
+Seed script for KharchAI (Supabase edition).
 
 Categories should already be seeded via the Supabase migration.
 This script seeds sample transactions for a given user.

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Shield } from 'lucide-react';
+import { IndianRupee } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 export default function Login() {
@@ -29,23 +29,27 @@ export default function Login() {
         {/* Brand Header */}
         <div className="text-center mb-10">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-primary flex items-center justify-center">
-              <Shield className="w-5 h-5 text-surface" />
+            <div className="w-10 h-10 bg-pure-black flex items-center justify-center relative overflow-hidden">
+              <IndianRupee className="w-5 h-5 text-primary" />
+              <div className="absolute top-0 right-0 w-2.5 h-2.5 bg-primary" />
             </div>
-            <h1 className="text-3xl font-display font-medium italic text-pure-black">ExecutiveEdge</h1>
+            <div className="flex items-baseline gap-0.5">
+              <span className="text-3xl font-display font-semibold tracking-tight text-pure-black">Kharch</span>
+              <span className="text-3xl font-display font-semibold tracking-tight text-primary">AI</span>
+            </div>
           </div>
-          <p className="text-text-muted text-[10px] uppercase tracking-[0.3em] font-mono">Financial Command Center</p>
+          <p className="text-text-muted text-[10px] uppercase tracking-[0.3em] font-mono">Know where it went</p>
         </div>
 
         {/* Main Card */}
         <div className="bg-surface border-2 border-pure-black p-8">
           <h2 className="text-lg font-display font-medium italic text-pure-black mb-8 flex items-center gap-2">
             <span className="w-2 h-2 bg-primary inline-block" />
-            Initialize Session
+            Sign In
           </h2>
 
           <p className="text-[10px] font-mono uppercase tracking-widest text-text-muted text-center mb-6">
-            Authenticate via secure provider
+            Connect your Google account to get started
           </p>
 
           {/* Google OAuth */}

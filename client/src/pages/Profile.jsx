@@ -32,7 +32,7 @@ export default function Profile() {
             avatar_url: u.user_metadata?.avatar_url || u.user_metadata?.picture || '',
             company: null,
             role: null,
-            plan: 'Executive Basic',
+            plan: 'KharchAI Free',
             plan_billing: 'monthly',
             plan_renews: null,
           });
@@ -135,7 +135,7 @@ export default function Profile() {
             </h3>
             <div className="space-y-4">
               <div>
-                <p className="text-2xl font-display italic cursor-default">{user.plan || (user.tier === 'premium' ? 'Executive Premium' : 'Executive Basic')}</p>
+                <p className="text-2xl font-display italic cursor-default">{user.plan || (user.tier === 'premium' ? 'KharchAI Pro' : 'KharchAI Free')}</p>
                 <p className="text-[10px] uppercase tracking-widest opacity-70 mt-1">Billed {user.plan_billing || 'Annually'}</p>
               </div>
               <div className="pt-4 border-t border-surface/20">

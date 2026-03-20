@@ -114,6 +114,9 @@ class AiWeeklyInsightOut(BaseModel):
     key_driver_desc: str
     recommendation_name: str
     recommendation_desc: str
+    projections_7d: Optional[list[dict]] = None
+    projections_15d: Optional[list[dict]] = None
+    projections_30d: Optional[list[dict]] = None
 
 
 # --- Dashboard ---
