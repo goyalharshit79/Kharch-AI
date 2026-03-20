@@ -1,6 +1,6 @@
 import { User, CreditCard, LogOut } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { fetchWithAuth } from '../lib/api';
+import { fetchWithAuth, AuthError } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 
@@ -16,7 +16,8 @@ export default function Profile() {
         const data = await fetchWithAuth('/profile');
         if (data) { setUser(data); setLoading(false); return; }
       } catch (error) {
-        console.error('Failed to load profile from API:', error);
+        if (error instanceof AuthError) return;
+        // Non-fatal — will fall back to Supabase session
       }
 
       // Fallback: build profile from Supabase auth session
@@ -57,11 +58,11 @@ export default function Profile() {
     localStorage.removeItem('ee_user');
     localStorage.removeItem('ee_provider_token');
     localStorage.removeItem('ee_provider_refresh_token');
-    navigate('/login');
+    navigate('/landing');
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-text-muted">Loading profile...</div>;
+    return <div className="p-8 text-center text-slate-500">Loading profile...</div>;
   }
 
   if (!user) {
@@ -69,109 +70,108 @@ export default function Profile() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-8 scrollbar-hide">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-hide">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-pure-black pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-8 refractive-edge border-t-0 border-l-0 border-r-0">
         <div>
-          <h2 className="text-3xl md:text-4xl font-display font-medium text-pure-black italic">Account Settings</h2>
-          <p className="text-text-muted text-[10px] md:text-xs uppercase tracking-[0.2em] mt-2 font-medium">Manage your executive profile</p>
+          <h2 className="text-3xl md:text-4xl font-display font-medium text-emerald-900 italic">Account Settings</h2>
+          <p className="text-slate-500 text-[0.6875rem] uppercase tracking-[0.1em] mt-2 font-bold">Manage your executive profile</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {/* Centered glass card */}
+      <div className="max-w-3xl mx-auto space-y-8">
         {/* User Details */}
-        <div className="lg:col-span-2 space-y-8">
-          <section className="bg-surface border-2 border-pure-black p-6 md:p-8">
-            <h3 className="text-xs uppercase tracking-widest font-bold mb-8 flex items-center gap-2">
-              <User className="w-4 h-4" />
-              User Details
-            </h3>
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
-              {user.avatar_url ? (
-                <img
-                  src={user.avatar_url}
-                  alt={user.name || 'Avatar'}
-                  referrerPolicy="no-referrer"
-                  className="w-24 h-24 md:w-32 md:h-32 border-2 border-pure-black object-cover"
-                />
-              ) : (
-                <div className="w-24 h-24 md:w-32 md:h-32 border-2 border-pure-black bg-gray-200 flex items-center justify-center text-4xl font-bold text-gray-500 uppercase">
-                  {(user.name || user.email || '?').charAt(0).toUpperCase()}
+        <section className="glass-panel refractive-edge p-8 md:p-12 rounded-none">
+          <h3 className="text-[0.6875rem] uppercase tracking-[0.1em] font-bold text-slate-500 mb-8 flex items-center gap-2">
+            <User className="w-4 h-4 text-emerald-700" />
+            User Details
+          </h3>
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
+            {user.avatar_url ? (
+              <img
+                src={user.avatar_url}
+                alt={user.name || 'Avatar'}
+                referrerPolicy="no-referrer"
+                className="w-24 h-24 md:w-32 md:h-32 border border-emerald-900/10 object-cover rounded-none"
+              />
+            ) : (
+              <div className="w-24 h-24 md:w-32 md:h-32 border border-emerald-900/10 bg-emerald-50 flex items-center justify-center text-4xl font-bold text-emerald-700 uppercase rounded-none">
+                {(user.name || user.email || '?').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="space-y-4 flex-1 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Full Name</label>
+                  <p className="text-sm font-medium text-emerald-900 border-b border-border-color pb-2">{user.name || user.full_name || 'Not provided'}</p>
                 </div>
-              )}
-              <div className="space-y-4 flex-1 w-full">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-text-muted">Full Name</label>
-                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.name || user.full_name || 'Not provided'}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-text-muted">Email Address</label>
-                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.email || 'Not provided'}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-text-muted">Company</label>
-                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.company || 'Not provided'}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-text-muted">Role</label>
-                    <p className="text-sm font-medium border-b border-border-color pb-2">{user.role || 'Not provided'}</p>
-                  </div>
+                <div className="space-y-1">
+                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Email Address</label>
+                  <p className="text-sm font-medium text-emerald-900 border-b border-border-color pb-2">{user.email || 'Not provided'}</p>
                 </div>
-                <button className="text-[10px] uppercase font-bold tracking-widest text-primary hover:underline">
-                  Edit Profile Information
-                </button>
+                <div className="space-y-1">
+                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Company</label>
+                  <p className="text-sm font-medium text-emerald-900 border-b border-border-color pb-2">{user.company || 'Not provided'}</p>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Role</label>
+                  <p className="text-sm font-medium text-emerald-900 border-b border-border-color pb-2">{user.role || 'Not provided'}</p>
+                </div>
               </div>
+              <button className="text-[0.6875rem] uppercase font-bold tracking-[0.1em] text-emerald-700 hover:text-emerald-900 transition-colors">
+                Edit Profile Information
+              </button>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
-        {/* Sidebar Info */}
-        <div className="space-y-8">
-          <section className="bg-primary p-8 text-surface">
-            <h3 className="text-xs uppercase tracking-widest font-bold mb-6 flex items-center gap-2">
-              <CreditCard className="w-4 h-4" />
-              Current Plan
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <p className="text-2xl font-display italic cursor-default">{user.plan || (user.tier === 'premium' ? 'KharchAI Pro' : 'KharchAI Free')}</p>
-                <p className="text-[10px] uppercase tracking-widest opacity-70 mt-1">Billed {user.plan_billing || 'Annually'}</p>
-              </div>
-              <div className="pt-4 border-t border-surface/20">
-                <p className="text-[10px] uppercase tracking-widest opacity-70">Next Renewal</p>
-                <p className="text-sm font-medium">{user.plan_renews || 'Not set'}</p>
-              </div>
-              <div className="space-y-3 pt-6">
-                <button className="w-full py-3 bg-surface text-primary text-[10px] uppercase font-bold tracking-widest hover:bg-opacity-90 transition-all">
-                  Upgrade Plan
-                </button>
-                <button className="w-full py-3 border border-surface/30 text-[10px] uppercase font-bold tracking-widest hover:bg-surface hover:text-primary transition-all">
-                  Cancel Subscription
-                </button>
-              </div>
+        {/* Current Plan - gradient background */}
+        <section className="glass-button-glow p-8 md:p-12 text-white rounded-none">
+          <h3 className="text-[0.6875rem] uppercase tracking-[0.1em] font-bold mb-6 flex items-center gap-2">
+            <CreditCard className="w-4 h-4" />
+            Current Plan
+          </h3>
+          <div className="space-y-4">
+            <div>
+              <p className="text-2xl font-display italic cursor-default">{user.plan || (user.tier === 'premium' ? 'KharchAI Pro' : 'KharchAI Free')}</p>
+              <p className="text-[0.6875rem] uppercase tracking-[0.1em] opacity-70 mt-1 font-bold">Billed {user.plan_billing || 'Annually'}</p>
             </div>
-          </section>
+            <div className="pt-4 border-t border-white/20">
+              <p className="text-[0.6875rem] uppercase tracking-[0.1em] opacity-70 font-bold">Next Renewal</p>
+              <p className="text-sm font-medium">{user.plan_renews || 'Not set'}</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 pt-6">
+              <button className="flex-1 py-3 bg-white text-emerald-900 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/90 transition-all rounded-none">
+                Upgrade Plan
+              </button>
+              <button className="flex-1 py-3 border border-white/30 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/10 transition-all rounded-none">
+                Cancel Subscription
+              </button>
+            </div>
+          </div>
+        </section>
 
-          <section className="bg-background-light border-2 border-pure-black p-6">
-            <h3 className="text-[10px] uppercase tracking-widest font-bold mb-4">Support</h3>
-            <div className="space-y-4">
-              <p className="text-xs text-text-main leading-relaxed">
-                For assistance, please reach out to our support team at:<br/>
-                <a href="mailto:support@executiveedge.com" className="font-bold hover:text-primary transition-colors">support@executiveedge.com</a>
-              </p>
-              <div className="pt-4 border-t border-border-color">
-                <button 
-                  onClick={handleLogout}
-                  className="flex items-center gap-2 text-xs text-red-600 font-bold hover:underline"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign Out
-                </button>
-              </div>
+        {/* Support */}
+        <section className="glass-panel refractive-edge p-8 rounded-none">
+          <h3 className="text-[0.6875rem] uppercase tracking-[0.1em] font-bold text-slate-500 mb-4">Support</h3>
+          <div className="space-y-4">
+            <p className="text-xs text-text-main leading-relaxed">
+              For assistance, please reach out to our support team at:<br/>
+              <a href="mailto:support@kharchai.in" className="font-bold text-emerald-700 hover:text-emerald-900 transition-colors">support@kharchai.in</a>
+            </p>
+            <div className="refractive-divider"></div>
+            <div className="pt-2">
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 text-xs text-red-600 font-bold hover:underline"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </div>
   );

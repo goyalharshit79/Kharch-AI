@@ -1,4 +1,4 @@
-import { fetchWithAuth } from './api';
+import { fetchWithAuth, AuthError } from './api';
 import { supabase } from './supabase';
 
 /**
@@ -43,8 +43,9 @@ async function getGoogleAccessToken() {
         localStorage.setItem('ee_provider_token', res.access_token);
         return res.access_token;
       }
-    } catch {
-      // Non-fatal — fall through to cached token
+    } catch (err) {
+      if (err instanceof AuthError) throw err; // re-throw auth errors — redirect is already happening
+      // Non-fatal for other errors — fall through to cached token
     }
   }
 

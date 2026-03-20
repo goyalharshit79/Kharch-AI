@@ -138,6 +138,13 @@ class DistributionItem(BaseModel):
     color: str
 
 
+class TransactionPoint(BaseModel):
+    merchant: str
+    amount: float
+    date: str
+    category: str
+
+
 class DashboardOut(BaseModel):
     total_expenses: float
     expense_trend: Optional[float] = None  # null when no previous period data
@@ -145,6 +152,7 @@ class DashboardOut(BaseModel):
     spending_data: list[SpendingPoint]
     daily_trend: list[TrendPoint]
     distribution: list[DistributionItem]
+    transaction_points: list[TransactionPoint] = []
 
 
 class ProjectionPoint(BaseModel):

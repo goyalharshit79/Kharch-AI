@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Plus } from 'lucide-react';
-import { fetchWithAuth } from '../lib/api';
+import { fetchWithAuth, AuthError } from '../lib/api';
 
 const PAYMENT_METHODS = [
   'Credit Card',
@@ -99,7 +99,8 @@ export default function AddTransactionModal({ isOpen, onClose, onSuccess, catego
       onSuccess();
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to add transaction');
+      if (err instanceof AuthError) return;
+      setError(err.message || 'Failed to add transaction. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -109,103 +110,87 @@ export default function AddTransactionModal({ isOpen, onClose, onSuccess, catego
 
   return (
     <div
-      className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/30 backdrop-blur-sm"
+      className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/60 backdrop-blur-md"
       onMouseDown={handleBackdrop}
     >
       <div
         ref={modalRef}
-        className="bg-surface border-2 border-pure-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto animate-scale-in"
+        className="refractive-edge rounded-none bg-white shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto animate-scale-in"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-2 border-b border-border-color">
+        <div className="flex items-center justify-between px-6 pt-6 pb-2">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 flex items-center justify-center bg-primary/10 border border-primary/30">
-              <Plus className="w-4 h-4 text-primary" />
+            <div className="w-8 h-8 flex items-center justify-center bg-emerald-600/10 rounded-none">
+              <Plus className="w-4 h-4 text-emerald-700" />
             </div>
-            <h3 className="text-sm font-display font-semibold text-pure-black">Add Transaction</h3>
+            <h3 className="text-sm font-display font-semibold text-emerald-900">Add Transaction</h3>
           </div>
-          <button onClick={onClose} className="text-text-muted hover:text-pure-black transition-colors">
+          <button onClick={onClose} className="text-slate-500 hover:text-emerald-900 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
+        <div className="refractive-divider mx-6" />
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
           {error && (
-            <div className="px-3 py-2 bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+            <div className="px-3 py-2 bg-error/5 border-l-2 border-error text-error text-xs font-medium rounded-none">
               {error}
             </div>
           )}
 
           {/* Merchant */}
           <div>
-            <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
-              Merchant <span className="text-red-500">*</span>
+            <label className="block text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 mb-1.5">
+              Merchant <span className="text-error">*</span>
             </label>
             <input
               type="text"
               value={form.merchant}
               onChange={(e) => updateField('merchant', e.target.value)}
               placeholder="e.g. Amazon, Starbucks, Uber"
-              className="w-full border-2 border-pure-black px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/30"
+              className="w-full bg-transparent border-0 border-b border-outline-variant px-0 py-2 text-xs text-emerald-900 placeholder:text-slate-400 focus:outline-none focus:border-b-2 focus:border-primary rounded-none"
               autoFocus
             />
           </div>
 
-          {/* Amount + Currency row */}
-          <div className="flex gap-3">
-            <div className="flex-1">
-              <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
-                Amount <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={form.amount}
-                onChange={(e) => updateField('amount', e.target.value)}
-                placeholder="0.00"
-                className="w-full border-2 border-pure-black px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-primary/30"
-              />
-            </div>
-            <div className="w-24">
-              <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
-                Currency
-              </label>
-              <select
-                value={form.currency}
-                onChange={(e) => updateField('currency', e.target.value)}
-                className="w-full border-2 border-pure-black px-3 py-2 text-xs bg-surface focus:outline-none focus:ring-1 focus:ring-primary/30"
-              >
-                <option value="INR">INR</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-                <option value="GBP">GBP</option>
-              </select>
-            </div>
+          {/* Amount */}
+          <div>
+            <label className="block text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 mb-1.5">
+              Amount (₹) <span className="text-error">*</span>
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.amount}
+              onChange={(e) => updateField('amount', e.target.value)}
+              placeholder="0.00"
+              className="w-full bg-transparent border-0 border-b border-outline-variant px-0 py-2 text-xs font-mono text-emerald-900 placeholder:text-slate-400 focus:outline-none focus:border-b-2 focus:border-primary rounded-none"
+            />
           </div>
 
           {/* Date + Category row */}
           <div className="flex gap-3">
             <div className="flex-1">
-              <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
-                Date <span className="text-red-500">*</span>
+              <label className="block text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 mb-1.5">
+                Date <span className="text-error">*</span>
               </label>
               <input
                 type="date"
                 value={form.transaction_date}
                 onChange={(e) => updateField('transaction_date', e.target.value)}
-                className="w-full border-2 border-pure-black px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-primary/30"
+                className="w-full bg-transparent border-0 border-b border-outline-variant px-0 py-2 text-xs font-mono text-emerald-900 focus:outline-none focus:border-b-2 focus:border-primary rounded-none"
               />
             </div>
             <div className="flex-1">
-              <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
-                Category <span className="text-red-500">*</span>
+              <label className="block text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 mb-1.5">
+                Category <span className="text-error">*</span>
               </label>
               <select
                 value={form.category_id}
                 onChange={(e) => updateField('category_id', e.target.value)}
-                className="w-full border-2 border-pure-black px-3 py-2 text-xs bg-surface focus:outline-none focus:ring-1 focus:ring-primary/30"
+                className="w-full bg-transparent border-0 border-b border-outline-variant px-0 py-2 text-xs text-emerald-900 focus:outline-none focus:border-b-2 focus:border-primary rounded-none"
               >
                 <option value="">Select...</option>
                 {categories.map(cat => (
@@ -218,13 +203,13 @@ export default function AddTransactionModal({ isOpen, onClose, onSuccess, catego
           {/* Payment Method + Bank row */}
           <div className="flex gap-3">
             <div className="flex-1">
-              <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
+              <label className="block text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 mb-1.5">
                 Payment Method
               </label>
               <select
                 value={form.payment_method}
                 onChange={(e) => updateField('payment_method', e.target.value)}
-                className="w-full border-2 border-border-color px-3 py-2 text-xs bg-surface focus:outline-none focus:border-pure-black"
+                className="w-full bg-transparent border-0 border-b border-outline-variant px-0 py-2 text-xs text-emerald-900 focus:outline-none focus:border-b-2 focus:border-primary rounded-none"
               >
                 <option value="">None</option>
                 {PAYMENT_METHODS.map(p => (
@@ -233,7 +218,7 @@ export default function AddTransactionModal({ isOpen, onClose, onSuccess, catego
               </select>
             </div>
             <div className="flex-1">
-              <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
+              <label className="block text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 mb-1.5">
                 Bank Name
               </label>
               <input
@@ -241,14 +226,14 @@ export default function AddTransactionModal({ isOpen, onClose, onSuccess, catego
                 value={form.bank_name}
                 onChange={(e) => updateField('bank_name', e.target.value)}
                 placeholder="e.g. HDFC, SBI"
-                className="w-full border-2 border-border-color px-3 py-2 text-xs focus:outline-none focus:border-pure-black"
+                className="w-full bg-transparent border-0 border-b border-outline-variant px-0 py-2 text-xs text-emerald-900 placeholder:text-slate-400 focus:outline-none focus:border-b-2 focus:border-primary rounded-none"
               />
             </div>
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-1.5">
+            <label className="block text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 mb-1.5">
               Description
             </label>
             <textarea
@@ -256,26 +241,27 @@ export default function AddTransactionModal({ isOpen, onClose, onSuccess, catego
               onChange={(e) => updateField('description', e.target.value)}
               placeholder="Optional notes about this transaction..."
               rows={2}
-              className="w-full border-2 border-border-color px-3 py-2 text-xs focus:outline-none focus:border-pure-black resize-none"
+              className="w-full bg-transparent border-0 border-b border-outline-variant px-0 py-2 text-xs text-emerald-900 placeholder:text-slate-400 focus:outline-none focus:border-b-2 focus:border-primary resize-none rounded-none"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-border-color">
+          <div className="refractive-divider" />
+          <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-[10px] uppercase font-bold tracking-widest border-2 border-border-color hover:border-pure-black transition-all"
+              className="px-4 py-2 text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500 hover:text-emerald-900 transition-all rounded-none"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 text-[10px] uppercase font-bold tracking-widest bg-pure-black text-surface border-2 border-pure-black hover:bg-primary hover:border-primary transition-all disabled:opacity-50"
+              className="glass-button-glow flex items-center gap-2 px-4 py-2 text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-white transition-all disabled:opacity-50 rounded-none"
             >
               {submitting ? (
-                <div className="w-3 h-3 border-2 border-surface border-t-transparent rounded-full animate-spin" />
+                <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <Plus className="w-3 h-3" />
               )}

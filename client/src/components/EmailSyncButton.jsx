@@ -21,10 +21,10 @@ export default function EmailSyncButton() {
         onClick={triggerSync}
         disabled={!hasGoogleToken}
         title={!hasGoogleToken ? 'Sign in with Google to sync emails' : 'Sync transaction emails from Gmail'}
-        className={`flex items-center gap-2 px-4 py-2 border-2 text-[10px] uppercase font-bold tracking-widest transition-all w-fit ${
+        className={`flex items-center gap-2 px-4 py-2 text-[0.6875rem] uppercase font-medium tracking-[0.05em] transition-all w-fit rounded-none ${
           hasGoogleToken
-            ? 'border-primary text-primary hover:bg-primary hover:text-surface'
-            : 'border-border-color text-text-muted cursor-not-allowed'
+            ? 'glass-button-glow text-white'
+            : 'glass-panel refractive-edge text-slate-500 cursor-not-allowed'
         }`}
       >
         <Mail className="w-3 h-3" />
@@ -34,13 +34,13 @@ export default function EmailSyncButton() {
   }
 
   return (
-    <div className="border-2 border-pure-black bg-surface p-4 w-full md:w-80">
+    <div className="glass-panel refractive-edge rounded-none p-4 w-full md:w-80">
       {/* Status header */}
       <div className="flex items-center gap-2 mb-3">
-        {isActive && <Loader2 className="w-4 h-4 animate-spin text-primary" />}
-        {state === 'complete' && <CheckCircle className="w-4 h-4 text-green-600" />}
-        {state === 'failed' && <AlertCircle className="w-4 h-4 text-red-600" />}
-        <span className="text-[10px] uppercase font-bold tracking-widest">
+        {isActive && <Loader2 className="w-4 h-4 animate-spin text-emerald-700" />}
+        {state === 'complete' && <CheckCircle className="w-4 h-4 text-emerald-600" />}
+        {state === 'failed' && <AlertCircle className="w-4 h-4 text-error" />}
+        <span className="text-[0.6875rem] uppercase font-medium tracking-[0.05em] text-emerald-900">
           {state === 'complete'
             ? 'Sync complete'
             : state === 'failed'
@@ -51,12 +51,12 @@ export default function EmailSyncButton() {
 
       {/* Progress bar */}
       {isActive && (
-        <div className="w-full h-2 bg-background-light border border-border-color mb-3">
+        <div className="w-full h-1.5 bg-outline-variant/30 rounded-none mb-3">
           {isFetching ? (
-            <div className="h-full bg-primary animate-pulse w-full" />
+            <div className="h-full bg-emerald-700 animate-pulse w-full rounded-none" />
           ) : (
             <div
-              className="h-full bg-primary transition-all duration-300"
+              className="h-full bg-emerald-700 transition-all duration-300 rounded-none"
               style={{ width: `${progress}%` }}
             />
           )}
@@ -65,14 +65,14 @@ export default function EmailSyncButton() {
 
       {/* Details */}
       {isActive && job?.total_items > 0 && (
-        <p className="text-[10px] font-mono text-text-muted">
+        <p className="text-[0.6875rem] font-mono text-slate-500">
           {job.processed_items}/{job.total_items} emails processed
           {job.created_transactions > 0 && ` | ${job.created_transactions} transactions found`}
         </p>
       )}
 
       {state === 'complete' && job && (
-        <p className="text-[10px] font-mono text-text-muted">
+        <p className="text-[0.6875rem] font-mono text-slate-500">
           Pulled {job.total_items || 0} email{job.total_items !== 1 ? 's' : ''}
           {' — '}added {job.created_transactions} transaction{job.created_transactions !== 1 ? 's' : ''}
           {job.skipped_emails > 0 && `, skipped ${job.skipped_emails}`}
@@ -81,10 +81,10 @@ export default function EmailSyncButton() {
 
       {state === 'failed' && (
         <div>
-          <p className="text-[10px] font-mono text-red-600 mb-2">{error}</p>
+          <p className="text-[0.6875rem] font-mono text-error mb-2">{error}</p>
           <button
             onClick={dismiss}
-            className="text-[10px] uppercase font-bold tracking-widest text-text-muted hover:text-pure-black"
+            className="text-[0.6875rem] uppercase font-medium tracking-[0.05em] text-slate-500 hover:text-emerald-900"
           >
             Dismiss
           </button>

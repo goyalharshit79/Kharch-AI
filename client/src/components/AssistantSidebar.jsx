@@ -72,25 +72,27 @@ export default function AssistantSidebar({ onClose }) {
   };
 
   return (
-    <div className="w-full h-full flex flex-col border-l-2 border-pure-black bg-surface">
-      <div className="p-6 border-b border-border-color flex items-center justify-between">
+    <div className="w-full h-full flex flex-col bg-white/30 backdrop-blur-[30px]">
+      <div className="p-6 flex items-center justify-between">
+        <div className="refractive-divider absolute bottom-0 left-4 right-4" />
         <div className="flex items-center gap-2">
-          <Cpu className="w-5 h-5 text-primary" />
-          <h2 className="text-sm font-display font-medium uppercase tracking-widest">AI Assistant</h2>
+          <Cpu className="w-5 h-5 text-emerald-600" />
+          <h2 className="text-[0.6875rem] font-sans font-semibold uppercase tracking-wider text-emerald-600">AI Assistant</h2>
         </div>
         <div className="flex items-center gap-2">
-          <button className="text-text-muted hover:text-pure-black transition-colors">
+          <button className="text-text-muted hover:text-emerald-700 transition-colors">
             <MoreHorizontal className="w-5 h-5" />
           </button>
           {onClose && (
-            <button onClick={onClose} className="lg:hidden text-text-muted hover:text-pure-black p-1">
+            <button onClick={onClose} className="lg:hidden text-text-muted hover:text-emerald-700 p-1">
               <X className="w-5 h-5" />
             </button>
           )}
         </div>
       </div>
+      <div className="refractive-divider mx-4" />
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-hide">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 chat-scroll">
         {messages.map((msg, idx) => (
           <div key={idx} className={clsx(
             "flex flex-col max-w-[85%]",
@@ -98,46 +100,47 @@ export default function AssistantSidebar({ onClose }) {
           )}>
             <div className={clsx(
               "px-4 py-3 text-xs leading-relaxed",
-              msg.role === 'user' 
-                ? "bg-primary text-surface rounded-l-xl rounded-tr-xl" 
-                : "bg-background-light text-text-main rounded-r-xl rounded-tl-xl border border-border-color"
+              msg.role === 'user'
+                ? "glass-panel refractive-edge text-on-surface"
+                : "bg-emerald-600/5 refractive-edge text-on-surface"
             )}>
               {msg.content}
             </div>
-            <span className="text-[9px] text-text-muted mt-1 font-mono uppercase tracking-tighter">{msg.timestamp}</span>
+            <span className="text-[9px] text-text-muted mt-1 font-mono uppercase tracking-wider">{msg.timestamp}</span>
           </div>
         ))}
         {isLoading && (
           <div className="flex flex-col mr-auto items-start max-w-[85%]">
-            <div className="bg-background-light px-4 py-3 rounded-r-xl rounded-tl-xl border border-border-color flex gap-1">
-              <span className="w-1 h-1 bg-primary rounded-full animate-bounce" />
-              <span className="w-1 h-1 bg-primary rounded-full animate-bounce [animation-delay:0.2s]" />
-              <span className="w-1 h-1 bg-primary rounded-full animate-bounce [animation-delay:0.4s]" />
+            <div className="bg-emerald-600/5 refractive-edge px-4 py-3 flex gap-1">
+              <span className="w-1 h-1 bg-emerald-600 rounded-full animate-bounce" />
+              <span className="w-1 h-1 bg-emerald-600 rounded-full animate-bounce [animation-delay:0.2s]" />
+              <span className="w-1 h-1 bg-emerald-600 rounded-full animate-bounce [animation-delay:0.4s]" />
             </div>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-6 border-t border-border-color bg-background-light/50">
+      <div className="p-6 bg-white/10">
+        <div className="refractive-divider mb-6" />
         <div className="relative">
-          <input 
+          <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Ask anything..."
-            className="w-full bg-surface border-2 border-pure-black px-4 py-3 pr-12 text-xs focus:outline-none focus:ring-1 focus:ring-primary/20 placeholder:text-text-muted/50"
+            className="w-full bg-transparent border-b border-outline-variant px-1 py-3 pr-12 text-xs text-on-surface focus:outline-none focus:border-emerald-600 transition-colors placeholder:text-text-muted/50"
           />
-          <button 
+          <button
             onClick={handleSend}
             disabled={isLoading}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-pure-black hover:text-primary transition-colors disabled:opacity-50"
+            className="absolute right-1 top-1/2 -translate-y-1/2 text-emerald-700 hover:text-emerald-600 transition-colors disabled:opacity-50"
           >
             <Send className="w-5 h-5" />
           </button>
         </div>
-        <p className="text-[8px] text-text-muted mt-3 uppercase tracking-widest text-center">AI generated insights may require verification</p>
+        <p className="text-[8px] text-text-muted mt-3 uppercase tracking-wider text-center">AI generated insights may require verification</p>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Search, Filter, ChevronDown, ChevronUp, Trash2, Plus, CreditCard, Building2, Calendar, X, Pencil, Check } from 'lucide-react';
-import { fetchWithAuth } from '../lib/api';
+import { Search, Filter, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Trash2, Plus, CreditCard, Building2, Calendar, X, Pencil, Check } from 'lucide-react';
+import { fetchWithAuth, AuthError } from '../lib/api';
 import { useEmailSync } from '../contexts/EmailSyncContext';
 import { useToast } from '../contexts/ToastContext';
 import EmailSyncButton from '../components/EmailSyncButton';
@@ -28,6 +28,10 @@ export default function Ledger() {
   const [amountMax, setAmountMax] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+
+  // Pagination
+  const PAGE_SIZE = 20;
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filterRef = useRef(null);
   const dateRef = useRef(null);
@@ -62,7 +66,8 @@ export default function Ledger() {
       const data = await fetchWithAuth(url);
       setTransactions(data);
     } catch (error) {
-      console.error('Failed to load transactions:', error);
+      if (error instanceof AuthError) return;
+      addToast('Could not load transactions. Please try refreshing.', 'error');
     } finally {
       setLoading(false);
     }
@@ -84,7 +89,8 @@ export default function Ledger() {
         const data = await fetchWithAuth('/categories');
         setCategories(data);
       } catch (err) {
-        console.error('Failed to load categories:', err);
+        if (err instanceof AuthError) return;
+        addToast('Could not load categories.', 'error');
       }
     };
     loadCategories();
@@ -141,6 +147,14 @@ export default function Ledger() {
     });
   }, [transactions, search, filterPayment, filterBank, amountMin, amountMax, dateFrom, dateTo]);
 
+  // Reset to page 1 whenever filters/search/tab change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, search, filterPayment, filterBank, amountMin, amountMax, dateFrom, dateTo]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paginatedTxns = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
   const activeFilterCount = [filterPayment, filterBank, amountMin, amountMax, dateFrom, dateTo].filter(Boolean).length;
 
   const clearAllFilters = () => {
@@ -162,8 +176,8 @@ export default function Ledger() {
       setTransactions(prev => prev.filter(tx => tx.id !== id));
       addToast(`Deleted transaction: ${merchant}`, 'success');
     } catch (error) {
-      console.error('Failed to delete transaction:', error);
-      addToast('Failed to delete transaction', 'error');
+      if (error instanceof AuthError) return;
+      addToast(error.message || 'Failed to delete transaction', 'error');
     }
   };
 
@@ -208,8 +222,8 @@ export default function Ledger() {
       setTransactions(prev => prev.map(t => t.id === txId ? { ...t, ...updated } : t));
       cancelEditing();
     } catch (error) {
-      console.error('Failed to update transaction:', error);
-      addToast('Failed to save changes', 'error');
+      if (error instanceof AuthError) return;
+      addToast(error.message || 'Failed to save changes', 'error');
     } finally {
       setSaving(false);
     }
@@ -225,16 +239,16 @@ export default function Ledger() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h2 className="text-3xl md:text-4xl font-display font-medium text-pure-black italic">The Ledger</h2>
-          <p className="text-text-muted text-[10px] md:text-xs uppercase tracking-[0.2em] mt-2 font-medium">Detailed Transaction History</p>
+          <h2 className="text-[3.5rem] font-display font-medium text-emerald-900 leading-tight">The Ledger</h2>
+          <p className="text-slate-500 text-[0.6875rem] uppercase tracking-[0.2em] mt-2 font-medium">Detailed Transaction History</p>
         </div>
         <div className="flex items-center gap-3">
           <EmailSyncButton />
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 border-2 border-pure-black text-[10px] uppercase font-bold tracking-widest hover:bg-pure-black hover:text-surface transition-all w-fit"
+            className="flex items-center gap-2 px-5 py-2.5 glass-panel refractive-edge text-[0.6875rem] uppercase font-bold tracking-widest text-emerald-900 hover:bg-white/40 transition-all w-fit"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="w-3.5 h-3.5" />
             Add Transaction
           </button>
         </div>
@@ -242,30 +256,29 @@ export default function Ledger() {
 
       {/* Filters & Tabs */}
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-2 md:gap-4 border-b border-border-color overflow-x-auto scrollbar-hide">
+        <div className="flex flex-wrap items-center gap-2 md:gap-1 overflow-x-auto scrollbar-hide">
           {tabs.map(tab => (
             <button
               key={tab.value}
               onClick={() => setActiveTab(tab.value)}
-              className={`px-4 py-3 text-[10px] uppercase font-bold tracking-widest transition-all relative whitespace-nowrap ${
-                activeTab === tab.value ? 'text-pure-black' : 'text-text-muted hover:text-pure-black'
+              className={`px-5 py-2.5 text-[0.6875rem] uppercase font-bold tracking-widest transition-all relative whitespace-nowrap ${
+                activeTab === tab.value ? 'glass-panel refractive-edge text-emerald-900' : 'text-slate-500 hover:bg-white/40 hover:text-emerald-900'
               }`}
             >
               {tab.label}
-              {activeTab === tab.value && <div className="absolute bottom-0 left-0 right-0 h-1 bg-pure-black" />}
             </button>
           ))}
         </div>
 
         <div className="flex flex-col md:flex-row items-center gap-4">
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search transactions, merchants, or amounts..."
-              className="w-full bg-surface border-2 border-pure-black pl-10 pr-4 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/20"
+              className="w-full bg-transparent border-b border-outline-variant pl-7 pr-4 py-2.5 text-[0.875rem] text-emerald-900 placeholder:text-slate-400 focus:outline-none focus:border-primary transition-colors"
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
@@ -273,16 +286,16 @@ export default function Ledger() {
             <div className="relative flex-1 md:flex-none" ref={filterRef}>
               <button
                 onClick={() => { setShowFilters(!showFilters); setShowDatePicker(false); }}
-                className={`w-full flex items-center justify-center gap-2 px-4 py-2 border-2 text-[10px] uppercase font-bold tracking-widest transition-all ${
+                className={`w-full flex items-center justify-center gap-2 px-5 py-2.5 text-[0.6875rem] uppercase font-bold tracking-widest transition-all ${
                   filterPayment || filterBank || amountMin || amountMax
-                    ? 'border-primary text-primary bg-primary/5'
-                    : 'border-pure-black'
+                    ? 'glass-panel refractive-edge text-primary'
+                    : 'glass-panel refractive-edge text-slate-500 hover:bg-white/40'
                 }`}
               >
                 <Filter className="w-3 h-3" />
                 Filters
                 {(filterPayment || filterBank || amountMin || amountMax) && (
-                  <span className="w-4 h-4 bg-primary text-surface rounded-full text-[9px] flex items-center justify-center">
+                  <span className="w-4 h-4 bg-primary text-white text-[9px] flex items-center justify-center">
                     {[filterPayment, filterBank, amountMin || amountMax ? 'amt' : ''].filter(Boolean).length}
                   </span>
                 )}
@@ -290,14 +303,14 @@ export default function Ledger() {
               </button>
 
               {showFilters && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-surface border-2 border-pure-black z-30 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                <div className="absolute right-0 top-full mt-2 w-64 glass-panel refractive-edge z-30">
                   <div className="p-4 space-y-4">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-2">Payment Method</label>
+                      <label className="block text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400 mb-2">Payment Method</label>
                       <select
                         value={filterPayment}
                         onChange={(e) => setFilterPayment(e.target.value)}
-                        className="w-full border-2 border-border-color bg-background-light px-3 py-2 text-xs focus:outline-none focus:border-pure-black"
+                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary"
                       >
                         <option value="">All Methods</option>
                         {uniquePayments.map(p => (
@@ -307,11 +320,11 @@ export default function Ledger() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-2">Bank</label>
+                      <label className="block text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400 mb-2">Bank</label>
                       <select
                         value={filterBank}
                         onChange={(e) => setFilterBank(e.target.value)}
-                        className="w-full border-2 border-border-color bg-background-light px-3 py-2 text-xs focus:outline-none focus:border-pure-black"
+                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary"
                       >
                         <option value="">All Banks</option>
                         {uniqueBanks.map(b => (
@@ -321,7 +334,7 @@ export default function Ledger() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-2">Amount Range</label>
+                      <label className="block text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400 mb-2">Amount Range</label>
                       <div className="flex items-center gap-2">
                         <input
                           type="number"
@@ -329,16 +342,16 @@ export default function Ledger() {
                           onChange={(e) => setAmountMin(e.target.value)}
                           placeholder="Min"
                           min="0"
-                          className="w-full border-2 border-border-color bg-background-light px-3 py-2 text-xs font-mono focus:outline-none focus:border-pure-black"
+                          className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] font-mono text-emerald-900 focus:outline-none focus:border-primary"
                         />
-                        <span className="text-text-muted text-xs">—</span>
+                        <span className="text-slate-400 text-xs">—</span>
                         <input
                           type="number"
                           value={amountMax}
                           onChange={(e) => setAmountMax(e.target.value)}
                           placeholder="Max"
                           min="0"
-                          className="w-full border-2 border-border-color bg-background-light px-3 py-2 text-xs font-mono focus:outline-none focus:border-pure-black"
+                          className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] font-mono text-emerald-900 focus:outline-none focus:border-primary"
                         />
                       </div>
                     </div>
@@ -346,7 +359,7 @@ export default function Ledger() {
                     {(filterPayment || filterBank || amountMin || amountMax) && (
                       <button
                         onClick={() => { setFilterPayment(''); setFilterBank(''); setAmountMin(''); setAmountMax(''); }}
-                        className="w-full py-2 text-[10px] uppercase font-bold tracking-widest text-red-600 hover:bg-red-50 transition-all"
+                        className="w-full py-2 text-[0.6875rem] uppercase font-bold tracking-widest text-red-600 hover:bg-white/40 transition-all"
                       >
                         Clear Filters
                       </button>
@@ -360,44 +373,45 @@ export default function Ledger() {
             <div className="relative flex-1 md:flex-none" ref={dateRef}>
               <button
                 onClick={() => { setShowDatePicker(!showDatePicker); setShowFilters(false); }}
-                className={`w-full flex items-center justify-center gap-2 px-4 py-2 border-2 text-[10px] uppercase font-bold tracking-widest transition-all ${
+                className={`w-full flex items-center justify-center gap-2 px-5 py-2.5 text-[0.6875rem] uppercase font-bold tracking-widest transition-all ${
                   dateFrom || dateTo
-                    ? 'border-primary text-primary bg-primary/5'
-                    : 'border-pure-black'
+                    ? 'glass-panel refractive-edge text-primary'
+                    : 'glass-panel refractive-edge text-slate-500 hover:bg-white/40'
                 }`}
               >
                 <Calendar className="w-3 h-3" />
                 Date
                 {(dateFrom || dateTo) && (
-                  <span className="w-4 h-4 bg-primary text-surface rounded-full text-[9px] flex items-center justify-center">!</span>
+                  <span className="w-4 h-4 bg-primary text-white text-[9px] flex items-center justify-center">!</span>
                 )}
                 {showDatePicker ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
               </button>
 
               {showDatePicker && (
-                <div className="absolute right-0 top-full mt-2 w-72 bg-surface border-2 border-pure-black z-30 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                <div className="absolute right-0 top-full mt-2 w-72 glass-panel refractive-edge z-30">
                   <div className="p-4 space-y-4">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-2">From</label>
+                      <label className="block text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400 mb-2">From</label>
                       <input
                         type="date"
                         value={dateFrom}
                         onChange={(e) => setDateFrom(e.target.value)}
-                        className="w-full border-2 border-border-color bg-background-light px-3 py-2 text-xs focus:outline-none focus:border-pure-black font-mono"
+                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase tracking-widest font-bold text-text-muted mb-2">To</label>
+                      <label className="block text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400 mb-2">To</label>
                       <input
                         type="date"
                         value={dateTo}
                         onChange={(e) => setDateTo(e.target.value)}
-                        className="w-full border-2 border-border-color bg-background-light px-3 py-2 text-xs focus:outline-none focus:border-pure-black font-mono"
+                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary font-mono"
                       />
                     </div>
 
                     {/* Quick presets */}
-                    <div className="flex flex-wrap gap-2 pt-2 border-t border-border-color">
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <div className="refractive-divider mb-2" />
                       {[
                         { label: '7d', days: 7 },
                         { label: '30d', days: 30 },
@@ -418,7 +432,7 @@ export default function Ledger() {
                             setDateFrom(from);
                             setDateTo(to);
                           }}
-                          className="px-3 py-1 border border-border-color text-[9px] uppercase font-bold tracking-widest hover:bg-pure-black hover:text-surface transition-all"
+                          className="px-3 py-1 glass-panel refractive-edge text-[0.6875rem] uppercase font-bold tracking-widest text-slate-500 hover:bg-white/40 hover:text-emerald-900 transition-all"
                         >
                           {preset.label}
                         </button>
@@ -428,7 +442,7 @@ export default function Ledger() {
                     {(dateFrom || dateTo) && (
                       <button
                         onClick={() => { setDateFrom(''); setDateTo(''); }}
-                        className="w-full py-2 text-[10px] uppercase font-bold tracking-widest text-red-600 hover:bg-red-50 transition-all"
+                        className="w-full py-2 text-[0.6875rem] uppercase font-bold tracking-widest text-red-600 hover:bg-white/40 transition-all"
                       >
                         Clear Dates
                       </button>
@@ -443,29 +457,29 @@ export default function Ledger() {
         {/* Active filter pills */}
         {activeFilterCount > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest font-bold text-text-muted">Active:</span>
+            <span className="text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400">Active:</span>
             {filterPayment && (
-              <span className="flex items-center gap-1 px-2 py-1 bg-primary/10 border border-primary/30 text-[10px] font-bold text-primary">
+              <span className="flex items-center gap-1 px-3 py-1 glass-panel refractive-edge text-[0.6875rem] font-bold text-emerald-800">
                 <CreditCard className="w-3 h-3" />
                 {filterPayment}
                 <button onClick={() => setFilterPayment('')} className="hover:text-red-600"><X className="w-3 h-3" /></button>
               </span>
             )}
             {filterBank && (
-              <span className="flex items-center gap-1 px-2 py-1 bg-primary/10 border border-primary/30 text-[10px] font-bold text-primary">
+              <span className="flex items-center gap-1 px-3 py-1 glass-panel refractive-edge text-[0.6875rem] font-bold text-emerald-800">
                 <Building2 className="w-3 h-3" />
                 {filterBank}
                 <button onClick={() => setFilterBank('')} className="hover:text-red-600"><X className="w-3 h-3" /></button>
               </span>
             )}
             {(amountMin || amountMax) && (
-              <span className="flex items-center gap-1 px-2 py-1 bg-primary/10 border border-primary/30 text-[10px] font-bold font-mono text-primary">
+              <span className="flex items-center gap-1 px-3 py-1 glass-panel refractive-edge text-[0.6875rem] font-bold font-mono text-emerald-800">
                 Amount: {amountMin || '0'} — {amountMax || '∞'}
                 <button onClick={() => { setAmountMin(''); setAmountMax(''); }} className="hover:text-red-600"><X className="w-3 h-3" /></button>
               </span>
             )}
             {(dateFrom || dateTo) && (
-              <span className="flex items-center gap-1 px-2 py-1 bg-primary/10 border border-primary/30 text-[10px] font-bold font-mono text-primary">
+              <span className="flex items-center gap-1 px-3 py-1 glass-panel refractive-edge text-[0.6875rem] font-bold font-mono text-emerald-800">
                 <Calendar className="w-3 h-3" />
                 {dateFrom || '...'} → {dateTo || '...'}
                 <button onClick={() => { setDateFrom(''); setDateTo(''); }} className="hover:text-red-600"><X className="w-3 h-3" /></button>
@@ -473,7 +487,7 @@ export default function Ledger() {
             )}
             <button
               onClick={clearAllFilters}
-              className="text-[10px] uppercase font-bold tracking-widest text-red-600 hover:underline ml-2"
+              className="text-[0.6875rem] uppercase font-bold tracking-widest text-red-600 hover:underline ml-2"
             >
               Clear All
             </button>
@@ -482,45 +496,45 @@ export default function Ledger() {
       </div>
 
       {/* Table */}
-      <div className="border-2 border-pure-black bg-surface overflow-hidden">
+      <div className="glass-panel refractive-edge overflow-hidden">
         <div className="overflow-x-auto scrollbar-hide min-h-[300px] relative">
           {loading && (
-            <div className="absolute inset-0 bg-surface/50 flex items-center justify-center z-10 backdrop-blur-sm">
+            <div className="absolute inset-0 bg-white/30 flex items-center justify-center z-10 backdrop-blur-sm">
               <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
             </div>
           )}
 
           <table className="w-full text-left border-collapse min-w-[800px]">
             <thead>
-              <tr className="bg-background-light border-b-2 border-pure-black">
-                <th className="px-5 py-4 text-[10px] uppercase tracking-widest font-bold">Date</th>
-                <th className="px-5 py-4 text-[10px] uppercase tracking-widest font-bold">Merchant</th>
-                <th className="px-5 py-4 text-[10px] uppercase tracking-widest font-bold">Category</th>
-                <th className="px-5 py-4 text-[10px] uppercase tracking-widest font-bold">Payment</th>
-                <th className="px-5 py-4 text-[10px] uppercase tracking-widest font-bold">Bank</th>
-                <th className="px-5 py-4 text-[10px] uppercase tracking-widest font-bold text-right">Amount</th>
-                <th className="px-5 py-4 text-[10px] uppercase tracking-widest font-bold text-right"></th>
+              <tr className="bg-surface-container-low/50">
+                <th className="px-8 py-5 text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-500">Date</th>
+                <th className="px-8 py-5 text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-500">Merchant</th>
+                <th className="px-8 py-5 text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-500">Category</th>
+                <th className="px-8 py-5 text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-500">Payment</th>
+                <th className="px-8 py-5 text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-500">Bank</th>
+                <th className="px-8 py-5 text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-500 text-right">Amount</th>
+                <th className="px-8 py-5 text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-500 text-right"></th>
               </tr>
             </thead>
             <tbody>
               {!loading && filtered.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-text-muted font-mono text-xs">
+                  <td colSpan="7" className="px-8 py-12 text-center text-slate-400 font-mono text-[0.875rem]">
                     {transactions.length > 0 && activeFilterCount > 0
                       ? 'No transactions match the current filters'
                       : 'No transactions found'}
                   </td>
                 </tr>
-              ) : filtered.map(tx => (
-                <tr key={tx.id} className="border-b border-border-color hover:bg-background-light/50 transition-colors group">
-                  <td className="px-5 py-4 text-xs font-mono text-text-muted">{new Date(tx.transaction_date || tx.date).toLocaleDateString()}</td>
-                  <td className="px-5 py-4 text-xs font-medium text-pure-black">{tx.merchant}</td>
-                  <td className="px-5 py-4">
+              ) : paginatedTxns.map(tx => (
+                <tr key={tx.id} className="border-b border-outline-variant/30 hover:bg-white/40 transition-colors group">
+                  <td className="px-8 py-5 text-[0.875rem] font-mono text-slate-500">{new Date(tx.transaction_date || tx.date).toLocaleDateString()}</td>
+                  <td className="px-8 py-5 text-[0.875rem] font-semibold text-emerald-900">{tx.merchant}</td>
+                  <td className="px-8 py-5">
                     {editingId === tx.id ? (
                       <select
                         value={editCategory}
                         onChange={(e) => setEditCategory(e.target.value)}
-                        className="text-[10px] uppercase font-bold px-2 py-1 bg-surface border-2 border-primary rounded outline-none"
+                        className="text-[0.6875rem] uppercase font-bold px-3 py-1 bg-white/40 backdrop-blur-sm border border-primary/40 outline-none text-emerald-900"
                         autoFocus
                       >
                         {categories.map(cat => (
@@ -532,39 +546,39 @@ export default function Ledger() {
                         onClick={() => setActiveTab(tx.category_name || '')}
                         onDoubleClick={() => startEditing(tx)}
                         title="Double-click to edit"
-                        className="text-[9px] uppercase font-bold px-2 py-1 bg-background-light border border-border-color rounded hover:bg-primary hover:text-surface hover:border-primary transition-all cursor-pointer"
+                        className="px-3 py-1 bg-surface-container-high text-[0.6875rem] uppercase tracking-[0.05em] font-bold text-slate-600 hover:bg-white/60 hover:text-emerald-900 transition-all cursor-pointer"
                       >
                         {tx.category_name || 'Uncategorized'}
                       </button>
                     )}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-8 py-5">
                     {tx.payment_method ? (
                       <button
                         onClick={() => setFilterPayment(tx.payment_method)}
-                        className="flex items-center gap-1.5 text-[10px] text-text-muted font-medium hover:text-primary transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 text-[0.6875rem] text-slate-500 font-medium hover:text-primary transition-colors cursor-pointer"
                       >
                         <CreditCard className="w-3 h-3" />
                         {tx.payment_method}
                       </button>
                     ) : (
-                      <span className="text-[10px] text-text-muted/50 italic">—</span>
+                      <span className="text-[0.6875rem] text-slate-400/50 italic">—</span>
                     )}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-8 py-5">
                     {tx.bank_name ? (
                       <button
                         onClick={() => setFilterBank(tx.bank_name)}
-                        className="flex items-center gap-1.5 text-[10px] text-text-muted font-medium hover:text-primary transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 text-[0.6875rem] text-slate-500 font-medium hover:text-primary transition-colors cursor-pointer"
                       >
                         <Building2 className="w-3 h-3" />
                         {tx.bank_name}
                       </button>
                     ) : (
-                      <span className="text-[10px] text-text-muted/50 italic">—</span>
+                      <span className="text-[0.6875rem] text-slate-400/50 italic">—</span>
                     )}
                   </td>
-                  <td className={`px-5 py-4 text-xs font-bold text-right ${tx.amount > 0 ? 'text-red-600' : 'text-pure-black'}`}>
+                  <td className={`px-8 py-5 text-[0.875rem] font-bold text-right ${tx.amount > 0 ? 'text-red-600' : 'text-emerald-950'}`}>
                     {editingId === tx.id ? (
                       <input
                         type="number"
@@ -575,32 +589,32 @@ export default function Ledger() {
                           if (e.key === 'Enter') saveEditing(tx.id);
                           if (e.key === 'Escape') cancelEditing();
                         }}
-                        className="w-24 text-right text-xs font-bold px-2 py-1 bg-surface border-2 border-primary rounded outline-none"
+                        className="w-24 text-right text-[0.875rem] font-bold px-2 py-1 bg-white/40 backdrop-blur-sm border border-primary/40 outline-none text-emerald-950"
                       />
                     ) : (
                       <span
                         onDoubleClick={() => startEditing(tx)}
                         title="Double-click to edit"
-                        className="cursor-pointer"
+                        className="cursor-pointer font-display"
                       >
-                        {tx.amount > 0 ? '-' : ''}{tx.amount.toLocaleString('en-IN', { style: 'currency', currency: tx.currency || 'INR' })}
+                        {tx.amount > 0 ? '-' : ''}{tx.amount.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
                       </span>
                     )}
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="px-8 py-5 text-right">
                     {editingId === tx.id ? (
                       <div className="flex items-center gap-1 justify-end">
                         <button
                           onClick={() => saveEditing(tx.id)}
                           disabled={saving}
-                          className="text-green-600 hover:text-green-800 transition-colors"
+                          className="text-emerald-700 hover:text-emerald-900 transition-colors"
                           title="Save"
                         >
                           <Check className="w-4 h-4" />
                         </button>
                         <button
                           onClick={cancelEditing}
-                          className="text-text-muted hover:text-red-600 transition-colors"
+                          className="text-slate-400 hover:text-red-600 transition-colors"
                           title="Cancel"
                         >
                           <X className="w-4 h-4" />
@@ -610,14 +624,14 @@ export default function Ledger() {
                       <div className="flex items-center gap-1 justify-end">
                         <button
                           onClick={() => startEditing(tx)}
-                          className="text-text-muted hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
+                          className="text-slate-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
                           title="Edit"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setDeleteTarget({ id: tx.id, merchant: tx.merchant })}
-                          className="text-text-muted hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"
+                          className="text-slate-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100"
                           title="Delete"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -631,23 +645,61 @@ export default function Ledger() {
           </table>
         </div>
 
-        {/* Footer with count */}
+        {/* Footer with pagination */}
         {!loading && (
-          <div className="px-5 py-3 bg-background-light border-t border-border-color flex items-center justify-between">
-            <span className="text-[10px] font-mono text-text-muted uppercase tracking-widest">
+          <div className="px-8 py-4 glass-panel border-t border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span className="text-[0.6875rem] font-mono text-slate-400 uppercase tracking-widest">
               {filtered.length} transaction{filtered.length !== 1 ? 's' : ''}
               {activeFilterCount > 0 && ` (of ${transactions.length} total)`}
+              {' · '}Total: {filtered.reduce((sum, tx) => sum + tx.amount, 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
             </span>
-            <span className="text-[10px] font-mono font-bold text-pure-black">
-              Total: {(() => {
-                const total = filtered.reduce((sum, tx) => sum + tx.amount, 0);
-                const currencies = filtered.map(tx => tx.currency || 'INR');
-                const dominant = currencies.sort((a, b) =>
-                  currencies.filter(c => c === b).length - currencies.filter(c => c === a).length
-                )[0] || 'INR';
-                return total.toLocaleString(dominant === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: dominant });
-              })()}
-            </span>
+
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                  className="p-1.5 text-slate-500 hover:text-emerald-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter(page => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                  .reduce((acc, page, idx, arr) => {
+                    if (idx > 0 && page - arr[idx - 1] > 1) {
+                      acc.push('...');
+                    }
+                    acc.push(page);
+                    return acc;
+                  }, [])
+                  .map((item, idx) =>
+                    item === '...' ? (
+                      <span key={`dots-${idx}`} className="px-1 text-slate-400 text-xs">...</span>
+                    ) : (
+                      <button
+                        key={item}
+                        onClick={() => setCurrentPage(item)}
+                        className={`min-w-[28px] h-7 text-[0.6875rem] font-bold transition-all ${
+                          currentPage === item
+                            ? 'glass-panel refractive-edge text-emerald-900'
+                            : 'text-slate-500 hover:text-emerald-900 hover:bg-white/40'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+
+                <button
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                  className="p-1.5 text-slate-500 hover:text-emerald-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

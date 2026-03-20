@@ -44,24 +44,24 @@ export function ToastProvider({ children }) {
 
 const TOAST_STYLES = {
   success: {
-    bg: 'bg-red-600',
+    accent: 'border-l-emerald-600',
+    iconColor: 'text-emerald-600',
     icon: CheckCircle,
-    border: 'border-red-700',
   },
   error: {
-    bg: 'bg-red-600',
+    accent: 'border-l-error',
+    iconColor: 'text-error',
     icon: XCircle,
-    border: 'border-red-700',
   },
   warning: {
-    bg: 'bg-red-600',
+    accent: 'border-l-amber-500',
+    iconColor: 'text-amber-500',
     icon: AlertTriangle,
-    border: 'border-red-700',
   },
   info: {
-    bg: 'bg-red-600',
+    accent: 'border-l-emerald-700',
+    iconColor: 'text-emerald-700',
     icon: Info,
-    border: 'border-red-700',
   },
 };
 
@@ -71,13 +71,13 @@ function ToastItem({ toast, onDismiss }) {
 
   return (
     <div
-      className={`pointer-events-auto flex items-center gap-3 px-5 py-3 ${style.bg} text-white border ${style.border} shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] min-w-[300px] max-w-[420px] animate-slide-in-left`}
+      className={`pointer-events-auto flex items-center gap-3 px-5 py-3 glass-panel rounded-none border-l-[3px] ${style.accent} shadow-[0_40px_100px_-20px_rgba(0,0,0,0.05)] min-w-[300px] max-w-[420px] animate-slide-in-left`}
     >
-      <Icon className="w-5 h-5 shrink-0" />
-      <span className="text-xs font-semibold uppercase tracking-wider flex-1">{toast.message}</span>
+      <Icon className={`w-5 h-5 shrink-0 ${style.iconColor}`} />
+      <span className="text-xs font-semibold uppercase tracking-wider flex-1 text-emerald-900">{toast.message}</span>
       <button
         onClick={onDismiss}
-        className="shrink-0 hover:opacity-70 transition-opacity"
+        className="shrink-0 text-slate-500 hover:text-emerald-900 transition-opacity"
       >
         <X className="w-4 h-4" />
       </button>

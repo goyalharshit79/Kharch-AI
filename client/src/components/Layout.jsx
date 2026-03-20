@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare, IndianRupee } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare } from 'lucide-react';
+import KharchLogo from './KharchLogo';
 import AssistantSidebar from './AssistantSidebar.jsx';
 import clsx from 'clsx';
 
@@ -23,13 +24,13 @@ export default function Layout() {
   ];
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background-light text-text-main">
+    <div className="h-screen flex flex-col overflow-hidden bg-surface text-on-surface">
       {/* Top Navigation */}
-      <nav className="h-[72px] w-full bg-surface border-b-2 border-pure-black flex items-center justify-between px-4 md:px-8 shrink-0 z-40">
+      <nav className="h-20 w-full bg-white/40 backdrop-blur-[40px] shadow-[0_40px_100px_-20px_rgba(5,150,105,0.06)] flex items-center justify-between px-4 md:px-8 shrink-0 z-40">
         <div className="flex items-center gap-4 md:gap-12">
           {/* Mobile Menu Toggle */}
-          <button 
-            className="lg:hidden text-pure-black"
+          <button
+            className="lg:hidden text-emerald-900"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? <X /> : <Menu />}
@@ -37,54 +38,54 @@ export default function Layout() {
 
           {/* Brand Logo */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 md:w-9 md:h-9 bg-pure-black flex items-center justify-center relative overflow-hidden shrink-0">
-              <IndianRupee className="w-4 h-4 text-primary" />
-              <div className="absolute top-0 right-0 w-1.5 h-1.5 bg-primary" />
-            </div>
+            <KharchLogo size={32} className="text-emerald-900 shrink-0" />
             <div className="flex flex-col">
               <div className="flex items-baseline gap-0.5">
-                <span className="text-pure-black text-sm md:text-base font-display font-semibold tracking-tight leading-tight">Kharch</span>
-                <span className="text-primary text-sm md:text-base font-display font-semibold tracking-tight leading-tight">AI</span>
+                <span className="text-emerald-900 text-sm md:text-base font-display italic font-semibold tracking-tight leading-tight">Kharch</span>
+                <span className="text-emerald-600 text-sm md:text-base font-display italic font-semibold tracking-tight leading-tight">AI</span>
               </div>
               <p className="text-text-muted text-[7px] md:text-[8px] uppercase tracking-[0.2em] font-medium">Know where it went</p>
             </div>
-            {/* User avatar */}
-            {avatarUrl && (
-              <img
-                src={avatarUrl}
-                alt="Avatar"
-                referrerPolicy="no-referrer"
-                className="rounded-full size-7 md:size-8 border border-border-color object-cover ml-2"
-              />
-            )}
+            
           </div>
 
           {/* Desktop Nav Links */}
           <div className="hidden lg:flex items-center gap-1">
             {navItems.map((item) => (
-              <NavLink 
+              <NavLink
                 key={item.to}
-                to={item.to} 
+                to={item.to}
                 className={({ isActive }) => clsx(
-                  "flex items-center gap-2 px-4 py-2 transition-colors group border",
-                  isActive ? "bg-pure-black text-surface border-pure-black" : "text-text-main hover:bg-background-light border-transparent"
+                  "flex items-center gap-2 px-4 py-2 transition-colors group text-[0.875rem] tracking-tight",
+                  isActive
+                    ? "text-emerald-700 font-semibold border-b-2 border-emerald-600/50"
+                    : "text-slate-500 hover:text-emerald-700 border-b-2 border-transparent"
                 )}
               >
-                <item.icon className="w-[18px] h-[18px] group-hover:text-pure-black transition-colors" />
-                <span className="text-xs uppercase tracking-wider font-semibold">{item.label}</span>
+                <item.icon className="w-[18px] h-[18px]" />
+                <span>{item.label}</span>
               </NavLink>
             ))}
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="hidden sm:block text-[10px] text-text-muted font-mono uppercase tracking-tighter">
-            System Status: <span className="text-primary font-bold">Online</span>
+          <div className="hidden sm:block text-[0.6875rem] text-text-muted font-mono uppercase tracking-wider">
+            System Status: <span className="text-emerald-600 font-bold">Online</span>
           </div>
+          {/* User avatar */}
+          {avatarUrl && (
+            <img
+              src={avatarUrl}
+              alt="Avatar"
+              referrerPolicy="no-referrer"
+              className="size-7 md:size-8 rounded-full border border-outline-variant object-cover"
+            />
+          )}
           {/* Mobile Assistant Toggle */}
           {!isProfile && (
-            <button 
-              className="lg:hidden text-pure-black p-2"
+            <button
+              className="lg:hidden text-emerald-900 p-2"
               onClick={() => setIsAssistantOpen(!isAssistantOpen)}
             >
               <MessageSquare className="w-6 h-6" />
@@ -95,19 +96,21 @@ export default function Layout() {
 
       {/* Mobile Nav Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-[72px] bg-surface z-50 p-4 flex flex-col gap-2">
+        <div className="lg:hidden fixed inset-0 top-20 bg-white/80 backdrop-blur-[30px] z-50 p-4 flex flex-col gap-2">
           {navItems.map((item) => (
-            <NavLink 
+            <NavLink
               key={item.to}
-              to={item.to} 
+              to={item.to}
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) => clsx(
-                "flex items-center gap-4 p-4 transition-colors border-b border-border-color",
-                isActive ? "bg-primary/10 text-pure-black font-bold" : "text-text-main"
+                "flex items-center gap-4 p-4 transition-colors",
+                isActive
+                  ? "text-emerald-700 font-semibold border-b border-emerald-600/30"
+                  : "text-slate-500 border-b border-outline-variant/30"
               )}
             >
               <item.icon className="w-6 h-6" />
-              <span className="text-sm uppercase tracking-widest">{item.label}</span>
+              <span className="text-[0.875rem] tracking-tight">{item.label}</span>
             </NavLink>
           ))}
         </div>
@@ -128,11 +131,11 @@ export default function Layout() {
             !isAssistantOpen && "hidden lg:flex"
           )}>
             {/* Mobile Overlay */}
-            <div 
+            <div
               className="lg:hidden absolute inset-0 bg-black/20 backdrop-blur-sm"
               onClick={() => setIsAssistantOpen(false)}
             />
-            <div className="relative ml-auto h-full w-[320px] bg-surface shadow-2xl lg:shadow-none">
+            <div className="relative ml-auto h-full w-[320px] bg-white/20 backdrop-blur-[30px] refractive-edge-left shadow-[−20px_0_60px_-10px_rgba(5,150,105,0.06)]">
               <AssistantSidebar onClose={() => setIsAssistantOpen(false)} />
             </div>
           </div>

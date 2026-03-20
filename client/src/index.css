@@ -1,24 +1,59 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #0ed89f;
-  --color-background-light: #F9F9F8;
-  --color-background-dark: #10221d;
-  --color-surface: #FFFFFF;
-  --color-text-main: #2B2D31;
-  --color-text-muted: #8D939C;
-  --color-border-color: #E5E7EB;
-  --color-pure-black: #0B0C10;
+  /* Refractive Executive - Deep Emerald palette */
+  --color-primary: #006948;
+  --color-primary-container: #00855d;
+  --color-primary-fixed: #85f8c4;
+  --color-primary-fixed-dim: #68dba9;
+  --color-on-primary: #ffffff;
+
+  --color-surface: #f7f9fb;
+  --color-surface-dim: #d8dadc;
+  --color-surface-container: #eceef0;
+  --color-surface-container-low: #f2f4f6;
+  --color-surface-container-high: #e6e8ea;
+  --color-surface-container-highest: #e0e3e5;
+  --color-surface-lowest: #ffffff;
+
+  --color-background: #f7f9fb;
+  --color-background-light: #f7f9fb;
+
+  --color-on-surface: #191c1e;
+  --color-on-surface-variant: #3d4a42;
+  --color-text-main: #191c1e;
+  --color-text-muted: #6d7a72;
+  --color-pure-black: #191c1e;
+
+  --color-outline: #6d7a72;
+  --color-outline-variant: #bccac0;
+  --color-border-color: #bccac0;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+
+  --color-secondary: #515f74;
+  --color-secondary-container: #d5e3fd;
+  --color-tertiary: #9b3e3b;
+  --color-tertiary-container: #ba5551;
+
+  --color-inverse-surface: #2d3133;
+  --color-inverse-on-surface: #eff1f3;
 
   --font-display: "Newsreader", serif;
-  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-sans: "Inter", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-background-light);
+  background-color: var(--color-surface);
   color: var(--color-text-main);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(133, 248, 196, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(0, 105, 72, 0.04) 0%, transparent 40%);
+  min-height: 100vh;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
@@ -29,39 +64,63 @@ h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-mono);
 }
 
+/* Refractive glass panel */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+}
+
+/* Refractive edge - gradient border mimicking light refraction */
+.refractive-edge {
+  border: 1px solid transparent;
+  border-image: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.1) 40%, rgba(5,150,105,0.3) 100%) 1;
+}
+
+/* Refractive left edge for sidebars */
+.refractive-edge-left {
+  border-left: 1px solid transparent;
+  border-image: linear-gradient(to bottom, rgba(255,255,255,0.4), rgba(5,150,105,0.2), rgba(255,255,255,0.4)) 1;
+}
+
+/* Refractive divider - light beam effect */
+.refractive-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--color-outline-variant) 50%, transparent 100%);
+  width: 100%;
+  opacity: 0.4;
+}
+
+/* Scrollbar */
 .chat-scroll::-webkit-scrollbar { width: 4px; }
 .chat-scroll::-webkit-scrollbar-track { background: transparent; }
-.chat-scroll::-webkit-scrollbar-thumb { background: var(--color-border-color); border-radius: 4px; }
-.chat-scroll:hover::-webkit-scrollbar-thumb { background: var(--color-text-muted); }
+.chat-scroll::-webkit-scrollbar-thumb { background: var(--color-outline-variant); border-radius: 4px; }
+.chat-scroll:hover::-webkit-scrollbar-thumb { background: var(--color-outline); }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-outline-variant); border-radius: 0; }
 
 /* Toast slide-in animation */
 @keyframes slide-in-left {
-  from {
-    transform: translateX(-120%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
+  from { transform: translateX(-120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
-
 .animate-slide-in-left {
   animation: slide-in-left 0.3s ease-out forwards;
 }
 
 /* Modal scale-in animation */
 @keyframes scale-in {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
-
 .animate-scale-in {
   animation: scale-in 0.15s ease-out forwards;
+}
+
+/* Glass button glow for primary CTAs */
+.glass-button-glow {
+  box-shadow: 0 0 20px rgba(0, 105, 72, 0.15);
+  background: linear-gradient(135deg, #059669 0%, #006948 100%);
 }

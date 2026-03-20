@@ -8,13 +8,12 @@ import Dashboard from './pages/Dashboard.jsx';
 import Ledger from './pages/Ledger.jsx';
 import AiInsights from './pages/AiInsights.jsx';
 import Profile from './pages/Profile.jsx';
-import Login from './pages/Login.jsx';
 import Landing from './pages/Landing.jsx';
 import InitialSyncModal from './components/InitialSyncModal.jsx';
 
 function ProtectedRoute({ session }) {
   if (!session) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/landing" replace />;
   }
   return <Outlet />;
 }
@@ -79,9 +78,6 @@ export default function App() {
           {/* Public pages */}
           <Route path="/landing" element={
             session ? <Navigate to="/dashboard" replace /> : <Landing />
-          } />
-          <Route path="/login" element={
-            session ? <Navigate to="/dashboard" replace /> : <Login />
           } />
 
           {/* Protected app */}

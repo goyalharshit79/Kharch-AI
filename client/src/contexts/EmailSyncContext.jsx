@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { getEmailSyncStatus, startEmailSync, acknowledgeJob } from '../lib/emailSync';
+import { AuthError } from '../lib/api';
 
 const EmailSyncContext = createContext(null);
 
@@ -101,8 +102,9 @@ export function EmailSyncProvider({ children }) {
       setJob(result);
       startPolling();
     } catch (err) {
+      if (err instanceof AuthError || err?.isAuthError) return; // redirect handled by fetchWithAuth
       setState('failed');
-      setError(err.message);
+      setError(err.message || 'Could not start email sync. Please try again.');
     }
   };
 

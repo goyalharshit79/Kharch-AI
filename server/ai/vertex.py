@@ -37,16 +37,17 @@ async def _call_with_retry(model: str, contents: str, config: GenerateContentCon
     """
     Call Vertex AI with exponential backoff + jitter on 429 / ResourceExhausted errors.
     Retries up to MAX_RETRIES times before re-raising.
+    Uses the async client (client.aio) to avoid blocking the event loop.
     """
     last_exc = None
     for attempt in range(MAX_RETRIES + 1):
         try:
-            return _client.models.generate_content(
+            return await _client.aio.models.generate_content(
                 model=model,
                 contents=contents,
                 config=config,
             )
-        except (ResourceExhausted, Exception) as exc:
+        except Exception as exc:
             # Only retry on 429 / rate-limit errors
             is_rate_limit = (
                 isinstance(exc, ResourceExhausted)
@@ -85,7 +86,11 @@ async def parse_email_batch(emails: list[dict]) -> list[dict]:
             f"Body: {email.get('body', '(empty)')}"
         )
 
+    from datetime import date
+    today = date.today().isoformat()
+
     prompt = (
+        f"Today's date is {today}. Use this to infer the correct year for any transaction dates.\n\n"
         f"Analyze the following {len(emails)} emails and extract transaction data.\n\n"
         + "\n\n".join(email_sections)
     )

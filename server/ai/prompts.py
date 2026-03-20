@@ -18,7 +18,7 @@ CRITICAL RULES:
    - merchant_name: The business, app, or service where the payment was made
    - amount: The transaction amount (numeric only, no currency symbols)
    - currency: The currency code (e.g., USD, INR, EUR)
-   - transaction_date: The date of the transaction in YYYY-MM-DD format
+   - transaction_date: The date of the transaction in YYYY-MM-DD format. IMPORTANT: Today's date will be provided in the prompt. Use it to infer the correct year when the email only mentions day/month. Transactions should never be dated years in the past or future — if a date says "26/03" and today is 2026-03-20, the year is 2026, NOT 2020.
    - category_suggestion: One of: Travel, Dining, Shopping, Utilities, Software, Transport, Healthcare, Entertainment, Education, Bills & Recharges, Groceries, Subscriptions, Insurance, Investments, Fuel, Rent & Housing, Personal Care, Other
    - description: A brief description of the transaction
    - payment_method: One of: Credit Card, Debit Card, UPI, Net Banking, Wallet, EMI, Auto-Debit, Other

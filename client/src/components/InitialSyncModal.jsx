@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useEmailSync } from '../contexts/EmailSyncContext';
+import KharchLogo from './KharchLogo';
 
 const STATUS_LABELS = {
   idle: 'Preparing...',
@@ -64,28 +65,29 @@ export default function InitialSyncModal({ onDismiss }) {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-pure-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
-      <div className="w-full max-w-lg mx-4 border-2 border-pure-black bg-surface p-10 flex flex-col items-center gap-8 animate-scale-in">
+      <div className="refractive-edge rounded-none bg-white shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] w-full max-w-lg mx-4 p-10 flex flex-col items-center gap-8 animate-scale-in">
         {/* Brand */}
         <div className="text-center">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-pure-black">
-            Kharch<span className="text-primary">AI</span>
+          <KharchLogo size={48} className="text-emerald-900 mx-auto mb-3" />
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-emerald-900">
+            Kharch<span className="text-emerald-700">AI</span>
           </h1>
-          <p className="mt-2 text-xs uppercase tracking-widest text-text-muted">
+          <p className="mt-2 text-[0.6875rem] uppercase tracking-[0.05em] text-slate-500">
             Know where it went
           </p>
         </div>
 
         {/* Title */}
         <div className="text-center">
-          <h2 className="font-display text-xl text-pure-black">
+          <h2 className="font-display text-xl text-emerald-900">
             {phase === 'summary'
               ? 'Your command center is ready.'
               : 'Setting up your financial command center\u2026'}
           </h2>
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="mt-1 text-sm text-slate-500">
             {phase === 'summary'
               ? 'Redirecting you now.'
               : 'We\u2019re scanning your email for financial transactions.'}
@@ -96,20 +98,20 @@ export default function InitialSyncModal({ onDismiss }) {
         {state !== 'failed' && (
           <div className="w-full">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase tracking-widest font-bold text-text-muted">
+              <span className="text-[0.6875rem] uppercase tracking-[0.05em] font-medium text-slate-500">
                 Progress
               </span>
-              <span className="font-mono text-sm text-pure-black">
+              <span className="font-mono text-sm text-emerald-900">
                 {displayProgress}%
               </span>
             </div>
-            <div className="w-full h-2 bg-border-color overflow-hidden">
+            <div className="w-full h-1.5 bg-outline-variant/30 overflow-hidden rounded-none">
               <div
-                className="h-full bg-primary transition-all duration-500 ease-out"
+                className="h-full bg-emerald-700 transition-all duration-500 ease-out rounded-none"
                 style={{ width: `${displayProgress}%` }}
               />
             </div>
-            <p className="mt-2 text-xs text-text-muted text-center">
+            <p className="mt-2 text-xs text-slate-500 text-center">
               {getLabel()}
             </p>
           </div>
@@ -127,12 +129,12 @@ export default function InitialSyncModal({ onDismiss }) {
         {/* Error state */}
         {state === 'failed' && (
           <div className="w-full text-center">
-            <p className="text-sm text-red-600 mb-4">
+            <p className="text-sm text-error mb-4">
               {error || 'An unexpected error occurred during sync.'}
             </p>
             <button
               onClick={doDismiss}
-              className="px-6 py-2 border-2 border-pure-black text-[10px] uppercase font-bold tracking-widest hover:bg-pure-black hover:text-surface transition-colors"
+              className="glass-button-glow px-6 py-2 text-[0.6875rem] uppercase font-medium tracking-[0.05em] text-white transition-colors rounded-none"
             >
               Continue to App
             </button>
@@ -142,9 +144,9 @@ export default function InitialSyncModal({ onDismiss }) {
         {/* Pulsing dots loader when syncing */}
         {phase === 'syncing' && state === 'syncing' && (
           <div className="flex gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" style={{ animationDelay: '0.2s' }} />
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" style={{ animationDelay: '0.4s' }} />
+            <span className="w-2 h-2 rounded-none bg-emerald-700 animate-pulse" />
+            <span className="w-2 h-2 rounded-none bg-emerald-700 animate-pulse" style={{ animationDelay: '0.2s' }} />
+            <span className="w-2 h-2 rounded-none bg-emerald-700 animate-pulse" style={{ animationDelay: '0.4s' }} />
           </div>
         )}
       </div>
@@ -154,9 +156,9 @@ export default function InitialSyncModal({ onDismiss }) {
 
 function StatCard({ label, value }) {
   return (
-    <div className="border border-border-color p-3 text-center">
-      <p className="font-mono text-lg text-pure-black">{value}</p>
-      <p className="text-[10px] uppercase tracking-widest text-text-muted mt-1">
+    <div className="glass-panel refractive-edge rounded-none p-3 text-center">
+      <p className="font-mono text-lg text-emerald-900">{value}</p>
+      <p className="text-[0.6875rem] uppercase tracking-[0.05em] text-slate-500 mt-1">
         {label}
       </p>
     </div>

@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from core.database import supabase
 from core.schemas import (
     DashboardOut, SpendingPoint, TrendPoint, DistributionItem,
-    ProjectionPoint, StoredProjectionsOut,
+    ProjectionPoint, StoredProjectionsOut, TransactionPoint,
 )
 from core.auth import get_current_user
 
@@ -116,6 +116,17 @@ async def get_dashboard(
         reverse=True,
     )
 
+    # --- Individual transaction points (for scatter/outlier chart) ---
+    transaction_points = [
+        TransactionPoint(
+            merchant=t["merchant"],
+            amount=round(abs(t["amount"]), 2),
+            date=t["transaction_date"],
+            category=(t.get("categories") or {}).get("name", "Other"),
+        )
+        for t in period_txns
+    ]
+
     return DashboardOut(
         total_expenses=round(total_expenses, 2),
         expense_trend=expense_trend,
@@ -123,6 +134,7 @@ async def get_dashboard(
         spending_data=spending_data,
         daily_trend=daily_trend,
         distribution=distribution,
+        transaction_points=transaction_points,
     )
 
 
