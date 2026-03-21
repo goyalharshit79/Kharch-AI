@@ -63,6 +63,7 @@ export function EmailSyncProvider({ children }) {
     pollRef.current = setInterval(async () => {
       try {
         const status = await getEmailSyncStatus();
+        console.log('[EmailSync] poll:', status.status, status);
         setJob(status);
 
         if (status.status === 'complete') {
@@ -92,6 +93,7 @@ export function EmailSyncProvider({ children }) {
   };
 
   const triggerSync = async () => {
+    console.log('[EmailSync] triggerSync called');
     setState('syncing');
     setError(null);
     setJob(null);
@@ -99,10 +101,17 @@ export function EmailSyncProvider({ children }) {
 
     try {
       const result = await startEmailSync();
+      console.log('[EmailSync] sync started, job:', result);
       setJob(result);
       startPolling();
     } catch (err) {
-      if (err instanceof AuthError || err?.isAuthError) return; // redirect handled by fetchWithAuth
+      console.error('[EmailSync] triggerSync error:', err);
+      if (err instanceof AuthError || err?.isAuthError) {
+        // Auth redirect is already happening — set failed so the modal knows
+        setState('failed');
+        setError('Session expired. Redirecting to login...');
+        return;
+      }
       setState('failed');
       setError(err.message || 'Could not start email sync. Please try again.');
     }

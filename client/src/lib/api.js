@@ -15,6 +15,9 @@ export class AuthError extends Error {
   }
 }
 
+// Global flag to prevent multiple 401 handlers from cascading
+let _isHandling401 = false;
+
 /**
  * Maps HTTP status codes and network errors to user-friendly messages.
  */
@@ -25,11 +28,15 @@ function friendlyMessage(status, serverMessage) {
   if (status === 422) return serverMessage || 'The data you submitted is invalid. Please check and try again.';
   if (status === 429) return 'Too many requests. Please wait a moment and try again.';
   if (status >= 500) return 'Something went wrong on our end. Please try again in a moment.';
-  // For other errors, use server message if reasonable, otherwise generic
   return serverMessage || 'Something went wrong. Please try again.';
 }
 
 export async function fetchWithAuth(endpoint, options = {}) {
+  // If we're already handling a 401 redirect, don't make more requests
+  if (_isHandling401) {
+    throw new AuthError('Session expired. Redirecting...');
+  }
+
   let response;
 
   try {
@@ -37,20 +44,23 @@ export async function fetchWithAuth(endpoint, options = {}) {
     const { data: { session } } = await supabase.auth.getSession();
     const token = session?.access_token;
 
+    if (!token) {
+      console.warn('[API] No token available for', endpoint);
+      throw new AuthError('Not authenticated.');
+    }
+
     const headers = {
       'Content-Type': 'application/json',
       ...options.headers,
+      'Authorization': `Bearer ${token}`,
     };
-
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
 
     response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
     });
-  } catch (networkError) {
+  } catch (err) {
+    if (err instanceof AuthError) throw err;
     // Network failure (offline, DNS, CORS, server down, etc.)
     throw new Error('Unable to connect to the server. Please check your internet connection and try again.');
   }
@@ -64,16 +74,30 @@ export async function fetchWithAuth(endpoint, options = {}) {
       // Response is not JSON — that's fine
     }
 
-    // 401 Unauthorized → sign out and redirect to login
-    if (response.status === 401) {
-      localStorage.removeItem('ee_token');
-      localStorage.removeItem('ee_user');
-      localStorage.removeItem('ee_provider_token');
-      localStorage.removeItem('ee_provider_refresh_token');
-      // Sign out via Supabase (non-blocking)
-      supabase.auth.signOut().catch(() => {});
-      // Redirect to login
-      window.location.href = '/landing';
+    // 401 Unauthorized — try refreshing the session once before giving up
+    if (response.status === 401 && !options._retried) {
+      console.warn('[API] 401 on', endpoint, '— refreshing session and retrying');
+      try {
+        const { data, error } = await supabase.auth.refreshSession();
+        if (!error && data?.session) {
+          // Retry with the fresh token
+          return fetchWithAuth(endpoint, { ...options, _retried: true });
+        }
+      } catch {
+        // Refresh failed — fall through to sign out
+      }
+
+      // Refresh didn't help — sign out (only once across all requests)
+      if (!_isHandling401) {
+        _isHandling401 = true;
+        console.error('[API] Auth failed after refresh attempt on', endpoint);
+        localStorage.removeItem('ee_token');
+        localStorage.removeItem('ee_user');
+        localStorage.removeItem('ee_provider_token');
+        localStorage.removeItem('ee_provider_refresh_token');
+        supabase.auth.signOut().catch(() => {});
+        window.location.href = '/landing';
+      }
       throw new AuthError('Your session has expired. Redirecting to login...');
     }
 

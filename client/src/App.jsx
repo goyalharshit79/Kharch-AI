@@ -35,36 +35,56 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // onAuthStateChange fires for INITIAL_SESSION, SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED.
-    // The INITIAL_SESSION event handles the OAuth URL hash automatically,
-    // so we don't need a separate getSession() call.
+    // Single source of truth: onAuthStateChange handles ALL session transitions.
+    // Supabase fires INITIAL_SESSION synchronously on subscribe, then SIGNED_IN
+    // if there's an OAuth hash to process.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, newSession) => {
-        if (newSession) {
-          syncSessionToLocalStorage(newSession);
-        } else {
+        console.log('[Auth]', event, newSession ? 'session✓' : 'null');
+
+        if (event === 'SIGNED_OUT') {
           localStorage.removeItem('ee_token');
           localStorage.removeItem('ee_user');
           localStorage.removeItem('ee_provider_token');
           localStorage.removeItem('ee_provider_refresh_token');
           sessionStorage.removeItem('ee_initial_sync_shown');
+          setSession(null);
+          return;
+        }
+
+        if (newSession) {
+          syncSessionToLocalStorage(newSession);
+          setSession(newSession);
+        } else {
+          // null session — but if there's an OAuth hash being processed,
+          // don't set null yet. SIGNED_IN will fire soon with the real session.
+          const hasOAuthHash = window.location.hash.includes('access_token')
+            || window.location.hash.includes('refresh_token');
+          if (!hasOAuthHash) {
+            setSession(null);
+          }
+          // If hasOAuthHash, keep session as undefined → LoadingScreen stays up
         }
 
         // Detect genuine first login (OAuth redirect), not page reload.
-        // Use sessionStorage flag to ensure we only show the sync modal once per login.
         if (event === 'SIGNED_IN' && newSession && !sessionStorage.getItem('ee_initial_sync_shown')) {
           sessionStorage.setItem('ee_initial_sync_shown', '1');
           setIsFirstLogin(true);
         }
-
-        setSession(newSession);
       }
     );
 
-    return () => subscription.unsubscribe();
+    // Safety net: if session is still undefined after 4 seconds, assume no session.
+    const fallback = setTimeout(() => {
+      setSession(prev => prev === undefined ? null : prev);
+    }, 4000);
+
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(fallback);
+    };
   }, []);
 
-  // Still initializing — don't render routes yet
   if (session === undefined) {
     return <LoadingScreen />;
   }

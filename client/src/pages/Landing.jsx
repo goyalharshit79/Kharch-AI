@@ -342,8 +342,11 @@ function ChatDemo() {
    ════════════════════════════════════════════════════════════════ */
 
 export default function Landing() {
-  // Force scroll to top on initial mount (fixes browser scroll restoration cutoff bug)
+  // Force scroll to top on initial mount (fixes browser scroll restoration on reload)
   useEffect(() => {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 

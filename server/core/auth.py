@@ -4,6 +4,8 @@ Verifies Supabase JWT tokens issued by Supabase Auth on the frontend.
 Supports both HS256 (symmetric) and ES256 (asymmetric) JWTs.
 """
 
+import logging
+
 import jwt
 import requests
 from jwt import PyJWK
@@ -11,6 +13,8 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
 import settings
+
+logger = logging.getLogger(__name__)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=True)
 
@@ -24,9 +28,13 @@ def _get_es256_key(kid: str):
         return _jwks_cache[kid]
 
     jwks_url = f"{settings.SUPABASE_URL}/auth/v1/.well-known/jwks.json"
-    resp = requests.get(jwks_url, timeout=5)
-    resp.raise_for_status()
-    jwks = resp.json()
+    try:
+        resp = requests.get(jwks_url, timeout=5)
+        resp.raise_for_status()
+        jwks = resp.json()
+    except Exception as e:
+        logger.error(f"Failed to fetch JWKS from {jwks_url}: {e}")
+        return None
 
     for key_data in jwks.get("keys", []):
         jwk = PyJWK(key_data)
@@ -55,12 +63,14 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
             kid = header.get("kid", "")
             public_key = _get_es256_key(kid)
             if not public_key:
+                logger.error(f"ES256 key not found for kid={kid}")
                 raise credentials_exception
             payload = jwt.decode(
                 token,
                 public_key,
                 algorithms=["ES256"],
                 options={"verify_aud": False},
+                leeway=30,  # tolerate up to 30s clock skew
             )
         else:
             # Fallback to HS256 with the JWT secret
@@ -74,18 +84,22 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
                 settings.SUPABASE_JWT_SECRET,
                 algorithms=[settings.SUPABASE_JWT_ALGORITHM],
                 options={"verify_aud": False},
+                leeway=30,  # tolerate up to 30s clock skew
             )
 
         user_id: str = payload.get("sub")
         if user_id is None:
+            logger.error("JWT valid but missing 'sub' claim")
             raise credentials_exception
         return user_id
 
     except jwt.ExpiredSignatureError:
+        logger.warning("JWT expired")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token has expired",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    except jwt.InvalidTokenError:
+    except jwt.InvalidTokenError as e:
+        logger.warning(f"JWT invalid: {e} (alg={header.get('alg', '?') if 'header' in dir() else '?'})")
         raise credentials_exception

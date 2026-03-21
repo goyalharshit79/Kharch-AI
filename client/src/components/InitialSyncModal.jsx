@@ -28,28 +28,29 @@ export default function InitialSyncModal({ onDismiss }) {
   useEffect(() => {
     if (!hasFired.current) {
       hasFired.current = true;
+      console.log('[InitialSyncModal] firing triggerSync');
       triggerSync();
     }
   }, [triggerSync]);
 
-  // Watch for completion — use a ref-based timer so effect cleanup doesn't kill it
+  // Watch for completion
   useEffect(() => {
     if (phase === 'syncing' && state === 'complete') {
+      console.log('[InitialSyncModal] sync complete, showing summary');
       setPhase('summary');
-      // Use a plain setTimeout NOT stored in a ref that the cleanup could clear
-      setTimeout(doDismiss, 2500);
+      setTimeout(doDismiss, 3000);
     }
   }, [state, phase, doDismiss]);
 
-  // Fallback: if state resets to idle after we tried to sync (409 or no-op), dismiss
+  // Watch for failure — show error for 5 seconds then dismiss
   useEffect(() => {
-    if (phase === 'syncing' && state === 'idle' && hasFired.current) {
-      const t = setTimeout(doDismiss, 3000);
+    if (state === 'failed' && hasFired.current) {
+      console.log('[InitialSyncModal] sync failed:', error);
+      const t = setTimeout(doDismiss, 8000);
       return () => clearTimeout(t);
     }
-  }, [state, phase, doDismiss]);
+  }, [state, error, doDismiss]);
 
-  // Figure out the label to show based on phase (not raw state, since context resets)
   const getLabel = () => {
     if (phase === 'summary') return 'Sync complete!';
     if (state === 'failed') return STATUS_LABELS.failed;
@@ -85,12 +86,16 @@ export default function InitialSyncModal({ onDismiss }) {
           <h2 className="font-display text-xl text-emerald-900">
             {phase === 'summary'
               ? 'Your command center is ready.'
-              : 'Setting up your financial command center\u2026'}
+              : state === 'failed'
+                ? 'We hit a snag.'
+                : 'Setting up your financial command center\u2026'}
           </h2>
           <p className="mt-1 text-sm text-slate-500">
             {phase === 'summary'
               ? 'Redirecting you now.'
-              : 'We\u2019re scanning your email for financial transactions.'}
+              : state === 'failed'
+                ? null
+                : 'We\u2019re scanning your email for financial transactions.'}
           </p>
         </div>
 
@@ -129,7 +134,7 @@ export default function InitialSyncModal({ onDismiss }) {
         {/* Error state */}
         {state === 'failed' && (
           <div className="w-full text-center">
-            <p className="text-sm text-error mb-4">
+            <p className="text-sm text-red-600 mb-4">
               {error || 'An unexpected error occurred during sync.'}
             </p>
             <button
@@ -148,6 +153,16 @@ export default function InitialSyncModal({ onDismiss }) {
             <span className="w-2 h-2 rounded-none bg-emerald-700 animate-pulse" style={{ animationDelay: '0.2s' }} />
             <span className="w-2 h-2 rounded-none bg-emerald-700 animate-pulse" style={{ animationDelay: '0.4s' }} />
           </div>
+        )}
+
+        {/* Skip button — always visible after 3 seconds */}
+        {phase === 'syncing' && state !== 'failed' && (
+          <button
+            onClick={doDismiss}
+            className="text-xs text-slate-400 hover:text-slate-600 transition-colors uppercase tracking-wide"
+          >
+            Skip for now
+          </button>
         )}
       </div>
     </div>
