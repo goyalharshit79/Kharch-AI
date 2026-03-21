@@ -10,7 +10,10 @@
       "mcp__claude_ai_Supabase__get_publishable_keys",
       "mcp__claude_ai_Supabase__apply_migration",
       "Bash(cd:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(python -c \"from routers.assistant import router; print\\(''Router imported OK, routes:'', [r.path for r in router.routes]\\)\")",
+      "Bash(npm uninstall:*)"
     ]
   }
 }

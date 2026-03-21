@@ -11,7 +11,7 @@ logging.basicConfig(
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
     datefmt="%H:%M:%S",
 )
-from routers import auth, transactions, categories, profile, dashboard, email_sync, intelligence
+from routers import auth, transactions, categories, profile, dashboard, email_sync, intelligence, assistant
 
 app = FastAPI(
     title=settings.APP_TITLE,
@@ -36,6 +36,7 @@ app.include_router(profile.router)
 app.include_router(dashboard.router)
 app.include_router(email_sync.router)
 app.include_router(intelligence.router)
+app.include_router(assistant.router)
 
 
 @app.get("/api/health")

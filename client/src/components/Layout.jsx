@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare } from 'lucide-react';
 import KharchLogo from './KharchLogo';
 import AssistantSidebar from './AssistantSidebar.jsx';
@@ -7,6 +7,7 @@ import clsx from 'clsx';
 
 export default function Layout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const isProfile = location.pathname === '/profile';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
@@ -135,8 +136,8 @@ export default function Layout() {
               className="lg:hidden absolute inset-0 bg-black/20 backdrop-blur-sm"
               onClick={() => setIsAssistantOpen(false)}
             />
-            <div className="relative ml-auto h-full w-[320px] bg-white/20 backdrop-blur-[30px] refractive-edge-left shadow-[−20px_0_60px_-10px_rgba(5,150,105,0.06)]">
-              <AssistantSidebar onClose={() => setIsAssistantOpen(false)} />
+            <div className="relative ml-auto h-full w-[420px] bg-white/20 backdrop-blur-[30px] refractive-edge-left shadow-[−20px_0_60px_-10px_rgba(5,150,105,0.06)]">
+              <AssistantSidebar onClose={() => setIsAssistantOpen(false)} navigate={navigate} />
             </div>
           </div>
         )}
