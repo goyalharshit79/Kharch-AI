@@ -5,9 +5,10 @@ import {
 } from 'recharts';
 import { ArrowUpRight, ArrowDownRight, Minus, RefreshCw, Sparkles } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
-import { fetchWithAuth, AuthError } from '../lib/api';
+import { fetchWithAuth, AuthError, PlanError } from '../lib/api';
 import { useEmailSync } from '../contexts/EmailSyncContext';
 import { useToast } from '../contexts/ToastContext';
+import { useSubscription } from '../contexts/SubscriptionContext';
 
 const FALLBACK_COLORS = [
   '#059669', '#6366f1', '#f43f5e', '#f59e0b', '#3b82f6',
@@ -34,6 +35,7 @@ export default function Dashboard() {
   const [allProjections, setAllProjections] = useState(null); // { projections_7d, projections_15d, projections_30d }
   const [projLoading, setProjLoading] = useState(false);
   const { onSyncComplete } = useEmailSync();
+  const { isPro } = useSubscription();
   const { addToast } = useToast();
 
   const loadData = async (d) => {
@@ -68,9 +70,9 @@ export default function Dashboard() {
     loadData(days);
   }, [days]);
 
-  // Load stored projections once on mount
+  // Load stored projections once on mount (Pro only)
   useEffect(() => {
-    loadProjections();
+    if (isPro) loadProjections();
   }, []);
 
   // Reload dashboard when email sync completes
@@ -275,16 +277,18 @@ export default function Dashboard() {
                   dot={false}
                   activeDot={{ r: 4, fill: '#059669', stroke: '#064e3b', strokeWidth: 1 }}
                 />
-                <Area
-                  type="monotone"
-                  dataKey="projected"
-                  stroke="#94a3b8"
-                  strokeWidth={2.5}
-                  strokeDasharray="5 5"
-                  fill="url(#projGrad)"
-                  dot={false}
-                  activeDot={{ r: 4, fill: '#94a3b8', stroke: '#f8fafc', strokeWidth: 1 }}
-                />
+                {isPro && (
+                  <Area
+                    type="monotone"
+                    dataKey="projected"
+                    stroke="#94a3b8"
+                    strokeWidth={2.5}
+                    strokeDasharray="5 5"
+                    fill="url(#projGrad)"
+                    dot={false}
+                    activeDot={{ r: 4, fill: '#94a3b8', stroke: '#f8fafc', strokeWidth: 1 }}
+                  />
+                )}
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -419,7 +423,13 @@ export default function Dashboard() {
               <Sparkles className="w-5 h-5 text-emerald-300" />
               <h3 className="text-xl font-display italic text-white">AI Insight</h3>
             </div>
-            {projections.length > 0 ? (
+            {!isPro ? (
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-emerald-100/70">
+                  Upgrade to Pro to unlock AI-powered spending projections, weekly insights, and a chat assistant.
+                </p>
+              </div>
+            ) : projections.length > 0 ? (
               <div className="space-y-3">
                 <p className="text-sm leading-relaxed text-emerald-100/90">
                   Based on your last {effectiveDays} days of spending, AI projects your expenses for the next {effectiveDays <= 15 ? 7 : 14} days.
@@ -452,7 +462,7 @@ export default function Dashboard() {
             onClick={() => window.location.href = '/intelligence'}
             className="mt-6 w-full py-3 border border-white/20 uppercase text-[0.6875rem] font-bold tracking-[0.1em] text-white hover:bg-emerald-600 hover:border-emerald-600 transition-all"
           >
-            View Full Analysis
+            {isPro ? 'View Full Analysis' : 'Upgrade to Pro'}
           </button>
         </div>
       </div>

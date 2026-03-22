@@ -1,8 +1,39 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from core.database import supabase
 from core.schemas import UserOut
 from core.auth import get_current_user
+
+
+def _compute_trial_fields(profile: dict) -> dict:
+    """Compute is_trial, trial_ends_at, trial_days_left from profile data."""
+    now = datetime.now(timezone.utc)
+    trial_ends_at = None
+    raw = profile.get("trial_ends_at")
+    if raw:
+        if isinstance(raw, str):
+            trial_ends_at = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        else:
+            trial_ends_at = raw
+
+    is_trial = (
+        profile.get("tier") == "trial"
+        and trial_ends_at is not None
+        and trial_ends_at > now
+    )
+
+    trial_days_left = None
+    if is_trial and trial_ends_at:
+        delta = trial_ends_at - now
+        trial_days_left = max(0, delta.days + (1 if delta.seconds > 0 else 0))
+
+    return {
+        "is_trial": is_trial,
+        "trial_ends_at": raw,
+        "trial_days_left": trial_days_left,
+    }
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -23,6 +54,7 @@ async def me(user_id: str = Depends(get_current_user)):
         )
 
     profile = response.data
+    trial = _compute_trial_fields(profile)
     return UserOut(
         id=profile["id"],
         full_name=profile.get("full_name"),
@@ -34,4 +66,5 @@ async def me(user_id: str = Depends(get_current_user)):
         plan_billing=profile.get("plan_billing"),
         plan_renews=profile.get("plan_renews"),
         onboarding_completed=profile.get("onboarding_completed"),
+        **trial,
     )

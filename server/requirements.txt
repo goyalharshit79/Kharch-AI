@@ -10,3 +10,4 @@ google-auth>=2.25.0
 google-auth-httplib2>=0.2.0
 google-genai>=1.0.0
 mcp[cli]>=1.0.0
+razorpay>=1.4.0

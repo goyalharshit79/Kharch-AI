@@ -3,6 +3,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from './lib/supabase';
 import { EmailSyncProvider } from './contexts/EmailSyncContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { SubscriptionProvider, useSubscription } from './contexts/SubscriptionContext';
+import PlanRequiredModal from './components/PlanRequiredModal.jsx';
 import Layout from './components/Layout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Ledger from './pages/Ledger.jsx';
@@ -15,6 +17,18 @@ function ProtectedRoute({ session }) {
   if (!session) {
     return <Navigate to="/landing" replace />;
   }
+  return (
+    <SubscriptionProvider>
+      <PlanGate />
+    </SubscriptionProvider>
+  );
+}
+
+function PlanGate() {
+  const { isLocked, loading } = useSubscription();
+
+  if (loading) return null;
+  if (isLocked) return <PlanRequiredModal />;
   return <Outlet />;
 }
 

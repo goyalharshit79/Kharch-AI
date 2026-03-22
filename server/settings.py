@@ -38,6 +38,19 @@ VERTEX_AI_CHAT_MODEL: str = os.getenv("VERTEX_AI_CHAT_MODEL", "gemini-3.0-flash"
 GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "")
 
+# --- Razorpay ---
+RAZORPAY_KEY_ID: str = os.getenv("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET: str = os.getenv("RAZORPAY_KEY_SECRET", "")
+RAZORPAY_WEBHOOK_SECRET: str = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
+
+# Razorpay Plan IDs (created in Razorpay Dashboard)
+RAZORPAY_PLAN_IDS: dict = {
+    "plus_monthly": os.getenv("RAZORPAY_PLAN_PLUS_MONTHLY", ""),
+    "plus_yearly": os.getenv("RAZORPAY_PLAN_PLUS_YEARLY", ""),
+    "pro_monthly": os.getenv("RAZORPAY_PLAN_PRO_MONTHLY", ""),
+    "pro_yearly": os.getenv("RAZORPAY_PLAN_PRO_YEARLY", ""),
+}
+
 # --- Validation ---
 if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
     raise RuntimeError(

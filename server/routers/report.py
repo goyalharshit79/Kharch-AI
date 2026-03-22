@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, Query
 
 from core.database import supabase
-from core.auth import get_current_user
+from core.plans import PlanInfo, require_pro
 from ai.vertex import _client
 from google.genai.types import GenerateContentConfig
 import settings
@@ -96,7 +96,7 @@ def get_most_recent_monday(d: date) -> date:
 
 @router.get("/generate")
 async def generate_report(
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_pro),
     force: bool = Query(False, description="Force regeneration"),
     days: int = Query(14, description="Analysis period in days (7, 15, or 30)"),
 ):
@@ -104,6 +104,7 @@ async def generate_report(
     Get or generate the freeform AI report.
     Uses Monday-based caching: generates once per week, reuses until next Monday.
     """
+    user_id = plan.user_id
     today = date.today()
     most_recent_monday = get_most_recent_monday(today)
 

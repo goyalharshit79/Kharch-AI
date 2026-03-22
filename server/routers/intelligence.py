@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 
 from core.database import supabase
 from core.schemas import AiWeeklyInsightOut
-from core.auth import get_current_user
+from core.plans import PlanInfo, require_pro
 from ai.vertex import generate_weekly_insight, project_spending
 
 logger = logging.getLogger(__name__)
@@ -21,13 +21,14 @@ def get_most_recent_monday(d: date) -> date:
 
 @router.get("", response_model=AiWeeklyInsightOut)
 async def get_weekly_insights(
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_pro),
     force: bool = Query(False, description="Force regeneration of the insight"),
 ):
     """
     Get or generate the weekly AI insight for the user.
     Refreshes automatically if today is Monday and the insight is stale.
     """
+    user_id = plan.user_id
     today = date.today()
     most_recent_monday = get_most_recent_monday(today)
 

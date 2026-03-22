@@ -15,6 +15,20 @@ export class AuthError extends Error {
   }
 }
 
+/**
+ * Thrown when the user's plan doesn't have access to a feature.
+ * Components can catch this and show an upgrade prompt.
+ */
+export class PlanError extends Error {
+  constructor(message, requiredPlan, detail) {
+    super(message);
+    this.name = 'PlanError';
+    this.isPlanError = true;
+    this.requiredPlan = requiredPlan; // 'pro' or 'any'
+    this.detail = detail;
+  }
+}
+
 // Global flag to prevent multiple 401 handlers from cascading
 let _isHandling401 = false;
 
@@ -95,11 +109,25 @@ export async function fetchWithAuth(endpoint, options = {}) {
     }
 
     let serverMessage = '';
+    let errorData = null;
     try {
-      const errorData = await response.json();
-      serverMessage = errorData.detail || errorData.message || '';
+      errorData = await response.json();
+      serverMessage = typeof errorData.detail === 'string'
+        ? errorData.detail
+        : errorData.detail?.message || errorData.message || '';
     } catch {
       // Response is not JSON — that's fine
+    }
+
+    // 403 with plan error codes — throw PlanError instead
+    if (response.status === 403 && errorData?.detail?.code) {
+      const code = errorData.detail.code;
+      if (code === 'PRO_REQUIRED') {
+        throw new PlanError('Pro plan required', 'pro', errorData.detail);
+      }
+      if (code === 'PLAN_REQUIRED') {
+        throw new PlanError('Active subscription required', 'any', errorData.detail);
+      }
     }
 
     // 401 Unauthorized — try refreshing the session once before giving up

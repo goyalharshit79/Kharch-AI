@@ -22,7 +22,7 @@ from google.genai.types import (
     Schema,
 )
 
-from core.auth import get_current_user
+from core.plans import PlanInfo, require_pro
 from ai.vertex import _client, _call_with_retry
 import settings
 
@@ -271,7 +271,7 @@ def _to_vertex_contents(messages: list[ChatMessage]) -> list[Content]:
 # ── Chat endpoint ───────────────────────────────────────────────────────────
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(req: ChatRequest, user_id: str = Depends(get_current_user)):
+async def chat(req: ChatRequest, plan: PlanInfo = Depends(require_pro)):
     """
     Proxy a chat turn through Vertex AI.
     Returns either a text response or function calls for the client to execute.

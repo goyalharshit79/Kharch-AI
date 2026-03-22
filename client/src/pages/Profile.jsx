@@ -1,26 +1,28 @@
-import { User, CreditCard, LogOut } from 'lucide-react';
+import { User, CreditCard, LogOut, Crown, Clock } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { fetchWithAuth, AuthError } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
+import { useSubscription } from '../contexts/SubscriptionContext';
+import SubscriptionModal from '../components/SubscriptionModal';
 
 export default function Profile() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showSubModal, setShowSubModal] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const navigate = useNavigate();
+  const { plan, effectiveTier, isTrialActive, daysLeft, isPro, isPlus, refresh } = useSubscription();
 
   useEffect(() => {
     async function loadProfile() {
-      // Try backend API first
       try {
         const data = await fetchWithAuth('/profile');
         if (data) { setUser(data); setLoading(false); return; }
       } catch (error) {
         if (error instanceof AuthError) return;
-        // Non-fatal — will fall back to Supabase session
       }
 
-      // Fallback: build profile from Supabase auth session
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
@@ -31,18 +33,12 @@ export default function Profile() {
             name: u.user_metadata?.full_name || u.user_metadata?.name || '',
             full_name: u.user_metadata?.full_name || u.user_metadata?.name || '',
             avatar_url: u.user_metadata?.avatar_url || u.user_metadata?.picture || '',
-            company: null,
-            role: null,
-            plan: 'KharchAI Free',
-            plan_billing: 'monthly',
-            plan_renews: null,
           });
           setLoading(false);
           return;
         }
       } catch {}
 
-      // Last resort: localStorage cache
       const cached = localStorage.getItem('ee_user');
       if (cached) {
         try { setUser(JSON.parse(cached)); } catch {}
@@ -61,6 +57,35 @@ export default function Profile() {
     localStorage.removeItem('assistant_messages');
     navigate('/landing');
   };
+
+  const handleCancel = async () => {
+    if (!confirm('Are you sure you want to cancel your subscription? You will retain access until the end of your current billing period.')) return;
+    setCancelling(true);
+    try {
+      await fetchWithAuth('/subscription/cancel', { method: 'POST' });
+      await refresh();
+    } catch (err) {
+      console.error('[Profile] Cancel error:', err);
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  // Derive display values from subscription context
+  const planDisplayName = isTrialActive
+    ? 'Free Pro Trial'
+    : effectiveTier === 'pro'
+      ? 'KharchAI Pro'
+      : effectiveTier === 'plus'
+        ? 'KharchAI Plus'
+        : 'No Active Plan';
+
+  const billingCycle = plan?.billing_cycle || '—';
+  const renewDate = plan?.current_period_end
+    ? new Date(plan.current_period_end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    : '—';
+  const subStatus = plan?.status;
+  const hasActiveSub = subStatus === 'active' || subStatus === 'created';
 
   if (loading) {
     return <div className="p-8 text-center text-slate-500">Loading profile...</div>;
@@ -116,7 +141,7 @@ export default function Profile() {
           </div>
         </section>
 
-        {/* Current Plan - gradient background */}
+        {/* Current Plan */}
         <section className="glass-button-glow p-8 md:p-12 text-white rounded-none">
           <h3 className="text-[0.6875rem] uppercase tracking-[0.1em] font-bold mb-6 flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
@@ -124,20 +149,49 @@ export default function Profile() {
           </h3>
           <div className="space-y-4">
             <div>
-              <p className="text-2xl font-display italic cursor-default">{user.plan || (user.tier === 'premium' ? 'KharchAI Pro' : 'KharchAI Free')}</p>
-              <p className="text-[0.6875rem] uppercase tracking-[0.1em] opacity-70 mt-1 font-bold">Billed {user.plan_billing || 'Annually'}</p>
+              <div className="flex items-center gap-3">
+                <p className="text-2xl font-display italic cursor-default">{planDisplayName}</p>
+                {isTrialActive && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-400/20 border border-amber-300/30 text-amber-200 text-[10px] uppercase font-bold tracking-wider rounded">
+                    <Clock className="w-3 h-3" />
+                    {daysLeft}d left
+                  </span>
+                )}
+                {subStatus === 'cancelled' && (
+                  <span className="inline-flex items-center px-2 py-0.5 bg-red-400/20 border border-red-300/30 text-red-200 text-[10px] uppercase font-bold tracking-wider rounded">
+                    Cancels at period end
+                  </span>
+                )}
+              </div>
+              {hasActiveSub && (
+                <p className="text-[0.6875rem] uppercase tracking-[0.1em] opacity-70 mt-1 font-bold">
+                  Billed {billingCycle}
+                </p>
+              )}
             </div>
-            <div className="pt-4 border-t border-white/20">
-              <p className="text-[0.6875rem] uppercase tracking-[0.1em] opacity-70 font-bold">Next Renewal</p>
-              <p className="text-sm font-medium">{user.plan_renews || 'Not set'}</p>
-            </div>
+            {hasActiveSub && (
+              <div className="pt-4 border-t border-white/20">
+                <p className="text-[0.6875rem] uppercase tracking-[0.1em] opacity-70 font-bold">Next Renewal</p>
+                <p className="text-sm font-medium">{renewDate}</p>
+              </div>
+            )}
             <div className="flex flex-col sm:flex-row gap-3 pt-6">
-              <button className="flex-1 py-3 bg-white text-emerald-900 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/90 transition-all rounded-none">
-                Upgrade Plan
+              <button
+                onClick={() => setShowSubModal(true)}
+                className="flex-1 py-3 bg-white text-emerald-900 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/90 transition-all rounded-none flex items-center justify-center gap-2"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                {hasActiveSub ? 'Change Plan' : 'Choose a Plan'}
               </button>
-              <button className="flex-1 py-3 border border-white/30 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/10 transition-all rounded-none">
-                Cancel Subscription
-              </button>
+              {hasActiveSub && subStatus !== 'cancelled' && (
+                <button
+                  onClick={handleCancel}
+                  disabled={cancelling}
+                  className="flex-1 py-3 border border-white/30 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/10 transition-all rounded-none disabled:opacity-50"
+                >
+                  {cancelling ? 'Cancelling...' : 'Cancel Subscription'}
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -163,6 +217,7 @@ export default function Profile() {
           </div>
         </section>
       </div>
+      {showSubModal && <SubscriptionModal onClose={() => { setShowSubModal(false); refresh(); }} />}
     </div>
   );
 }

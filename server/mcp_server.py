@@ -56,6 +56,47 @@ def _get_uid() -> str:
     return _authenticated_user_id
 
 
+def _get_user_plan() -> dict:
+    """Get the authenticated user's plan info from profiles."""
+    uid = _get_uid()
+    result = supabase.table("profiles").select("tier, trial_ends_at").eq("id", uid).execute()
+    if not result.data:
+        raise ValueError("Profile not found.")
+    return result.data[0]
+
+
+def _require_any_plan():
+    """Check that the current user has any active plan or trial."""
+    from datetime import datetime as dt, timezone as tz
+    plan = _get_user_plan()
+    tier = plan.get("tier")
+    if tier in ("plus", "pro"):
+        return
+    if tier == "trial":
+        ends = plan.get("trial_ends_at")
+        if ends:
+            ends_dt = dt.fromisoformat(str(ends).replace("Z", "+00:00"))
+            if ends_dt > dt.now(tz.utc):
+                return
+    raise ValueError("Active subscription required. Subscribe at your KharchAI profile to access this feature.")
+
+
+def _require_pro():
+    """Check that the current user has Pro plan or active trial."""
+    from datetime import datetime as dt, timezone as tz
+    plan = _get_user_plan()
+    tier = plan.get("tier")
+    if tier == "pro":
+        return
+    if tier == "trial":
+        ends = plan.get("trial_ends_at")
+        if ends:
+            ends_dt = dt.fromisoformat(str(ends).replace("Z", "+00:00"))
+            if ends_dt > dt.now(tz.utc):
+                return
+    raise ValueError("Pro plan required. Upgrade at your KharchAI profile to access AI insights, projections, and chat features.")
+
+
 def _fmt(amount: float) -> str:
     return f"₹{amount:,.2f}"
 
@@ -143,6 +184,7 @@ def list_transactions(
         limit: Max results to return (default 20, max 100).
         offset: Skip this many results (for pagination).
     """
+    _require_any_plan()
     uid = _get_uid()
     limit = min(limit, 100)
 
@@ -216,6 +258,7 @@ def add_transaction(
         payment_method: Payment method (e.g. "UPI", "Credit Card", "Debit Card", "Cash").
         bank_name: Bank name (e.g. "HDFC Bank", "ICICI Bank").
     """
+    _require_any_plan()
     uid = _get_uid()
 
     if not transaction_date:
@@ -281,6 +324,7 @@ def update_transaction(
         transaction_date: New date in YYYY-MM-DD (leave empty to keep current).
         description: New description (leave empty to keep current).
     """
+    _require_any_plan()
     uid = _get_uid()
 
     existing = supabase.table("transactions").select("id").eq("id", transaction_id).eq("user_id", uid).execute()
@@ -325,6 +369,7 @@ def delete_transaction(transaction_id: int) -> str:
     Args:
         transaction_id: The ID of the transaction to delete.
     """
+    _require_any_plan()
     uid = _get_uid()
 
     existing = supabase.table("transactions").select("id, merchant, amount").eq("id", transaction_id).eq("user_id", uid).execute()
@@ -351,6 +396,7 @@ def get_dashboard(days: int = 30) -> str:
     Args:
         days: Time period in days (7, 15, or 30). Default 30.
     """
+    _require_any_plan()
     uid = _get_uid()
     days = max(7, min(days, 90))
     today = date.today()
@@ -425,7 +471,7 @@ def get_dashboard(days: int = 30) -> str:
 @mcp.tool()
 def get_categories() -> str:
     """List all available expense categories."""
-    _get_uid()
+    _require_any_plan()
     result = supabase.table("categories").select("id, name, color, icon").execute()
     cats = result.data or []
     return json.dumps({
@@ -448,6 +494,7 @@ async def get_ai_insights(force_regenerate: bool = False) -> str:
     Args:
         force_regenerate: Force regeneration even if current week's insight exists.
     """
+    _require_pro()
     uid = _get_uid()
     today = date.today()
     most_recent_monday = today - timedelta(days=today.weekday())
@@ -608,6 +655,7 @@ async def get_ai_insights(force_regenerate: bool = False) -> str:
 def get_spending_projections() -> str:
     """Get pre-computed AI spending projections for the next 7, 15, and 30 days.
     These are generated when you call get_ai_insights."""
+    _require_pro()
     uid = _get_uid()
 
     result = supabase.table("weekly_insights").select("projections_7d, projections_15d, projections_30d, updated_at").eq("user_id", uid).execute()
@@ -652,6 +700,7 @@ def search_transactions(
         min_amount: Minimum transaction amount.
         max_amount: Maximum transaction amount (0 = no limit).
     """
+    _require_any_plan()
     uid = _get_uid()
 
     q = supabase.table("transactions").select("*, categories(name)").eq("user_id", uid).order("transaction_date", desc=True)
@@ -685,6 +734,7 @@ def get_spending_by_category(days: int = 30) -> str:
     Args:
         days: Number of days to look back (default 30).
     """
+    _require_any_plan()
     uid = _get_uid()
     today = date.today()
     start = (today - timedelta(days=days - 1)).isoformat()
@@ -719,6 +769,7 @@ async def sync_emails(access_token: str) -> str:
     Args:
         access_token: A valid Google OAuth access token.
     """
+    _require_any_plan()
     uid = _get_uid()
 
     existing = supabase.table("ai_processing_jobs").select("id, status").eq("user_id", uid).in_("status", ["pending", "fetching_emails", "processing"]).execute()
@@ -740,6 +791,7 @@ async def sync_emails(access_token: str) -> str:
 @mcp.tool()
 def get_sync_status() -> str:
     """Check the status of the latest email sync job."""
+    _require_any_plan()
     uid = _get_uid()
 
     result = supabase.table("ai_processing_jobs").select("*").eq("user_id", uid).order("created_at", desc=True).limit(1).execute()

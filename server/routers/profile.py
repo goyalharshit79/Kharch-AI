@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from core.database import supabase
 from core.schemas import UserOut, ProfileUpdateRequest
 from core.auth import get_current_user
+from routers.auth import _compute_trial_fields
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
 
@@ -15,6 +16,7 @@ async def get_profile(user_id: str = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="Profile not found")
 
     p = response.data
+    trial = _compute_trial_fields(p)
     return UserOut(
         id=p["id"],
         full_name=p.get("full_name"),
@@ -26,6 +28,7 @@ async def get_profile(user_id: str = Depends(get_current_user)):
         plan_billing=p.get("plan_billing"),
         plan_renews=p.get("plan_renews"),
         onboarding_completed=p.get("onboarding_completed"),
+        **trial,
     )
 
 
@@ -51,6 +54,7 @@ async def update_profile(
         raise HTTPException(status_code=404, detail="Profile not found")
 
     p = response.data[0]
+    trial = _compute_trial_fields(p)
     return UserOut(
         id=p["id"],
         full_name=p.get("full_name"),
@@ -62,4 +66,5 @@ async def update_profile(
         plan_billing=p.get("plan_billing"),
         plan_renews=p.get("plan_renews"),
         onboarding_completed=p.get("onboarding_completed"),
+        **trial,
     )

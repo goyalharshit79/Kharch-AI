@@ -10,7 +10,7 @@ from core.schemas import (
     DashboardOut, SpendingPoint, TrendPoint, DistributionItem,
     ProjectionPoint, StoredProjectionsOut, TransactionPoint,
 )
-from core.auth import get_current_user
+from core.plans import PlanInfo, require_plus, require_pro
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +27,9 @@ FALLBACK_COLORS = [
 @router.get("", response_model=DashboardOut)
 async def get_dashboard(
     days: int = Query(default=30, ge=7, le=90),
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_plus),
 ):
+    user_id = plan.user_id
     # Fetch all transactions for this user (with category info)
     response = (
         supabase.table("transactions")
@@ -139,11 +140,12 @@ async def get_dashboard(
 
 
 @router.get("/projections", response_model=StoredProjectionsOut)
-async def get_stored_projections(user_id: str = Depends(get_current_user)):
+async def get_stored_projections(plan: PlanInfo = Depends(require_pro)):
     """
     Pull pre-computed projections from the weekly_insights table.
     These are generated alongside the weekly AI insight.
     """
+    user_id = plan.user_id
     result = (
         supabase.table("weekly_insights")
         .select("projections_7d, projections_15d, projections_30d, updated_at")

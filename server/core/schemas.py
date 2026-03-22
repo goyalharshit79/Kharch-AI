@@ -16,6 +16,9 @@ class UserOut(BaseModel):
     plan_billing: Optional[str] = None
     plan_renews: Optional[str] = None
     onboarding_completed: Optional[bool] = None
+    is_trial: Optional[bool] = None
+    trial_ends_at: Optional[str] = None
+    trial_days_left: Optional[int] = None
 
 
 class ProfileUpdateRequest(BaseModel):

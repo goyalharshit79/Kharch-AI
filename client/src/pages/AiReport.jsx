@@ -6,6 +6,8 @@ import {
 } from 'recharts';
 import { fetchWithAuth, AuthError } from '../lib/api';
 import { useToast } from '../contexts/ToastContext';
+import { useSubscription } from '../contexts/SubscriptionContext';
+import ProUpgradeScreen from '../components/ProUpgradeScreen';
 
 // ── Color palettes ──────────────────────────────────────────────────────────
 
@@ -368,6 +370,9 @@ export default function AiReport() {
   const [days, setDays] = useState(7);
   const [showTimeframePicker, setShowTimeframePicker] = useState(false);
   const { addToast } = useToast();
+  const { isPro } = useSubscription();
+
+  if (!isPro) return <ProUpgradeScreen feature="AI Report" />;
 
   const generate = useCallback(async (force = false, selectedDays = null) => {
     setLoading(true);

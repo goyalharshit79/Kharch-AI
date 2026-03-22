@@ -1,7 +1,9 @@
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
 
 import settings
 
@@ -11,7 +13,7 @@ logging.basicConfig(
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
     datefmt="%H:%M:%S",
 )
-from routers import auth, transactions, categories, profile, dashboard, email_sync, intelligence, assistant, report
+from routers import auth, transactions, categories, profile, dashboard, email_sync, intelligence, assistant, report, subscription
 
 app = FastAPI(
     title=settings.APP_TITLE,
@@ -20,6 +22,35 @@ app = FastAPI(
     docs_url="/docs" if settings.DEBUG else None,
     redoc_url="/redoc" if settings.DEBUG else None,
 )
+
+
+class CatchAllErrorMiddleware(BaseHTTPMiddleware):
+    """Catch unhandled exceptions and return a proper JSON 500 with CORS headers."""
+
+    async def dispatch(self, request: Request, call_next):
+        try:
+            return await call_next(request)
+        except Exception as exc:
+            logging.getLogger("uvicorn.error").error(
+                f"Unhandled error on {request.method} {request.url.path}: {exc}"
+            )
+            origin = request.headers.get("origin", "")
+            response = JSONResponse(
+                status_code=500,
+                content={"detail": "Internal server error"},
+            )
+            # Manually attach CORS headers so the browser can read the response
+            if origin:
+                allowed = settings.ALLOWED_ORIGINS
+                if "*" in allowed or origin in allowed:
+                    response.headers["access-control-allow-origin"] = origin
+                    response.headers["access-control-allow-credentials"] = "true"
+            return response
+
+
+# Error-catching middleware must be added BEFORE CORSMiddleware
+# (middleware runs in reverse order, so this wraps CORSMiddleware)
+app.add_middleware(CatchAllErrorMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
@@ -38,6 +69,7 @@ app.include_router(email_sync.router)
 app.include_router(intelligence.router)
 app.include_router(assistant.router)
 app.include_router(report.router)
+app.include_router(subscription.router)
 
 
 @app.get("/api/health")

@@ -3,7 +3,7 @@ from typing import Optional
 
 from core.database import supabase
 from core.schemas import TransactionCreate, TransactionOut, TransactionUpdate
-from core.auth import get_current_user
+from core.plans import PlanInfo, require_plus
 
 router = APIRouter(prefix="/api/transactions", tags=["transactions"])
 
@@ -37,8 +37,9 @@ def _row_to_out(row: dict, category_name: Optional[str] = None) -> TransactionOu
 async def list_transactions(
     category: Optional[str] = Query(None),
     search: Optional[str] = Query(None),
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_plus),
 ):
+    user_id = plan.user_id
     query = (
         supabase.table("transactions")
         .select("*, categories(name)")
@@ -67,8 +68,9 @@ async def list_transactions(
 @router.post("", response_model=TransactionOut, status_code=status.HTTP_201_CREATED)
 async def create_transaction(
     body: TransactionCreate,
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_plus),
 ):
+    user_id = plan.user_id
     # Verify category exists
     cat_resp = supabase.table("categories").select("*").eq("id", body.category_id).single().execute()
     if not cat_resp.data:
@@ -100,8 +102,9 @@ async def create_transaction(
 @router.delete("/{transaction_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_transaction(
     transaction_id: int,
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_plus),
 ):
+    user_id = plan.user_id
     # Verify ownership
     check = (
         supabase.table("transactions")
@@ -121,8 +124,9 @@ async def delete_transaction(
 async def update_transaction(
     transaction_id: int,
     body: TransactionUpdate,
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_plus),
 ):
+    user_id = plan.user_id
     # Verify ownership
     check = (
         supabase.table("transactions")

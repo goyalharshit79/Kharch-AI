@@ -5,7 +5,7 @@ Email sync endpoints: start sync, poll status, acknowledge/cleanup, token refres
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
-from core.auth import get_current_user
+from core.plans import PlanInfo, require_plus
 from core.database import supabase
 from core.schemas import (
     EmailSyncRequest,
@@ -23,9 +23,10 @@ router = APIRouter(prefix="/api/email-sync", tags=["email-sync"])
 async def start_sync(
     body: EmailSyncRequest,
     background_tasks: BackgroundTasks,
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_plus),
 ):
     """Start an email sync job. Returns immediately with job ID."""
+    user_id = plan.user_id
     # Check for existing active job
     existing = (
         supabase.table("ai_processing_jobs")
@@ -52,8 +53,9 @@ async def start_sync(
 
 
 @router.get("/status", response_model=EmailSyncJobOut)
-async def get_status(user_id: str = Depends(get_current_user)):
+async def get_status(plan: PlanInfo = Depends(require_plus)):
     """Poll the latest sync job status for the current user."""
+    user_id = plan.user_id
     result = (
         supabase.table("ai_processing_jobs")
         .select("*")
@@ -79,8 +81,9 @@ async def get_status(user_id: str = Depends(get_current_user)):
 
 
 @router.delete("/jobs/{job_id}", status_code=204)
-async def acknowledge_job(job_id: int, user_id: str = Depends(get_current_user)):
+async def acknowledge_job(job_id: int, plan: PlanInfo = Depends(require_plus)):
     """Delete a completed/failed job row (frontend acknowledges it's done)."""
+    user_id = plan.user_id
     result = (
         supabase.table("ai_processing_jobs")
         .select("id, status")
@@ -101,9 +104,10 @@ async def acknowledge_job(job_id: int, user_id: str = Depends(get_current_user))
 @router.post("/refresh-token", response_model=GoogleAccessTokenOut)
 async def refresh_google_token(
     body: GoogleRefreshTokenRequest,
-    user_id: str = Depends(get_current_user),
+    plan: PlanInfo = Depends(require_plus),
 ):
     """Exchange a Google refresh_token for a fresh access_token (server-side fallback)."""
+    user_id = plan.user_id
     if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
         raise HTTPException(
             status_code=501,
