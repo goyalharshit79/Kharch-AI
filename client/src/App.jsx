@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Ledger from './pages/Ledger.jsx';
 import AiReport from './pages/AiReport.jsx';
 import Profile from './pages/Profile.jsx';
+import Admin from './pages/Admin.jsx';
 import Landing from './pages/Landing.jsx';
 import InitialSyncModal from './components/InitialSyncModal.jsx';
 
@@ -122,6 +123,7 @@ export default function App() {
               <Route path="ledger" element={<Ledger />} />
               <Route path="intelligence" element={<AiReport />} />
               <Route path="profile" element={<Profile />} />
+              <Route path="admin" element={<Admin />} />
             </Route>
           </Route>
 

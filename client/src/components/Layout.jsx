@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ReceiptText, Sparkles, Settings, Menu, X, MessageSquare, Lock } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, Sparkles, Settings, Menu, X, MessageSquare, Lock, Shield } from 'lucide-react';
+import { fetchWithAuth } from '../lib/api';
 import KharchLogo from './KharchLogo';
 import AssistantSidebar from './AssistantSidebar.jsx';
 import LockedAssistantSidebar from './LockedAssistantSidebar.jsx';
@@ -11,10 +12,17 @@ import clsx from 'clsx';
 export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const isProfile = location.pathname === '/profile';
+  const isProfile = location.pathname === '/profile' || location.pathname === '/admin';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const { isPro } = useSubscription();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    fetchWithAuth('/admin/check')
+      .then((data) => setIsAdmin(data?.is_admin === true))
+      .catch(() => setIsAdmin(false));
+  }, []);
 
   const cachedUser = useMemo(() => {
     try { return JSON.parse(localStorage.getItem('ee_user') || '{}'); } catch { return {}; }
@@ -26,6 +34,7 @@ export default function Layout() {
     { to: '/ledger', icon: ReceiptText, label: 'The Ledger' },
     { to: '/intelligence', icon: Sparkles, label: 'AI Report', requiresPro: true },
     { to: '/profile', icon: Settings, label: 'Settings' },
+    ...(isAdmin ? [{ to: '/admin', icon: Shield, label: 'Admin' }] : []),
   ];
 
   return (
