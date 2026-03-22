@@ -31,7 +31,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
 # ── Model to use for chat (fast, cheap) ─────────────────────────────────────
-CHAT_MODEL = "gemini-2.0-flash"
 
 # ── Function declarations (same as client-side, but in Vertex AI format) ────
 
@@ -289,7 +288,7 @@ async def chat(req: ChatRequest, user_id: str = Depends(get_current_user)):
 
     try:
         response = await _client.aio.models.generate_content(
-            model=CHAT_MODEL,
+            model=settings.VERTEX_AI_CHAT_MODEL,
             contents=contents,
             config=config,
         )

@@ -16,12 +16,11 @@ from core.database import supabase
 from core.auth import get_current_user
 from ai.vertex import _client
 from google.genai.types import GenerateContentConfig
+import settings
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/report", tags=["report"])
-
-REPORT_MODEL = "gemini-2.5-pro"
 
 REPORT_SYSTEM_PROMPT = """You are **KharchAI Report Engine** — a world-class financial analyst creating premium, visually rich spending reports.
 
@@ -243,7 +242,7 @@ Generate a comprehensive, visually rich financial report for the last {days} day
 
     try:
         response = await _client.aio.models.generate_content(
-            model=REPORT_MODEL,
+            model=settings.VERTEX_AI_REPORT_MODEL,
             contents=prompt,
             config=GenerateContentConfig(
                 system_instruction=REPORT_SYSTEM_PROMPT,

@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { functionDeclarations, executeFunction, getFunctionStatus } from '../lib/assistantTools';
 
 const VERTEX_API_KEY = import.meta.env.VITE_VERTEX_API_KEY;
-const VERTEX_MODEL = 'gemini-3-flash-preview';
+const VERTEX_MODEL = import.meta.env.VITE_VERTEX_MODEL || 'gemini-3-flash-preview';
 const VERTEX_STREAM_URL = `https://aiplatform.googleapis.com/v1/publishers/google/models/${VERTEX_MODEL}:streamGenerateContent?alt=sse&key=${VERTEX_API_KEY}`;
 // Non-streaming fallback for function-call-only turns (faster round-trips)
 const VERTEX_URL = `https://aiplatform.googleapis.com/v1/publishers/google/models/${VERTEX_MODEL}:generateContent?key=${VERTEX_API_KEY}`;
