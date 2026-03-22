@@ -1,1 +1,39 @@
+# ─────────────────────────────────────────────
+# KharchAI — Root .gitignore
+# ─────────────────────────────────────────────
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+Service account credential/
+
+# Python
+server/venv/
+server/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-shm
+*.db-wal
+server/server.log
 server/temp_token.txt
+
+# Node
+client/node_modules/
+client/dist/
+client/build/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Build artifacts
+.vite/
+
+# Temp files
+inject.js

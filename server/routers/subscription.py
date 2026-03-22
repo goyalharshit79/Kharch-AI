@@ -201,12 +201,25 @@ async def create_subscription(
     if body.billing_cycle not in ("monthly", "yearly"):
         raise HTTPException(status_code=400, detail="Invalid billing cycle. Must be 'monthly' or 'yearly'.")
 
+    # Clean up stale "created" subscriptions (user opened checkout but never paid)
+    stale = (
+        supabase.table("subscriptions")
+        .select("id, status")
+        .eq("user_id", user_id)
+        .eq("status", "created")
+        .execute()
+    )
+    if stale.data:
+        for s in stale.data:
+            supabase.table("subscriptions").delete().eq("id", s["id"]).execute()
+        logger.info(f"Cleaned up {len(stale.data)} stale 'created' subscription(s) for user {user_id}")
+
     # Check for existing active subscription
     existing = (
         supabase.table("subscriptions")
         .select("id, status")
         .eq("user_id", user_id)
-        .in_("status", ["created", "active", "past_due"])
+        .in_("status", ["active", "past_due"])
         .execute()
     )
     if existing.data:
