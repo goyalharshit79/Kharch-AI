@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ReceiptText, BrainCircuit, Settings, Menu, X, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, Sparkles, Settings, Menu, X, MessageSquare } from 'lucide-react';
 import KharchLogo from './KharchLogo';
 import AssistantSidebar from './AssistantSidebar.jsx';
 import clsx from 'clsx';
@@ -20,7 +20,7 @@ export default function Layout() {
   const navItems = [
     { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { to: '/ledger', icon: ReceiptText, label: 'The Ledger' },
-    { to: '/intelligence', icon: BrainCircuit, label: 'Intelligence' },
+    { to: '/intelligence', icon: Sparkles, label: 'AI Report' },
     { to: '/profile', icon: Settings, label: 'Settings' },
   ];
 

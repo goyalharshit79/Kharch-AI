@@ -373,8 +373,11 @@ export default function AssistantSidebar({ onClose, navigate }) {
           setStatus(getFunctionStatus(fc.name));
           try {
             const result = await executeFunction(fc.name, fc.args, { navigate });
+            // Vertex AI requires functionResponse.response to be a Struct (object), not an array.
+            // Wrap arrays and ensure the response is always a plain object.
+            const safeResult = result == null ? {} : (Array.isArray(result) ? { data: result } : result);
             responseParts.push({
-              functionResponse: { name: fc.name, response: result || {} },
+              functionResponse: { name: fc.name, response: safeResult },
             });
           } catch (err) {
             responseParts.push({

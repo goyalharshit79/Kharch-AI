@@ -15,10 +15,16 @@ const FALLBACK_COLORS = [
   '#f97316', '#06b6d4', '#a855f7', '#84cc16', '#e11d48',
 ];
 
+const getThisMonthDays = () => {
+  const today = new Date();
+  return today.getDate(); // days elapsed this month (1st = 1, etc.)
+};
+
 const TIME_FILTERS = [
   { label: '7D', value: 7 },
   { label: '15D', value: 15 },
   { label: '30D', value: 30 },
+  { label: 'This Month', value: 'month' },
 ];
 
 export default function Dashboard() {
@@ -30,10 +36,11 @@ export default function Dashboard() {
   const { onSyncComplete } = useEmailSync();
   const { addToast } = useToast();
 
-  const loadData = async (d = days) => {
+  const loadData = async (d) => {
     setLoading(true);
+    const apiDays = d === 'month' ? getThisMonthDays() : (d || effectiveDays);
     try {
-      const response = await fetchWithAuth(`/dashboard?days=${d}`);
+      const response = await fetchWithAuth(`/dashboard?days=${apiDays}`);
       setData(response);
     } catch (error) {
       if (error instanceof AuthError) return; // redirect already handled
@@ -74,9 +81,12 @@ export default function Dashboard() {
     });
   }, [onSyncComplete]);
 
-  const handleFilterChange = (newDays) => {
-    setDays(newDays);
+  const handleFilterChange = (value) => {
+    setDays(value);
   };
+
+  // Resolve 'month' to actual number of days for API calls
+  const effectiveDays = days === 'month' ? getThisMonthDays() : days;
 
     const {
     total_expenses = 0,
@@ -92,7 +102,7 @@ export default function Dashboard() {
   // Get projections for the currently selected timeframe
   const projections = useMemo(() => {
     if (!allProjections) return [];
-    const key = `projections_${days}d`;
+    const key = `projections_${effectiveDays}d`;
     return allProjections[key] || [];
   }, [allProjections, days]);
 
@@ -199,7 +209,7 @@ export default function Dashboard() {
       {/* KPI Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
         <KpiCard
-          title={`Total Expenses (${days}d)`}
+          title={`Total Expenses (${days === 'month' ? 'This Month' : days + 'd'})`}
           value={formatCurrency(total_expenses)}
           trend={trendLabel}
           type={trendType}
@@ -207,10 +217,10 @@ export default function Dashboard() {
         />
         <KpiCard
           title="Daily Average"
-          value={formatCurrency(days > 0 ? total_expenses / days : 0)}
+          value={formatCurrency(effectiveDays > 0 ? total_expenses / effectiveDays : 0)}
           trend={null}
           type={null}
-          subtitle={`over ${days} days`}
+          subtitle={`over ${effectiveDays} days`}
         />
         <KpiCard
           title="Categories"
@@ -227,7 +237,7 @@ export default function Dashboard() {
         <div className="glass-panel refractive-edge p-8 md:p-10 flex flex-col h-[350px] md:h-[400px]">
           <div className="flex items-center justify-between mb-6">
             <h3 className="uppercase tracking-[0.1em] text-[0.6875rem] text-slate-500 font-bold">Spending Trend</h3>
-            <span className="text-[0.6875rem] text-slate-400 font-mono">Last {days} days</span>
+            <span className="text-[0.6875rem] text-slate-400 font-mono">{days === 'month' ? 'This Month' : `Last ${days} days`}</span>
           </div>
           <div className="flex-1 min-h-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -412,7 +422,7 @@ export default function Dashboard() {
             {projections.length > 0 ? (
               <div className="space-y-3">
                 <p className="text-sm leading-relaxed text-emerald-100/90">
-                  Based on your last {days} days of spending, AI projects your expenses for the next {days <= 15 ? 7 : 14} days.
+                  Based on your last {effectiveDays} days of spending, AI projects your expenses for the next {effectiveDays <= 15 ? 7 : 14} days.
                 </p>
                 <div className="border-t border-white/20 pt-3">
                   <p className="uppercase tracking-[0.1em] text-[0.6875rem] text-emerald-300/70 font-bold mb-1">Projected Total</p>

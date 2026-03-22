@@ -139,8 +139,8 @@ export const functionDeclarations = [
       properties: {
         page: {
           type: 'string',
-          description: 'Page to navigate to. One of: "dashboard", "ledger", "intelligence", "profile"',
-          enum: ['dashboard', 'ledger', 'intelligence', 'profile'],
+          description: 'Page to navigate to. One of: "dashboard", "ledger", "report" (AI Report), "profile"',
+          enum: ['dashboard', 'ledger', 'report', 'profile'],
         },
       },
       required: ['page'],
@@ -330,6 +330,7 @@ export async function executeFunction(name, args = {}, context = {}) {
         dashboard: '/dashboard',
         ledger: '/ledger',
         intelligence: '/intelligence',
+        report: '/intelligence',
         profile: '/profile',
       };
       const path = routes[args.page];

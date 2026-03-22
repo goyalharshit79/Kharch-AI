@@ -6,7 +6,7 @@ import { ToastProvider } from './contexts/ToastContext';
 import Layout from './components/Layout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Ledger from './pages/Ledger.jsx';
-import AiInsights from './pages/AiInsights.jsx';
+import AiReport from './pages/AiReport.jsx';
 import Profile from './pages/Profile.jsx';
 import Landing from './pages/Landing.jsx';
 import InitialSyncModal from './components/InitialSyncModal.jsx';
@@ -106,7 +106,7 @@ export default function App() {
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="ledger" element={<Ledger />} />
-              <Route path="intelligence" element={<AiInsights />} />
+              <Route path="intelligence" element={<AiReport />} />
               <Route path="profile" element={<Profile />} />
             </Route>
           </Route>
