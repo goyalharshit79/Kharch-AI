@@ -1,4 +1,4 @@
--- ExecutiveEdge: Smart Email Sync Migration
+-- KharchAI: Smart Email Sync Migration
 -- Run this in the Supabase SQL Editor
 
 -- 1. Add last_synced_at to profiles

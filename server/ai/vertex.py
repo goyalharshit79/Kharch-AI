@@ -33,7 +33,7 @@ BASE_DELAY = 1.0  # seconds
 MAX_DELAY = 60.0  # cap
 
 
-async def _call_with_retry(model: str, contents: str, config: GenerateContentConfig):
+async def _call_with_retry(model: str, contents, config: GenerateContentConfig):
     """
     Call Vertex AI with exponential backoff + jitter on 429 / ResourceExhausted errors.
     Retries up to MAX_RETRIES times before re-raising.

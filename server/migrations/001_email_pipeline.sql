@@ -1,4 +1,4 @@
--- ExecutiveEdge: Email Pipeline Migration
+-- KharchAI: Email Pipeline Migration
 -- Run this in the Supabase SQL Editor
 
 -- 1. Drop obsolete tables

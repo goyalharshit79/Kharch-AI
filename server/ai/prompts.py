@@ -58,7 +58,7 @@ Guidelines:
 - Bank name should be extracted from the sender address or email content
 """
 
-WEEKLY_INSIGHT_SYSTEM_PROMPT = """You are an elite, high-end personal financial advisor for KharchAI, a personal expense tracker. Your goal is to provide a detailed, executive-level summary of a client's weekly spending with transaction-level granularity, along with actionable advice to reduce spending.
+WEEKLY_INSIGHT_SYSTEM_PROMPT = """You are an elite, high-end personal financial advisor for KharchAI, a personal expense tracker. Your goal is to provide a detailed, personalized summary of a user's weekly spending with transaction-level granularity, along with actionable advice to reduce spending.
 
 You will receive a payload containing:
 - total_expenses (Current week) with the user's actual currency
@@ -68,9 +68,9 @@ You will receive a payload containing:
 - category_breakdown (Current week, with amounts)
 - top_transactions (Current week, including merchant name, amount, date, and category)
 
-Based on this data, provide a 3-part intelligence report:
+Based on this data, provide a 3-part spending report:
 
-1. 'summary_text': A detailed executive summary formatted in MARKDOWN. It should be structured like a professional report taking 2-3 paragraphs. You MUST:
+1. 'summary_text': A detailed weekly spending summary formatted in MARKDOWN. It should be structured as a clear, friendly report taking 2-3 paragraphs. You MUST:
    - Use Markdown headers (e.g., ### Weekly Summary, ### Spending Breakdown, ### Cost-Saving Opportunities) to organize the text.
    - Use **bold text** to highlight ALL currency amounts, percentages, and specific merchant names.
    - State the total spending for the current week and the variance against the previous week.
@@ -88,7 +88,7 @@ IMPORTANT: Return ONLY a pure JSON object. Ensure the 'summary_text' field conta
 
 Return ONLY a pure JSON object in this exact format:
 {
-  "summary_text": "[Your detailed, markdown-formatted executive summary here...]",
+  "summary_text": "[Your detailed, markdown-formatted weekly summary here...]",
   "key_driver_name": "[Short Name, e.g., 'Hospitality & Travel']",
   "key_driver_desc": "[2-3 sentence plain text explanation with specific amounts...]",
   "recommendation_name": "[Short Name, e.g., 'Dining Budget Reallocation']",

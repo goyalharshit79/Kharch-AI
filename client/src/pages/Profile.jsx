@@ -58,6 +58,7 @@ export default function Profile() {
     localStorage.removeItem('ee_user');
     localStorage.removeItem('ee_provider_token');
     localStorage.removeItem('ee_provider_refresh_token');
+    localStorage.removeItem('assistant_messages');
     navigate('/landing');
   };
 
@@ -75,7 +76,7 @@ export default function Profile() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-8 refractive-edge border-t-0 border-l-0 border-r-0">
         <div>
           <h2 className="text-3xl md:text-4xl font-display font-medium text-emerald-900 italic">Account Settings</h2>
-          <p className="text-slate-500 text-[0.6875rem] uppercase tracking-[0.1em] mt-2 font-bold">Manage your executive profile</p>
+          <p className="text-slate-500 text-[0.6875rem] uppercase tracking-[0.1em] mt-2 font-bold">Manage your personal profile</p>
         </div>
       </div>
 
@@ -110,18 +111,7 @@ export default function Profile() {
                   <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Email Address</label>
                   <p className="text-sm font-medium text-emerald-900 border-b border-border-color pb-2">{user.email || 'Not provided'}</p>
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Company</label>
-                  <p className="text-sm font-medium text-emerald-900 border-b border-border-color pb-2">{user.company || 'Not provided'}</p>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Role</label>
-                  <p className="text-sm font-medium text-emerald-900 border-b border-border-color pb-2">{user.role || 'Not provided'}</p>
-                </div>
               </div>
-              <button className="text-[0.6875rem] uppercase font-bold tracking-[0.1em] text-emerald-700 hover:text-emerald-900 transition-colors">
-                Edit Profile Information
-              </button>
             </div>
           </div>
         </section>

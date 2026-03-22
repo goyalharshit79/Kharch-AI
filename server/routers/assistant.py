@@ -23,7 +23,7 @@ from google.genai.types import (
 )
 
 from core.auth import get_current_user
-from ai.vertex import _client
+from ai.vertex import _client, _call_with_retry
 import settings
 
 logger = logging.getLogger(__name__)
@@ -287,7 +287,7 @@ async def chat(req: ChatRequest, user_id: str = Depends(get_current_user)):
     )
 
     try:
-        response = await _client.aio.models.generate_content(
+        response = await _call_with_retry(
             model=settings.VERTEX_AI_CHAT_MODEL,
             contents=contents,
             config=config,

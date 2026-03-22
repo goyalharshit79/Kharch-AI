@@ -66,7 +66,7 @@ export default function AiInsights() {
     previousWeekExpenses: insight?.previous_week_expenses != null ? insight.previous_week_expenses.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : "—",
     isUp: insight?.is_up,
     percentageChange: insight?.percentage_change || "—",
-    summaryText: insight?.summary_text || "Not enough data to analyze current spending patterns. Keep syncing your transactions to unlock AI-powered executive financial summaries.",
+    summaryText: insight?.summary_text || "Not enough data to analyze current spending patterns. Keep syncing your transactions to unlock AI-powered weekly spending summaries.",
     keyDriverName: insight?.key_driver_name || "—",
     keyDriverDesc: insight?.key_driver_desc || "Waiting for sufficient transaction data to identify primary spending drivers.",
     recommendationName: insight?.recommendation_name || "—",

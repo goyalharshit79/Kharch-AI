@@ -43,14 +43,40 @@ export default function Ledger() {
   const [categories, setCategories] = useState([]);
   const [saving, setSaving] = useState(false);
 
-  // Build tabs dynamically from fetched categories
+  // Track all transactions (fetched when on "All" tab) to derive used categories
+  const [allTransactions, setAllTransactions] = useState([]);
+
+  // Build tabs dynamically — only show categories the user has transactions for
   const tabs = useMemo(() => {
+    const usedCategories = new Set(allTransactions.map(tx => tx.category_name).filter(Boolean));
     const base = [{ label: 'All', value: '' }];
     const catTabs = categories
-      .filter(c => c.name !== 'Other') // Other is always last / not a tab
+      .filter(c => c.name !== 'Other' && usedCategories.has(c.name))
       .map(c => ({ label: c.name, value: c.name }));
+    if (usedCategories.has('Other')) {
+      const otherCat = categories.find(c => c.name === 'Other');
+      if (otherCat) catTabs.push({ label: 'Other', value: 'Other' });
+    }
     return [...base, ...catTabs];
-  }, [categories]);
+  }, [categories, allTransactions]);
+
+  // Reset to "All" if active tab's category no longer has transactions
+  useEffect(() => {
+    if (activeTab && !tabs.find(t => t.value === activeTab)) {
+      setActiveTab('');
+    }
+  }, [tabs]);
+
+  const loadAllTransactions = async () => {
+    try {
+      const data = await fetchWithAuth('/transactions');
+      setAllTransactions(data);
+      return data;
+    } catch (error) {
+      if (error instanceof AuthError) return [];
+      return [];
+    }
+  };
 
   const loadTransactions = async () => {
     setLoading(true);
@@ -73,13 +99,21 @@ export default function Ledger() {
     }
   };
 
+  // Load all transactions on mount to derive used categories for tabs
+  useEffect(() => {
+    loadAllTransactions();
+  }, []);
+
   useEffect(() => {
     loadTransactions();
   }, [activeTab]);
 
   // Reload transactions when email sync completes (even if user navigated away and back)
   useEffect(() => {
-    return onSyncComplete(loadTransactions);
+    return onSyncComplete(() => {
+      loadAllTransactions();
+      loadTransactions();
+    });
   }, [onSyncComplete]);
 
   // Load categories for the edit dropdown
@@ -174,6 +208,7 @@ export default function Ledger() {
     try {
       await fetchWithAuth(`/transactions/${id}`, { method: 'DELETE' });
       setTransactions(prev => prev.filter(tx => tx.id !== id));
+      setAllTransactions(prev => prev.filter(tx => tx.id !== id));
       addToast(`Deleted transaction: ${merchant}`, 'success');
     } catch (error) {
       if (error instanceof AuthError) return;
@@ -220,6 +255,7 @@ export default function Ledger() {
 
       // Replace in local state
       setTransactions(prev => prev.map(t => t.id === txId ? { ...t, ...updated } : t));
+      setAllTransactions(prev => prev.map(t => t.id === txId ? { ...t, ...updated } : t));
       cancelEditing();
     } catch (error) {
       if (error instanceof AuthError) return;
@@ -230,6 +266,7 @@ export default function Ledger() {
   };
 
   const handleAddSuccess = () => {
+    loadAllTransactions();
     loadTransactions();
     addToast('Transaction added successfully', 'success');
   };

@@ -13,7 +13,21 @@
       "Bash(ls:*)",
       "mcp__Claude_Preview__preview_start",
       "Bash(python -c \"from routers.assistant import router; print\\(''Router imported OK, routes:'', [r.path for r in router.routes]\\)\")",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "Bash(python -c \"from routers.report import router; print\\(''Report router OK, routes:'', [r.path for r in router.routes]\\)\")",
+      "Bash(./venv/Scripts/python.exe -c \"from routers.report import router; print\\(''Report router OK, routes:'', [r.path for r in router.routes]\\)\")",
+      "Bash(grep -E \"\\\\.\\(py|js\\)$\")",
+      "Bash(grep -r 'CREATE TABLE' /d/Projects/Expense_tracker/server/migrations/*.sql)",
+      "mcp__fea94f63-063d-451a-9dc9-840e0cdeff4d__execute_sql",
+      "Bash(npx vite:*)",
+      "Bash(grep -n \"from datetime import\\\\|import datetime\" /d/Projects/Expense_tracker/server/routers/*.py)",
+      "Bash(python -c \"import py_compile; import glob; errors=[]; [errors.append\\(f\\) for f in glob.glob\\(''routers/*.py''\\) if not py_compile.compile\\(f, doraise=True\\)]; print\\(''All server files OK''\\)\")",
+      "Bash(grep -r \"gemini-\\\\|VERTEX_AI_MODEL\\\\|VITE_VERTEX\" /d/Projects/Expense_tracker --include=*.py --include=*.js --include=*.jsx --include=*.ts --include=*.tsx)",
+      "Bash(grep -r \"import.meta.env\\\\|process.env\\\\|os.getenv\" /d/Projects/Expense_tracker --include=*.py --include=*.js --include=*.jsx --include=*.ts --include=*.tsx)",
+      "Bash(grep -r \"GOOGLE_CLIENT_ID\\\\|GOOGLE_CLIENT_SECRET\\\\|SUPABASE_\" /d/Projects/Expense_tracker --include=*.py --include=*.js --include=*.jsx)",
+      "Bash(find /d/Projects/Expense_tracker -type f -name *.md ! -path */node_modules/*)",
+      "Bash(grep -rn \"https://aiplatform\\\\|googleapis.com\\\\|bcwrozvmnhaymvrgptaw\\\\|custom-seeker\" /d/Projects/Expense_tracker --include=*.py --include=*.js --include=*.jsx)",
+      "Bash(python -c \"import py_compile; [py_compile.compile\\(f, doraise=True\\) for f in [''settings.py'', ''routers/report.py'', ''routers/assistant.py'']]; print\\(''All OK''\\)\")"
     ]
   }
 }

@@ -31,12 +31,22 @@ function friendlyMessage(status, serverMessage) {
   return serverMessage || 'Something went wrong. Please try again.';
 }
 
+// Retry config for transient errors (429, 5xx, network failures)
+const MAX_RETRIES = 3;
+const BASE_DELAY = 1000; // ms
+const MAX_DELAY = 15000; // ms
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 export async function fetchWithAuth(endpoint, options = {}) {
   // If we're already handling a 401 redirect, don't make more requests
   if (_isHandling401) {
     throw new AuthError('Session expired. Redirecting...');
   }
 
+  const attempt = options._attempt || 0;
   let response;
 
   try {
@@ -61,11 +71,29 @@ export async function fetchWithAuth(endpoint, options = {}) {
     });
   } catch (err) {
     if (err instanceof AuthError) throw err;
-    // Network failure (offline, DNS, CORS, server down, etc.)
+    // Network failure — retry with backoff
+    if (attempt < MAX_RETRIES) {
+      const delay = Math.min(BASE_DELAY * 2 ** attempt + Math.random() * 1000, MAX_DELAY);
+      console.warn(`[API] Network error on ${endpoint}, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${MAX_RETRIES})`);
+      await sleep(delay);
+      return fetchWithAuth(endpoint, { ...options, _attempt: attempt + 1 });
+    }
     throw new Error('Unable to connect to the server. Please check your internet connection and try again.');
   }
 
   if (!response.ok) {
+    // Retry on 429 (rate limit) or 5xx (server error) with backoff
+    if ((response.status === 429 || response.status >= 500) && attempt < MAX_RETRIES) {
+      // Respect Retry-After header if present
+      const retryAfter = response.headers.get('Retry-After');
+      const delay = retryAfter
+        ? Math.min(parseInt(retryAfter, 10) * 1000 || BASE_DELAY, MAX_DELAY)
+        : Math.min(BASE_DELAY * 2 ** attempt + Math.random() * 1000, MAX_DELAY);
+      console.warn(`[API] ${response.status} on ${endpoint}, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${MAX_RETRIES})`);
+      await sleep(delay);
+      return fetchWithAuth(endpoint, { ...options, _attempt: attempt + 1 });
+    }
+
     let serverMessage = '';
     try {
       const errorData = await response.json();
@@ -81,7 +109,7 @@ export async function fetchWithAuth(endpoint, options = {}) {
         const { data, error } = await supabase.auth.refreshSession();
         if (!error && data?.session) {
           // Retry with the fresh token
-          return fetchWithAuth(endpoint, { ...options, _retried: true });
+          return fetchWithAuth(endpoint, { ...options, _retried: true, _attempt: 0 });
         }
       } catch {
         // Refresh failed — fall through to sign out
