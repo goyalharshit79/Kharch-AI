@@ -6,10 +6,7 @@ __pycache__/
 .env.*
 !.env.example
 *.log
-*.db
-*.db-shm
-*.db-wal
-temp_token.txt
-server.log
-.git/
+.git
 .gitignore
+temp_token.txt
+mcp_server.py

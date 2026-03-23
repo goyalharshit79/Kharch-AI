@@ -29,10 +29,10 @@ SUPABASE_JWT_AUDIENCE: str = "authenticated"
 
 # --- Vertex AI ---
 VERTEX_AI_PROJECT_ID: str = os.getenv("VERTEX_AI_PROJECT_ID", "")
-VERTEX_AI_LOCATION: str = os.getenv("VERTEX_AI_LOCATION", "us-central1")
-VERTEX_AI_MODEL: str = os.getenv("VERTEX_AI_MODEL", "gemini-3.0-flash")
-VERTEX_AI_REPORT_MODEL: str = os.getenv("VERTEX_AI_REPORT_MODEL", "gemini-3.0-flash")
-VERTEX_AI_CHAT_MODEL: str = os.getenv("VERTEX_AI_CHAT_MODEL", "gemini-3.0-flash")
+VERTEX_AI_LOCATION: str = os.getenv("VERTEX_AI_LOCATION", "global")
+VERTEX_AI_MODEL: str = os.getenv("VERTEX_AI_MODEL", "gemini-2.5-flash")
+VERTEX_AI_REPORT_MODEL: str = os.getenv("VERTEX_AI_REPORT_MODEL", "gemini-2.5-flash")
+VERTEX_AI_CHAT_MODEL: str = os.getenv("VERTEX_AI_CHAT_MODEL", "gemini-2.5-flash")
 
 # --- Google OAuth (for server-side token refresh) ---
 GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "")
