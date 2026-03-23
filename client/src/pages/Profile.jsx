@@ -202,7 +202,7 @@ export default function Profile() {
           <div className="space-y-4">
             <p className="text-xs text-text-main leading-relaxed">
               For assistance, please reach out to our support team at:<br/>
-              <a href="mailto:support@kharchai.in" className="font-bold text-emerald-700 hover:text-emerald-900 transition-colors">support@kharchai.in</a>
+              <a href="mailto:goyalharshit0402@gmail.com" className="font-bold text-emerald-700 hover:text-emerald-900 transition-colors">goyalharshit0402@gmail.com</a>
             </p>
             <div className="refractive-divider"></div>
             <div className="pt-2">
