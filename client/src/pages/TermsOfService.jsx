@@ -198,8 +198,8 @@ export default function TermsOfService() {
             <h2>11. Contact Us</h2>
             <p>For questions about these Terms of Service, please contact us at:</p>
             <p>
-              <a href="mailto:goyalharshit79@gmail.com" className="font-semibold">
-                goyalharshit79@gmail.com
+              <a href="mailto:goyalharshit0402@gmail.com" className="font-semibold">
+                goyalharshit0402@gmail.com
               </a>
             </p>
           </section>
