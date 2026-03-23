@@ -12,6 +12,8 @@ import AiReport from './pages/AiReport.jsx';
 import Profile from './pages/Profile.jsx';
 import Admin from './pages/Admin.jsx';
 import Landing from './pages/Landing.jsx';
+import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
+import TermsOfService from './pages/TermsOfService.jsx';
 import InitialSyncModal from './components/InitialSyncModal.jsx';
 
 function ProtectedRoute({ session }) {
@@ -114,6 +116,8 @@ export default function App() {
           <Route path="/landing" element={
             session ? <Navigate to="/dashboard" replace /> : <Landing />
           } />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-of-service" element={<TermsOfService />} />
 
           {/* Protected app */}
           <Route element={<ProtectedRoute session={session} />}>

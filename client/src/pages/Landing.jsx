@@ -1280,9 +1280,17 @@ export default function Landing() {
             </span>
             <span className="text-[10px] font-mono text-text-muted ml-2">— Know where it went.</span>
           </div>
-          <p className="text-[10px] font-mono text-text-muted uppercase tracking-wider">
-            © 2026 KharchAI. All rights reserved.
-          </p>
+          <div className="flex items-center gap-4">
+            <a href="/privacy-policy" className="text-[10px] font-mono text-text-muted uppercase tracking-wider hover:text-emerald-800 transition-colors">
+              Privacy Policy
+            </a>
+            <a href="/terms-of-service" className="text-[10px] font-mono text-text-muted uppercase tracking-wider hover:text-emerald-800 transition-colors">
+              Terms of Service
+            </a>
+            <p className="text-[10px] font-mono text-text-muted uppercase tracking-wider">
+              © {new Date().getFullYear()} KharchAI. All rights reserved.
+            </p>
+          </div>
         </div>
       </footer>
 
