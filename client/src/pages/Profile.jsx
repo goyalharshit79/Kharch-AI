@@ -4,6 +4,7 @@ import { fetchWithAuth, AuthError } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 import { useSubscription } from '../contexts/SubscriptionContext';
+import { useToast } from '../contexts/ToastContext';
 import SubscriptionModal from '../components/SubscriptionModal';
 
 export default function Profile() {
@@ -13,6 +14,7 @@ export default function Profile() {
   const [cancelling, setCancelling] = useState(false);
   const navigate = useNavigate();
   const { plan, effectiveTier, isTrialActive, daysLeft, isPro, isPlus, refresh } = useSubscription();
+  const { addToast } = useToast();
 
   useEffect(() => {
     async function loadProfile() {
@@ -62,10 +64,15 @@ export default function Profile() {
     if (!confirm('Are you sure you want to cancel your subscription? You will retain access until the end of your current billing period.')) return;
     setCancelling(true);
     try {
-      await fetchWithAuth('/subscription/cancel', { method: 'POST' });
+      const res = await fetchWithAuth('/subscription/cancel', { method: 'POST' });
       await refresh();
+      const until = res.access_until
+        ? new Date(res.access_until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+        : 'the end of your billing period';
+      addToast(`Subscription cancelled. You'll retain access until ${until}.`, 'success');
     } catch (err) {
       console.error('[Profile] Cancel error:', err);
+      addToast(err.message || 'Failed to cancel subscription. Please try again.', 'error');
     } finally {
       setCancelling(false);
     }

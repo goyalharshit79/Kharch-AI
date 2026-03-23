@@ -40,13 +40,43 @@ export default function SubscriptionModal({
   onClose,
   isFullScreen = false,
 }) {
-  const { refresh } = useSubscription();
+  const { plan: currentSub, refresh } = useSubscription();
   const { addToast } = useToast();
   const [billingCycle, setBillingCycle] = useState(initialBillingCycle);
   const [loading, setLoading] = useState(null); // null or plan key
   const [pollCount, setPollCount] = useState(0);
 
+  // Determine if user has an active paid subscription and what plan they're on
+  const hasActiveSub = currentSub?.status === 'active' || currentSub?.status === 'past_due';
+  const currentPlanKey = hasActiveSub ? currentSub?.plan : null;
+
   const handleSubscribe = async (planKey) => {
+    // If user clicks the plan they're already subscribed to, just notify them
+    if (hasActiveSub && currentPlanKey === planKey) {
+      addToast(`You're already subscribed to ${PLANS[planKey].name}!`, 'info');
+      return;
+    }
+
+    // If user has an active sub and wants a different plan, use change-plan
+    if (hasActiveSub && currentPlanKey && currentPlanKey !== planKey) {
+      setLoading(planKey);
+      try {
+        await fetchWithAuth('/subscription/change-plan', {
+          method: 'POST',
+          body: JSON.stringify({ new_plan: planKey, billing_cycle: billingCycle }),
+        });
+        await refresh();
+        addToast(`Switched to ${PLANS[planKey].name}! Changes take effect on your next billing cycle.`, 'success');
+        setLoading(null);
+        if (onClose) onClose();
+      } catch (err) {
+        addToast(err.message || 'Failed to change plan.', 'error');
+        setLoading(null);
+      }
+      return;
+    }
+
+    // New subscription — open Razorpay checkout
     setLoading(planKey);
     try {
       const data = await fetchWithAuth('/subscription/create', {
@@ -217,11 +247,15 @@ export default function SubscriptionModal({
                   onClick={() => handleSubscribe(key)}
                   disabled={loading !== null}
                   className={`w-full py-2 rounded-lg font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
-                    isPro
-                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50'
-                      : isFullScreen
-                        ? 'bg-white/10 hover:bg-white/15 text-white border border-white/10 disabled:opacity-50'
-                        : 'bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-50'
+                    hasActiveSub && currentPlanKey === key
+                      ? isFullScreen
+                        ? 'bg-white/5 text-white/60 border border-white/10 cursor-default'
+                        : 'bg-slate-100 text-slate-500 border border-slate-200 cursor-default'
+                      : isPro
+                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50'
+                        : isFullScreen
+                          ? 'bg-white/10 hover:bg-white/15 text-white border border-white/10 disabled:opacity-50'
+                          : 'bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-50'
                   }`}
                 >
                   {isLoading ? (
@@ -229,6 +263,10 @@ export default function SubscriptionModal({
                       <Loader2 className="w-4 h-4 animate-spin" />
                       {pollCount > 0 ? 'Activating...' : 'Processing...'}
                     </>
+                  ) : hasActiveSub && currentPlanKey === key ? (
+                    'Current Plan'
+                  ) : hasActiveSub && currentPlanKey ? (
+                    key === 'pro' ? `Upgrade to ${plan.name}` : `Switch to ${plan.name}`
                   ) : (
                     `Get ${plan.name}`
                   )}
