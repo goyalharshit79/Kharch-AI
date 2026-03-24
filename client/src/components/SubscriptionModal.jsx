@@ -61,12 +61,33 @@ export default function SubscriptionModal({
     if (hasActiveSub) {
       setLoading(planKey);
       try {
-        await fetchWithAuth('/subscription/change-plan', {
+        const result = await fetchWithAuth('/subscription/change-plan', {
           method: 'POST',
           body: JSON.stringify({ new_plan: planKey, billing_cycle: billingCycle }),
         });
         await refresh();
-        addToast(`Switched to ${PLANS[planKey].name} ${billingCycle} plan!`, 'success');
+
+        // Build a context-aware toast
+        const TIER_RANK = { plus: 1, pro: 2 };
+        const isUpgrade = TIER_RANK[planKey] > TIER_RANK[currentPlanKey];
+        const isBillingOnly = planKey === currentPlanKey;
+        const renewalDate = result?.current_period_end
+          ? new Date(result.current_period_end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+          : null;
+        const renewalNote = renewalDate ? ` Your billing updates on ${renewalDate}.` : ' Billing updates at your next renewal.';
+        const cycleLabel = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+
+        let message;
+        if (isUpgrade) {
+          message = `Upgraded to ${PLANS[planKey].name}! Your new features are now active.${renewalNote}`;
+        } else if (isBillingOnly) {
+          message = `Billing changed to ${cycleLabel}.${renewalNote}`;
+        } else {
+          // downgrade
+          message = `Switched to ${PLANS[planKey].name} (${cycleLabel}).${renewalNote}`;
+        }
+
+        addToast(message, 'success');
         if (onClose) onClose();
       } catch (err) {
         addToast(err.message || 'Failed to change plan.', 'error');

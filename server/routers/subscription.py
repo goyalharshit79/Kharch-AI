@@ -402,7 +402,12 @@ async def change_plan(
         "plan_billing": body.billing_cycle,
     }).eq("id", user_id).execute()
 
-    return {"status": "ok", "plan": body.new_plan, "billing_cycle": body.billing_cycle}
+    return {
+        "status": "ok",
+        "plan": body.new_plan,
+        "billing_cycle": body.billing_cycle,
+        "current_period_end": sub.get("current_period_end"),
+    }
 
 
 @router.post("/cancel")
