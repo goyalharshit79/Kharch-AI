@@ -87,7 +87,7 @@ def _transaction_exists(user_id: str, merchant: str, amount: float, transaction_
     return len(result.data) > 0
 
 
-async def _process_batch(user_id: str, emails: list[dict], job_id: int, category_map: dict, fallback_id: int, running_totals: dict):
+async def _process_batch(user_id: str, emails: list[dict], job_id: int, category_map: dict, fallback_id: int, running_totals: dict, user_prompt: str | None = None):
     """Process a single batch: deduplicate → AI parse (batched) → save transactions."""
 
     # Deduplicate: filter out already-processed emails
@@ -112,7 +112,7 @@ async def _process_batch(user_id: str, emails: list[dict], job_id: int, category
         chunk_gmail_ids = [e["gmail_message_id"] for e in chunk]
 
         try:
-            ai_results = await parse_email_batch(chunk)
+            ai_results = await parse_email_batch(chunk, user_prompt=user_prompt)
         except Exception as e:
             logger.error(f"AI batch parse failed: {e}")
             running_totals["processed"] += len(chunk)
@@ -165,7 +165,7 @@ async def _process_batch(user_id: str, emails: list[dict], job_id: int, category
 
                 if not category_id:
                     try:
-                        cat_result = await categorize_expense(merchant, description)
+                        cat_result = await categorize_expense(merchant, description, user_prompt=user_prompt)
                         cat_name = cat_result.get("category", "Other").lower()
                         category_id = category_map.get(cat_name, fallback_id)
                     except Exception:
@@ -210,8 +210,13 @@ async def run_email_sync(user_id: str, access_token: str, job_id: int):
         _update_job(job_id, status="fetching_emails")
         category_map, fallback_id = _get_category_map()
 
+        # Fetch user preferences once for the entire sync job
+        pref_resp = supabase.table("profiles").select("user_prompt, last_synced_at").eq("id", user_id).maybe_single().execute()
+        pref_data = pref_resp.data or {}
+        user_prompt = pref_data.get("user_prompt")
+
         # Smart sync: use last_synced_at to narrow the Gmail query
-        last_synced = _get_last_synced_at(user_id)
+        last_synced = pref_data.get("last_synced_at")
         if last_synced:
             logger.info(f"Smart sync: fetching emails since {last_synced}")
         else:
@@ -238,7 +243,7 @@ async def run_email_sync(user_id: str, access_token: str, job_id: int):
             _update_job(job_id, status="processing", total_items=running_totals["total"])
 
             # Process this batch (deduplicate + AI parse + save)
-            await _process_batch(user_id, emails, job_id, category_map, fallback_id, running_totals)
+            await _process_batch(user_id, emails, job_id, category_map, fallback_id, running_totals, user_prompt=user_prompt)
 
             # Free the batch from memory
             del emails

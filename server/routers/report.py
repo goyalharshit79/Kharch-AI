@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Query
 from core.database import supabase
 from core.plans import PlanInfo, require_pro
 from ai.vertex import _client
+from ai.prompts import format_user_prefs
 from google.genai.types import GenerateContentConfig
 import settings
 
@@ -241,12 +242,15 @@ async def generate_report(
 
 Generate a comprehensive, visually rich financial report for the last {days} days. Choose the charts that best tell this person's spending story."""
 
+    user_pref_resp = supabase.table("profiles").select("user_prompt").eq("id", user_id).maybe_single().execute()
+    user_prompt = (user_pref_resp.data or {}).get("user_prompt")
+
     try:
         response = await _client.aio.models.generate_content(
             model=settings.VERTEX_AI_REPORT_MODEL,
             contents=prompt,
             config=GenerateContentConfig(
-                system_instruction=REPORT_SYSTEM_PROMPT,
+                system_instruction=REPORT_SYSTEM_PROMPT + format_user_prefs(user_prompt),
                 temperature=0.5,
                 max_output_tokens=8192,
             ),

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from typing import Optional
 from datetime import datetime
 
@@ -19,6 +19,7 @@ class UserOut(BaseModel):
     is_trial: Optional[bool] = None
     trial_ends_at: Optional[str] = None
     trial_days_left: Optional[int] = None
+    user_prompt: Optional[str] = None
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -27,6 +28,14 @@ class ProfileUpdateRequest(BaseModel):
     avatar_url: Optional[str] = None
     company: Optional[str] = None
     role: Optional[str] = None
+    user_prompt: Optional[str] = None
+
+    @field_validator("user_prompt")
+    @classmethod
+    def validate_user_prompt(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > 2000:
+            raise ValueError("user_prompt must be 2000 characters or fewer")
+        return v
 
 
 # --- Category ---

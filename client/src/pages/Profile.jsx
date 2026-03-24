@@ -1,4 +1,4 @@
-import { User, CreditCard, LogOut, Crown, Clock } from 'lucide-react';
+import { User, CreditCard, LogOut, Crown, Clock, SlidersHorizontal } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { fetchWithAuth, AuthError } from '../lib/api';
 import { supabase } from '../lib/supabase';
@@ -11,6 +11,9 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [showSubModal, setShowSubModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [userPrompt, setUserPrompt] = useState('');
+  const [savingPrompt, setSavingPrompt] = useState(false);
+  const [promptSaved, setPromptSaved] = useState(false);
   const navigate = useNavigate();
   const { plan, effectiveTier, isTrialActive, daysLeft, isPro, isPlus, refresh } = useSubscription();
 
@@ -18,7 +21,17 @@ export default function Profile() {
     async function loadProfile() {
       try {
         const data = await fetchWithAuth('/profile');
-        if (data) { setUser(data); setLoading(false); return; }
+        if (data) {
+          setUser(data);
+          setUserPrompt(data.user_prompt || '');
+          // Keep ee_user in sync so AssistantSidebar picks up user_prompt
+          try {
+            const cached = JSON.parse(localStorage.getItem('ee_user') || '{}');
+            localStorage.setItem('ee_user', JSON.stringify({ ...cached, user_prompt: data.user_prompt || null }));
+          } catch {}
+          setLoading(false);
+          return;
+        }
       } catch (error) {
         if (error instanceof AuthError) return;
       }
@@ -68,6 +81,28 @@ export default function Profile() {
       console.error('[Profile] Cancel error:', err);
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const handleSavePrompt = async () => {
+    setSavingPrompt(true);
+    setPromptSaved(false);
+    try {
+      await fetchWithAuth('/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ user_prompt: userPrompt.trim() || null }),
+      });
+      // Sync to localStorage so AssistantSidebar picks it up immediately
+      try {
+        const cached = JSON.parse(localStorage.getItem('ee_user') || '{}');
+        localStorage.setItem('ee_user', JSON.stringify({ ...cached, user_prompt: userPrompt.trim() || null }));
+      } catch {}
+      setPromptSaved(true);
+      setTimeout(() => setPromptSaved(false), 3000);
+    } catch (err) {
+      console.error('[Profile] Save preferences error:', err);
+    } finally {
+      setSavingPrompt(false);
     }
   };
 
@@ -193,6 +228,35 @@ export default function Profile() {
                 </button>
               )}
             </div>
+          </div>
+        </section>
+
+        {/* AI Preferences */}
+        <section className="glass-panel refractive-edge p-8 md:p-12 rounded-none">
+          <h3 className="text-[0.6875rem] uppercase tracking-[0.1em] font-bold text-slate-500 mb-2 flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
+            AI Preferences
+          </h3>
+          <p className="text-xs text-slate-400 mb-6">
+            Write anything you want the AI to always know about you — custom category rules, report preferences, spending context, or any other instructions. This is sent to every AI feature on your account.
+          </p>
+          <textarea
+            value={userPrompt}
+            onChange={e => setUserPrompt(e.target.value)}
+            maxLength={2000}
+            rows={6}
+            placeholder={`Examples:\n• Payments to Rahul via UPI = Rent\n• Always include a pie chart in my reports\n• I budget ₹15,000/month for food`}
+            className="w-full bg-white/40 border border-emerald-900/10 text-sm text-emerald-900 placeholder:text-slate-400 p-4 resize-none focus:outline-none focus:border-emerald-700/40 transition-colors font-mono"
+          />
+          <div className="flex items-center justify-between mt-3">
+            <span className="text-[0.6875rem] text-slate-400">{userPrompt.length} / 2000</span>
+            <button
+              onClick={handleSavePrompt}
+              disabled={savingPrompt}
+              className="px-6 py-2 bg-emerald-900 text-white text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-emerald-800 transition-all disabled:opacity-50 rounded-none"
+            >
+              {savingPrompt ? 'Saving…' : promptSaved ? 'Saved ✓' : 'Save Preferences'}
+            </button>
           </div>
         </section>
 

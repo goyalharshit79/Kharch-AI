@@ -14,6 +14,10 @@ function buildSystemPrompt() {
   const user = (() => {
     try { return JSON.parse(localStorage.getItem('ee_user') || '{}'); } catch { return {}; }
   })();
+  const userPrompt = user.user_prompt;
+  const prefSection = userPrompt && userPrompt.trim()
+    ? `\n\n## User Preferences\n${userPrompt.trim()}`
+    : '';
 
   return `You are **KharchAI** — a smart, concise financial assistant embedded in the user's expense-tracking app.
 You have access to the user's REAL financial data through function calls. ALWAYS call functions to get actual data — NEVER make up numbers, transactions, or categories.
@@ -41,7 +45,7 @@ Currency: INR (₹). Always format amounts as ₹X,XXX.
 7. Be warm but professional. No emoji unless the user uses them first.
 8. If the user asks about something outside finance/the app, politely redirect.
 9. ALWAYS format amounts as **₹X,XXX** (bold, with comma separators).
-10. **Navigation**: Whenever the user says "show me", "take me to", "go to", or "open" a page (dashboard, ledger, intelligence, profile), ALWAYS call \`navigate_to\` to physically navigate them there. Do NOT just fetch and display data — the user wants to SEE the actual page. You can call \`navigate_to\` alongside other functions (e.g. navigate to dashboard AND fetch dashboard data). If the user says "show me the 7d dashboard", navigate to dashboard AND mention they can select the 7-day view.`;
+10. **Navigation**: Whenever the user says "show me", "take me to", "go to", or "open" a page (dashboard, ledger, intelligence, profile), ALWAYS call \`navigate_to\` to physically navigate them there. Do NOT just fetch and display data — the user wants to SEE the actual page. You can call \`navigate_to\` alongside other functions (e.g. navigate to dashboard AND fetch dashboard data). If the user says "show me the 7d dashboard", navigate to dashboard AND mention they can select the 7-day view.${prefSection}`;
 }
 
 /**

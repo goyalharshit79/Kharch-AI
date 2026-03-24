@@ -68,13 +68,13 @@ async def _call_with_retry(model: str, contents, config: GenerateContentConfig):
     raise last_exc  # should never reach here, but just in case
 
 
-async def parse_email_batch(emails: list[dict]) -> list[dict]:
+async def parse_email_batch(emails: list[dict], user_prompt: str | None = None) -> list[dict]:
     """
     Parse a batch of emails (up to 10) in a single Vertex AI call.
     Each email dict should have 'subject', 'body', and 'sender' keys.
     Returns a list of result dicts, one per email.
     """
-    from .prompts import EMAIL_PARSE_SYSTEM_PROMPT
+    from .prompts import EMAIL_PARSE_SYSTEM_PROMPT, format_user_prefs
 
     # Build numbered prompt
     email_sections = []
@@ -99,7 +99,7 @@ async def parse_email_batch(emails: list[dict]) -> list[dict]:
         model=settings.VERTEX_AI_MODEL,
         contents=prompt,
         config=GenerateContentConfig(
-            system_instruction=EMAIL_PARSE_SYSTEM_PROMPT,
+            system_instruction=EMAIL_PARSE_SYSTEM_PROMPT + format_user_prefs(user_prompt),
             temperature=0.1,
             max_output_tokens=4096,
             response_mime_type="application/json",
@@ -123,9 +123,9 @@ async def parse_email_batch(emails: list[dict]) -> list[dict]:
     return results
 
 
-async def generate_weekly_insight(metrics: dict, category_data: list[dict], top_transactions: list[dict]) -> dict:
+async def generate_weekly_insight(metrics: dict, category_data: list[dict], top_transactions: list[dict], user_prompt: str | None = None) -> dict:
     """Generate weekly AI insight report using Vertex AI."""
-    from .prompts import WEEKLY_INSIGHT_SYSTEM_PROMPT
+    from .prompts import WEEKLY_INSIGHT_SYSTEM_PROMPT, format_user_prefs
 
     prompt = (
         f"Total Expenses (Current week): {metrics.get('total_expenses')}\n"
@@ -139,7 +139,7 @@ async def generate_weekly_insight(metrics: dict, category_data: list[dict], top_
         model=settings.VERTEX_AI_MODEL,
         contents=prompt,
         config=GenerateContentConfig(
-            system_instruction=WEEKLY_INSIGHT_SYSTEM_PROMPT,
+            system_instruction=WEEKLY_INSIGHT_SYSTEM_PROMPT + format_user_prefs(user_prompt),
             temperature=0.3,
             max_output_tokens=2048,
             response_mime_type="application/json",
@@ -149,9 +149,9 @@ async def generate_weekly_insight(metrics: dict, category_data: list[dict], top_
     return json.loads(response.text)
 
 
-async def categorize_expense(merchant: str, description: str = "") -> dict:
+async def categorize_expense(merchant: str, description: str = "", user_prompt: str | None = None) -> dict:
     """Auto-categorize a transaction using Vertex AI."""
-    from .prompts import EXPENSE_CATEGORIZE_SYSTEM_PROMPT
+    from .prompts import EXPENSE_CATEGORIZE_SYSTEM_PROMPT, format_user_prefs
 
     prompt = f"Merchant: {merchant}\nDescription: {description}"
 
@@ -159,7 +159,7 @@ async def categorize_expense(merchant: str, description: str = "") -> dict:
         model=settings.VERTEX_AI_MODEL,
         contents=prompt,
         config=GenerateContentConfig(
-            system_instruction=EXPENSE_CATEGORIZE_SYSTEM_PROMPT,
+            system_instruction=EXPENSE_CATEGORIZE_SYSTEM_PROMPT + format_user_prefs(user_prompt),
             temperature=0.1,
             max_output_tokens=256,
             response_mime_type="application/json",
@@ -169,9 +169,9 @@ async def categorize_expense(merchant: str, description: str = "") -> dict:
     return json.loads(response.text)
 
 
-async def project_spending(historical_data: list[dict], project_days: int) -> dict:
+async def project_spending(historical_data: list[dict], project_days: int, user_prompt: str | None = None) -> dict:
     """Use Vertex AI to project future spending based on historical daily data."""
-    from .prompts import SPENDING_PROJECTION_SYSTEM_PROMPT
+    from .prompts import SPENDING_PROJECTION_SYSTEM_PROMPT, format_user_prefs
 
     prompt = (
         f"Here is the user's daily spending for the last {len(historical_data)} days:\n\n"
@@ -183,7 +183,7 @@ async def project_spending(historical_data: list[dict], project_days: int) -> di
         model=settings.VERTEX_AI_MODEL,
         contents=prompt,
         config=GenerateContentConfig(
-            system_instruction=SPENDING_PROJECTION_SYSTEM_PROMPT,
+            system_instruction=SPENDING_PROJECTION_SYSTEM_PROMPT + format_user_prefs(user_prompt),
             temperature=0.3,
             max_output_tokens=2048,
             response_mime_type="application/json",
