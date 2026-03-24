@@ -8,8 +8,8 @@ const PLANS = {
   plus: {
     name: 'Plus',
     icon: Zap,
-    monthly: 300,
-    yearly: 3000,
+    monthly: 299,
+    yearly: 2999,
     color: 'blue',
     features: [
       'Email sync & auto-classification',
@@ -21,8 +21,8 @@ const PLANS = {
   pro: {
     name: 'Pro',
     icon: Crown,
-    monthly: 500,
-    yearly: 5000,
+    monthly: 499,
+    yearly: 4999,
     color: 'emerald',
     features: [
       'Everything in Plus',
@@ -40,13 +40,35 @@ export default function SubscriptionModal({
   onClose,
   isFullScreen = false,
 }) {
-  const { refresh } = useSubscription();
+  const { refresh, plan: currentPlan } = useSubscription();
   const { addToast } = useToast();
   const [billingCycle, setBillingCycle] = useState(initialBillingCycle);
   const [loading, setLoading] = useState(null); // null or plan key
   const [pollCount, setPollCount] = useState(0);
 
+  const hasActiveSub = currentPlan?.status === 'active' || currentPlan?.status === 'created';
+
+  const handleChangePlan = async (planKey) => {
+    setLoading(planKey);
+    try {
+      await fetchWithAuth('/subscription/change-plan', {
+        method: 'POST',
+        body: JSON.stringify({ new_plan: planKey, billing_cycle: billingCycle }),
+      });
+      await refresh();
+      addToast('Your plan has been updated!', 'success');
+      if (onClose) onClose();
+    } catch (err) {
+      addToast(err.message || 'Failed to change plan.', 'error');
+    } finally {
+      setLoading(null);
+    }
+  };
+
   const handleSubscribe = async (planKey) => {
+    if (hasActiveSub) {
+      return handleChangePlan(planKey);
+    }
     setLoading(planKey);
     try {
       const data = await fetchWithAuth('/subscription/create', {
@@ -246,7 +268,7 @@ export default function SubscriptionModal({
                       {pollCount > 0 ? 'Activating...' : 'Processing...'}
                     </>
                   ) : (
-                    `Get ${plan.name}`
+                    hasActiveSub ? `Switch to ${plan.name}` : `Get ${plan.name}`
                   )}
                 </button>
               </div>
