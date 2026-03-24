@@ -40,13 +40,43 @@ export default function SubscriptionModal({
   onClose,
   isFullScreen = false,
 }) {
-  const { refresh } = useSubscription();
+  const { refresh, plan } = useSubscription();
   const { addToast } = useToast();
   const [billingCycle, setBillingCycle] = useState(initialBillingCycle);
   const [loading, setLoading] = useState(null); // null or plan key
   const [pollCount, setPollCount] = useState(0);
 
+  const hasActiveSub = plan?.status === 'active' || plan?.status === 'created';
+  const currentPlanKey = plan?.plan; // 'plus' | 'pro' | null
+  const currentBillingCycle = plan?.billing_cycle; // 'monthly' | 'yearly' | null
+
   const handleSubscribe = async (planKey) => {
+    // Already on this exact plan + billing cycle
+    if (hasActiveSub && planKey === currentPlanKey && billingCycle === currentBillingCycle) {
+      addToast(`You're already a ${PLANS[planKey].name} member on the ${billingCycle} plan.`, 'info');
+      return;
+    }
+
+    // Existing subscriber — change plan via API (no new Razorpay flow needed)
+    if (hasActiveSub) {
+      setLoading(planKey);
+      try {
+        await fetchWithAuth('/subscription/change-plan', {
+          method: 'POST',
+          body: JSON.stringify({ new_plan: planKey, billing_cycle: billingCycle }),
+        });
+        await refresh();
+        addToast(`Switched to ${PLANS[planKey].name} ${billingCycle} plan!`, 'success');
+        if (onClose) onClose();
+      } catch (err) {
+        addToast(err.message || 'Failed to change plan.', 'error');
+      } finally {
+        setLoading(null);
+      }
+      return;
+    }
+
+    // New subscriber — Razorpay checkout
     setLoading(planKey);
     try {
       const data = await fetchWithAuth('/subscription/create', {
@@ -183,11 +213,12 @@ export default function SubscriptionModal({
 
         {/* Plan cards */}
         <div className="grid md:grid-cols-2 gap-4">
-          {Object.entries(PLANS).map(([key, plan]) => {
-            const price = billingCycle === 'monthly' ? plan.monthly : plan.yearly;
-            const Icon = plan.icon;
+          {Object.entries(PLANS).map(([key, planConfig]) => {
+            const price = billingCycle === 'monthly' ? planConfig.monthly : planConfig.yearly;
+            const Icon = planConfig.icon;
             const isPro = key === 'pro';
             const isLoading = loading === key;
+            const isCurrentPlan = hasActiveSub && key === currentPlanKey && billingCycle === currentBillingCycle;
 
             return (
               <div
@@ -202,7 +233,11 @@ export default function SubscriptionModal({
                       : 'bg-slate-50 border border-slate-200'
                 }`}
               >
-                {isPro && (
+                {isCurrentPlan ? (
+                  <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-slate-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                    CURRENT PLAN
+                  </div>
+                ) : isPro && (
                   <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
                     RECOMMENDED
                   </div>
@@ -210,7 +245,7 @@ export default function SubscriptionModal({
                 <div className="flex items-center gap-2 mb-2">
                   <Icon className={`w-4 h-4 ${isPro ? 'text-emerald-500' : isFullScreen ? 'text-slate-400' : 'text-slate-500'}`} />
                   <h3 className={`text-base font-bold ${isFullScreen ? 'text-white' : 'text-slate-900'}`}>
-                    {plan.name}
+                    {planConfig.name}
                   </h3>
                 </div>
                 <div className="mb-3">
@@ -222,7 +257,7 @@ export default function SubscriptionModal({
                   </span>
                 </div>
                 <ul className="space-y-1.5 mb-4">
-                  {plan.features.map((f) => (
+                  {planConfig.features.map((f) => (
                     <li key={f} className={`flex items-start gap-2 text-xs ${isFullScreen ? 'text-slate-300' : 'text-slate-600'}`}>
                       <Check className="w-3.5 h-3.5 text-emerald-500 mt-0.5 shrink-0" />
                       {f}
@@ -243,10 +278,14 @@ export default function SubscriptionModal({
                   {isLoading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      {pollCount > 0 ? 'Activating...' : 'Processing...'}
+                      {hasActiveSub ? 'Switching...' : (pollCount > 0 ? 'Activating...' : 'Processing...')}
                     </>
+                  ) : isCurrentPlan ? (
+                    'Current Plan'
+                  ) : hasActiveSub ? (
+                    `Switch to ${planConfig.name}`
                   ) : (
-                    `Get ${plan.name}`
+                    `Get ${planConfig.name}`
                   )}
                 </button>
               </div>

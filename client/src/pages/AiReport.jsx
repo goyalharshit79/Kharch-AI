@@ -326,14 +326,17 @@ function MarkdownBlock({ content }) {
 
     flushList();
 
-    const h2 = trimmed.match(/^##\s+(.+)/);
-    if (h2) { elements.push(<h2 key={elements.length} className="text-2xl font-display font-bold text-emerald-900 mt-8 mb-3 italic">{formatInline(h2[1])}</h2>); continue; }
+    const h4 = trimmed.match(/^####\s+(.+)/);
+    if (h4) { elements.push(<h4 key={elements.length} className="text-base font-semibold text-slate-700 mt-4 mb-2">{formatInline(h4[1])}</h4>); continue; }
 
     const h3 = trimmed.match(/^###\s+(.+)/);
     if (h3) { elements.push(<h3 key={elements.length} className="text-lg font-semibold text-emerald-800 mt-6 mb-2">{formatInline(h3[1])}</h3>); continue; }
 
-    const h4 = trimmed.match(/^####\s+(.+)/);
-    if (h4) { elements.push(<h4 key={elements.length} className="text-base font-semibold text-slate-700 mt-4 mb-2">{formatInline(h4[1])}</h4>); continue; }
+    const h2 = trimmed.match(/^##\s+(.+)/);
+    if (h2) { elements.push(<h2 key={elements.length} className="text-2xl font-display font-bold text-emerald-900 mt-8 mb-3 italic">{formatInline(h2[1])}</h2>); continue; }
+
+    const h1 = trimmed.match(/^#\s+(.+)/);
+    if (h1) { elements.push(<h1 key={elements.length} className="text-3xl font-display font-bold text-emerald-900 mt-6 mb-4 italic">{formatInline(h1[1])}</h1>); continue; }
 
     elements.push(<p key={elements.length} className="text-slate-700 leading-[1.8] text-[15px]">{formatInline(trimmed)}</p>);
   }
