@@ -61,10 +61,26 @@ export default function SubscriptionModal({
         subscription_id: data.subscription_id,
         name: 'KharchAI',
         description: `${PLANS[planKey].name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'} Subscription`,
-        handler: async () => {
-          addToast('Payment successful! Setting up your plan...', 'success');
-          // Poll for webhook to process
-          pollForActivation();
+        handler: async (response) => {
+          addToast('Payment successful! Activating your plan...', 'success');
+          // Verify payment directly — more reliable than waiting for a webhook
+          try {
+            await fetchWithAuth('/subscription/verify', {
+              method: 'POST',
+              body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_subscription_id: response.razorpay_subscription_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            await refresh();
+            addToast('Your plan is now active!', 'success');
+            setLoading(null);
+            if (onClose) onClose();
+          } catch {
+            // Verification failed or timed out — fall back to polling
+            pollForActivation();
+          }
         },
         prefill: {
           email: user.email || '',

@@ -79,6 +79,12 @@ class ChangePlanRequest(BaseModel):
     billing_cycle: str  # 'monthly' or 'yearly'
 
 
+class VerifyPaymentRequest(BaseModel):
+    razorpay_payment_id: str
+    razorpay_subscription_id: str
+    razorpay_signature: str
+
+
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 def _get_razorpay_plan_id(plan: str, billing_cycle: str) -> str:
@@ -274,6 +280,76 @@ async def create_subscription(
         subscription_id=razorpay_sub_id,
         razorpay_key=settings.RAZORPAY_KEY_ID,
     )
+
+
+@router.post("/verify")
+async def verify_payment(
+    body: VerifyPaymentRequest,
+    user_id: str = Depends(get_current_user),
+):
+    """
+    Verify a Razorpay payment after checkout completes and immediately activate
+    the subscription. Called by the frontend right after the Razorpay handler
+    fires, so activation works even when webhooks are delayed or misconfigured.
+    """
+    # Verify Razorpay signature: HMAC-SHA256(payment_id + "|" + subscription_id)
+    expected = hmac.new(
+        settings.RAZORPAY_KEY_SECRET.encode(),
+        f"{body.razorpay_payment_id}|{body.razorpay_subscription_id}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+    if not hmac.compare_digest(expected, body.razorpay_signature):
+        raise HTTPException(status_code=400, detail="Invalid payment signature")
+
+    # Look up the subscription record
+    sub_resp = (
+        supabase.table("subscriptions")
+        .select("*")
+        .eq("razorpay_subscription_id", body.razorpay_subscription_id)
+        .eq("user_id", user_id)
+        .maybe_single()
+        .execute()
+    )
+    sub = sub_resp.data
+    if not sub:
+        raise HTTPException(status_code=404, detail="Subscription not found")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    # Activate the subscription if not already active
+    if sub["status"] not in ("active",):
+        supabase.table("subscriptions").update({
+            "status": "active",
+            "updated_at": now_iso,
+        }).eq("id", sub["id"]).execute()
+
+    # Always update the profile tier (handles the case where webhook failed)
+    supabase.table("profiles").update({
+        "tier": sub["plan"],
+        "plan_billing": sub["billing_cycle"],
+    }).eq("id", user_id).execute()
+
+    # Log this verification as a payment event (idempotent)
+    dup_check = (
+        supabase.table("payment_events")
+        .select("id")
+        .eq("razorpay_payment_id", body.razorpay_payment_id)
+        .execute()
+    )
+    if not dup_check.data:
+        supabase.table("payment_events").insert({
+            "user_id": user_id,
+            "subscription_id": sub["id"],
+            "razorpay_payment_id": body.razorpay_payment_id,
+            "razorpay_event_type": "payment.verified",
+            "payload": {
+                "razorpay_payment_id": body.razorpay_payment_id,
+                "razorpay_subscription_id": body.razorpay_subscription_id,
+            },
+        }).execute()
+
+    return {"status": "active", "plan": sub["plan"], "billing_cycle": sub["billing_cycle"]}
 
 
 @router.post("/change-plan")
@@ -473,7 +549,9 @@ async def razorpay_webhook(request: Request):
         period_start = _parse_ts(entity.get("current_start"))
         period_end = _parse_ts(entity.get("current_end"))
 
-        update_data = {"updated_at": now_iso}
+        # Also activate the subscription here — charged can fire before or
+        # without a corresponding activated event in some payment flows.
+        update_data = {"updated_at": now_iso, "status": "active"}
         if period_start:
             update_data["current_period_start"] = period_start.isoformat()
         if period_end:
@@ -481,11 +559,14 @@ async def razorpay_webhook(request: Request):
 
         supabase.table("subscriptions").update(update_data).eq("id", sub["id"]).execute()
 
-        # Extend profile renewal date
+        # Update profile tier and renewal date
+        profile_update = {
+            "tier": sub["plan"],
+            "plan_billing": sub["billing_cycle"],
+        }
         if period_end:
-            supabase.table("profiles").update({
-                "plan_renews": period_end.isoformat(),
-            }).eq("id", user_id).execute()
+            profile_update["plan_renews"] = period_end.isoformat()
+        supabase.table("profiles").update(profile_update).eq("id", user_id).execute()
 
     elif event_type in ("subscription.cancelled", "subscription.completed"):
         # User cancelled — check if period_end is in the future
