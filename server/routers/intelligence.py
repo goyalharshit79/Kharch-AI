@@ -143,9 +143,13 @@ async def get_weekly_insights(
         for t in sorted_txns[:5]
     ]
 
+    # Fetch user preferences for LLM personalisation
+    user_pref_resp = supabase.table("profiles").select("user_prompt").eq("id", user_id).maybe_single().execute()
+    user_prompt = (user_pref_resp.data or {}).get("user_prompt")
+
     # Call Vertex AI
     try:
-        ai_resp = await generate_weekly_insight(metrics, category_data, top_transactions)
+        ai_resp = await generate_weekly_insight(metrics, category_data, top_transactions, user_prompt=user_prompt)
 
         # --- Generate projections for all 3 timeframes (7d, 15d, 30d) ---
         all_projections = {}
@@ -169,7 +173,7 @@ async def get_weekly_insights(
 
             forecast_days = 7 if proj_days <= 15 else 14
             try:
-                ai_proj = await project_spending(historical, forecast_days)
+                ai_proj = await project_spending(historical, forecast_days, user_prompt=user_prompt)
                 raw = ai_proj.get("projections", [])
             except Exception as pe:
                 logger.warning(f"Projection for {proj_days}d failed: {pe}, using moving average fallback")

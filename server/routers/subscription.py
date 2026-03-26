@@ -352,12 +352,19 @@ async def verify_payment(
     return {"status": "active", "plan": sub["plan"], "billing_cycle": sub["billing_cycle"]}
 
 
-@router.post("/change-plan")
+@router.post("/change-plan", response_model=CreateSubscriptionResponse)
 async def change_plan(
     body: ChangePlanRequest,
     user_id: str = Depends(get_current_user),
 ):
-    """Switch between Plus and Pro mid-cycle."""
+    """
+    Switch between Plus and Pro (or between billing cycles).
+
+    Razorpay doesn't reliably support in-place plan_id changes on active
+    subscriptions, so we cancel the old one immediately and create a fresh
+    subscription for the new plan.  The frontend opens Razorpay checkout
+    for the new subscription just like a first-time purchase.
+    """
     rzp = _get_rzp()
 
     if body.new_plan not in ("plus", "pro"):
@@ -378,36 +385,54 @@ async def change_plan(
         raise HTTPException(status_code=404, detail="No active subscription to change.")
 
     sub = sub_resp.data[0]
-    new_plan_id = _get_razorpay_plan_id(body.new_plan, body.billing_cycle)
 
+    # 1. Cancel the old Razorpay subscription immediately
     try:
-        rzp.subscription.update(sub["razorpay_subscription_id"], {
-            "plan_id": new_plan_id,
-        })
+        rzp.subscription.cancel(sub["razorpay_subscription_id"])
     except Exception as e:
-        logger.error(f"Razorpay plan change failed: {e}")
-        raise HTTPException(status_code=502, detail="Failed to change plan with payment provider.")
+        logger.warning(f"Old subscription cancel failed (may already be inactive): {e}")
 
-    # Update local records
     now_iso = datetime.now(timezone.utc).isoformat()
     supabase.table("subscriptions").update({
-        "plan": body.new_plan,
-        "billing_cycle": body.billing_cycle,
+        "status": "expired",
+        "cancelled_at": now_iso,
         "updated_at": now_iso,
     }).eq("id", sub["id"]).execute()
 
-    # Update profile tier
-    supabase.table("profiles").update({
-        "tier": body.new_plan,
-        "plan_billing": body.billing_cycle,
-    }).eq("id", user_id).execute()
+    # 2. Create new Razorpay subscription for the requested plan
+    new_plan_id = _get_razorpay_plan_id(body.new_plan, body.billing_cycle)
 
-    return {
-        "status": "ok",
+    try:
+        rzp_sub = rzp.subscription.create({
+            "plan_id": new_plan_id,
+            "total_count": 120 if body.billing_cycle == "monthly" else 10,
+            "customer_notify": 1,
+            "notes": {
+                "user_id": user_id,
+                "plan": body.new_plan,
+                "billing_cycle": body.billing_cycle,
+            },
+        })
+    except Exception as e:
+        logger.error(f"Razorpay new subscription creation failed during plan change: {e}")
+        raise HTTPException(status_code=502, detail="Failed to create new subscription with payment provider.")
+
+    razorpay_sub_id = rzp_sub["id"]
+
+    supabase.table("subscriptions").insert({
+        "user_id": user_id,
         "plan": body.new_plan,
         "billing_cycle": body.billing_cycle,
-        "current_period_end": sub.get("current_period_end"),
-    }
+        "status": "created",
+        "razorpay_subscription_id": razorpay_sub_id,
+        "current_period_start": now_iso,
+        "current_period_end": now_iso,
+    }).execute()
+
+    return CreateSubscriptionResponse(
+        subscription_id=razorpay_sub_id,
+        razorpay_key=settings.RAZORPAY_KEY_ID,
+    )
 
 
 @router.post("/cancel")

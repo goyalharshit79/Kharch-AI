@@ -28,6 +28,7 @@ async def get_profile(user_id: str = Depends(get_current_user)):
         plan_billing=p.get("plan_billing"),
         plan_renews=p.get("plan_renews"),
         onboarding_completed=p.get("onboarding_completed"),
+        user_prompt=p.get("user_prompt"),
         **trial,
     )
 
@@ -66,5 +67,6 @@ async def update_profile(
         plan_billing=p.get("plan_billing"),
         plan_renews=p.get("plan_renews"),
         onboarding_completed=p.get("onboarding_completed"),
+        user_prompt=p.get("user_prompt"),
         **trial,
     )

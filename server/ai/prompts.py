@@ -154,3 +154,11 @@ Guidelines:
 - Don't project negative amounts
 - Round to 2 decimal places
 """
+
+
+def format_user_prefs(user_prompt: str | None) -> str:
+    """Return a formatted user preferences section to append to any system prompt.
+    Returns an empty string when the user has no saved preferences."""
+    if not user_prompt or not user_prompt.strip():
+        return ""
+    return f"\n\n## User Preferences\n{user_prompt.strip()}"

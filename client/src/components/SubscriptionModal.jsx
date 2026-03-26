@@ -8,8 +8,8 @@ const PLANS = {
   plus: {
     name: 'Plus',
     icon: Zap,
-    monthly: 300,
-    yearly: 3000,
+    monthly: 299,
+    yearly: 2999,
     color: 'blue',
     features: [
       'Email sync & auto-classification',
@@ -21,8 +21,8 @@ const PLANS = {
   pro: {
     name: 'Pro',
     icon: Crown,
-    monthly: 500,
-    yearly: 5000,
+    monthly: 499,
+    yearly: 4999,
     color: 'emerald',
     features: [
       'Everything in Plus',
@@ -50,6 +50,53 @@ export default function SubscriptionModal({
   const currentPlanKey = plan?.plan; // 'plus' | 'pro' | null
   const currentBillingCycle = plan?.billing_cycle; // 'monthly' | 'yearly' | null
 
+  const openRazorpayCheckout = (data, planKey) => {
+    const user = JSON.parse(localStorage.getItem('ee_user') || '{}');
+    const options = {
+      key: data.razorpay_key,
+      subscription_id: data.subscription_id,
+      name: 'KharchAI',
+      description: `${PLANS[planKey].name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'} Subscription`,
+      handler: async (response) => {
+        addToast('Payment successful! Activating your plan...', 'success');
+        try {
+          await fetchWithAuth('/subscription/verify', {
+            method: 'POST',
+            body: JSON.stringify({
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_subscription_id: response.razorpay_subscription_id,
+              razorpay_signature: response.razorpay_signature,
+            }),
+          });
+          await refresh();
+          addToast('Your plan is now active!', 'success');
+          setLoading(null);
+          if (onClose) onClose();
+        } catch {
+          pollForActivation();
+        }
+      },
+      prefill: {
+        email: user.email || '',
+        name: user.full_name || user.name || '',
+      },
+      theme: { color: '#059669' },
+      modal: {
+        ondismiss: () => {
+          setLoading(null);
+        },
+      },
+    };
+
+    if (window.Razorpay) {
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } else {
+      addToast('Payment gateway not loaded. Please refresh and try again.', 'error');
+      setLoading(null);
+    }
+  };
+
   const handleSubscribe = async (planKey) => {
     // Already on this exact plan + billing cycle
     if (hasActiveSub && planKey === currentPlanKey && billingCycle === currentBillingCycle) {
@@ -57,101 +104,22 @@ export default function SubscriptionModal({
       return;
     }
 
-    // Existing subscriber — change plan via API (no new Razorpay flow needed)
-    if (hasActiveSub) {
-      setLoading(planKey);
-      try {
-        const result = await fetchWithAuth('/subscription/change-plan', {
-          method: 'POST',
-          body: JSON.stringify({ new_plan: planKey, billing_cycle: billingCycle }),
-        });
-        await refresh();
-
-        // Build a context-aware toast
-        const TIER_RANK = { plus: 1, pro: 2 };
-        const isUpgrade = TIER_RANK[planKey] > TIER_RANK[currentPlanKey];
-        const isBillingOnly = planKey === currentPlanKey;
-        const renewalDate = result?.current_period_end
-          ? new Date(result.current_period_end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-          : null;
-        const renewalNote = renewalDate ? ` Your billing updates on ${renewalDate}.` : ' Billing updates at your next renewal.';
-        const cycleLabel = billingCycle === 'yearly' ? 'yearly' : 'monthly';
-
-        let message;
-        if (isUpgrade) {
-          message = `Upgraded to ${PLANS[planKey].name}! Your new features are now active.${renewalNote}`;
-        } else if (isBillingOnly) {
-          message = `Billing changed to ${cycleLabel}.${renewalNote}`;
-        } else {
-          // downgrade
-          message = `Switched to ${PLANS[planKey].name} (${cycleLabel}).${renewalNote}`;
-        }
-
-        addToast(message, 'success');
-        if (onClose) onClose();
-      } catch (err) {
-        addToast(err.message || 'Failed to change plan.', 'error');
-      } finally {
-        setLoading(null);
-      }
-      return;
-    }
-
-    // New subscriber — Razorpay checkout
     setLoading(planKey);
     try {
-      const data = await fetchWithAuth('/subscription/create', {
+      // If the user already has an active subscription, hit change-plan
+      // (which cancels the old one and creates a fresh Razorpay subscription).
+      // Otherwise hit create. Both return { subscription_id, razorpay_key }.
+      const endpoint = hasActiveSub ? '/subscription/change-plan' : '/subscription/create';
+      const payload = hasActiveSub
+        ? { new_plan: planKey, billing_cycle: billingCycle }
+        : { plan: planKey, billing_cycle: billingCycle };
+
+      const data = await fetchWithAuth(endpoint, {
         method: 'POST',
-        body: JSON.stringify({ plan: planKey, billing_cycle: billingCycle }),
+        body: JSON.stringify(payload),
       });
 
-      // Open Razorpay checkout
-      const user = JSON.parse(localStorage.getItem('ee_user') || '{}');
-      const options = {
-        key: data.razorpay_key,
-        subscription_id: data.subscription_id,
-        name: 'KharchAI',
-        description: `${PLANS[planKey].name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'} Subscription`,
-        handler: async (response) => {
-          addToast('Payment successful! Activating your plan...', 'success');
-          // Verify payment directly — more reliable than waiting for a webhook
-          try {
-            await fetchWithAuth('/subscription/verify', {
-              method: 'POST',
-              body: JSON.stringify({
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_subscription_id: response.razorpay_subscription_id,
-                razorpay_signature: response.razorpay_signature,
-              }),
-            });
-            await refresh();
-            addToast('Your plan is now active!', 'success');
-            setLoading(null);
-            if (onClose) onClose();
-          } catch {
-            // Verification failed or timed out — fall back to polling
-            pollForActivation();
-          }
-        },
-        prefill: {
-          email: user.email || '',
-          name: user.full_name || user.name || '',
-        },
-        theme: { color: '#059669' },
-        modal: {
-          ondismiss: () => {
-            setLoading(null);
-          },
-        },
-      };
-
-      if (window.Razorpay) {
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-      } else {
-        addToast('Payment gateway not loaded. Please refresh and try again.', 'error');
-        setLoading(null);
-      }
+      openRazorpayCheckout(data, planKey);
     } catch (err) {
       addToast(err.message || 'Failed to create subscription.', 'error');
       setLoading(null);

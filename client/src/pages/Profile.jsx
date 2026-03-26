@@ -1,4 +1,4 @@
-import { User, CreditCard, LogOut, Crown, Clock } from 'lucide-react';
+import { User, CreditCard, LogOut, Crown, Clock, SlidersHorizontal, AlertTriangle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { fetchWithAuth, AuthError } from '../lib/api';
 import { supabase } from '../lib/supabase';
@@ -11,6 +11,10 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [showSubModal, setShowSubModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [userPrompt, setUserPrompt] = useState('');
+  const [savingPrompt, setSavingPrompt] = useState(false);
+  const [promptSaved, setPromptSaved] = useState(false);
   const navigate = useNavigate();
   const { plan, effectiveTier, isTrialActive, daysLeft, isPro, isPlus, refresh } = useSubscription();
 
@@ -18,7 +22,17 @@ export default function Profile() {
     async function loadProfile() {
       try {
         const data = await fetchWithAuth('/profile');
-        if (data) { setUser(data); setLoading(false); return; }
+        if (data) {
+          setUser(data);
+          setUserPrompt(data.user_prompt || '');
+          // Keep ee_user in sync so AssistantSidebar picks up user_prompt
+          try {
+            const cached = JSON.parse(localStorage.getItem('ee_user') || '{}');
+            localStorage.setItem('ee_user', JSON.stringify({ ...cached, user_prompt: data.user_prompt || null }));
+          } catch {}
+          setLoading(false);
+          return;
+        }
       } catch (error) {
         if (error instanceof AuthError) return;
       }
@@ -59,7 +73,6 @@ export default function Profile() {
   };
 
   const handleCancel = async () => {
-    if (!confirm('Are you sure you want to cancel your subscription? You will retain access until the end of your current billing period.')) return;
     setCancelling(true);
     try {
       await fetchWithAuth('/subscription/cancel', { method: 'POST' });
@@ -68,6 +81,29 @@ export default function Profile() {
       console.error('[Profile] Cancel error:', err);
     } finally {
       setCancelling(false);
+      setShowCancelModal(false);
+    }
+  };
+
+  const handleSavePrompt = async () => {
+    setSavingPrompt(true);
+    setPromptSaved(false);
+    try {
+      await fetchWithAuth('/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ user_prompt: userPrompt.trim() || null }),
+      });
+      // Sync to localStorage so AssistantSidebar picks it up immediately
+      try {
+        const cached = JSON.parse(localStorage.getItem('ee_user') || '{}');
+        localStorage.setItem('ee_user', JSON.stringify({ ...cached, user_prompt: userPrompt.trim() || null }));
+      } catch {}
+      setPromptSaved(true);
+      setTimeout(() => setPromptSaved(false), 3000);
+    } catch (err) {
+      console.error('[Profile] Save preferences error:', err);
+    } finally {
+      setSavingPrompt(false);
     }
   };
 
@@ -185,14 +221,42 @@ export default function Profile() {
               </button>
               {hasActiveSub && subStatus !== 'cancelled' && (
                 <button
-                  onClick={handleCancel}
-                  disabled={cancelling}
-                  className="flex-1 py-3 border border-white/30 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/10 transition-all rounded-none disabled:opacity-50"
+                  onClick={() => setShowCancelModal(true)}
+                  className="flex-1 py-3 border border-white/30 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-white/10 transition-all rounded-none"
                 >
-                  {cancelling ? 'Cancelling...' : 'Cancel Subscription'}
+                  Cancel Subscription
                 </button>
               )}
             </div>
+          </div>
+        </section>
+
+        {/* AI Preferences */}
+        <section className="glass-panel refractive-edge p-8 md:p-12 rounded-none">
+          <h3 className="text-[0.6875rem] uppercase tracking-[0.1em] font-bold text-slate-500 mb-2 flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
+            AI Preferences
+          </h3>
+          <p className="text-xs text-slate-400 mb-6">
+            Write anything you want the AI to always know about you — custom category rules, report preferences, spending context, or any other instructions. This is sent to every AI feature on your account.
+          </p>
+          <textarea
+            value={userPrompt}
+            onChange={e => setUserPrompt(e.target.value)}
+            maxLength={2000}
+            rows={6}
+            placeholder={`Examples:\n• Payments to Rahul via UPI = Rent\n• Always include a pie chart in my reports\n• I budget ₹15,000/month for food`}
+            className="w-full bg-white/40 border border-emerald-900/10 text-sm text-emerald-900 placeholder:text-slate-400 p-4 resize-none focus:outline-none focus:border-emerald-700/40 transition-colors font-mono"
+          />
+          <div className="flex items-center justify-between mt-3">
+            <span className="text-[0.6875rem] text-slate-400">{userPrompt.length} / 2000</span>
+            <button
+              onClick={handleSavePrompt}
+              disabled={savingPrompt}
+              className="px-6 py-2 bg-emerald-900 text-white text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-emerald-800 transition-all disabled:opacity-50 rounded-none"
+            >
+              {savingPrompt ? 'Saving…' : promptSaved ? 'Saved ✓' : 'Save Preferences'}
+            </button>
           </div>
         </section>
 
@@ -218,6 +282,42 @@ export default function Profile() {
         </section>
       </div>
       {showSubModal && <SubscriptionModal onClose={() => { setShowSubModal(false); refresh(); }} />}
+
+      {/* Cancel Subscription Confirmation Modal */}
+      {showCancelModal && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md mx-4 w-full">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-red-600" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900">Cancel Subscription</h3>
+            </div>
+            <p className="text-sm text-slate-600 mb-2">
+              Are you sure you want to cancel your <span className="font-semibold">{planDisplayName}</span> subscription?
+            </p>
+            <p className="text-xs text-slate-400 mb-6">
+              You will retain full access until the end of your current billing period{renewDate !== '—' ? ` (${renewDate})` : ''}. After that, your account will be downgraded.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowCancelModal(false)}
+                disabled={cancelling}
+                className="flex-1 py-2.5 bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-200 transition-all disabled:opacity-50"
+              >
+                Keep Plan
+              </button>
+              <button
+                onClick={handleCancel}
+                disabled={cancelling}
+                className="flex-1 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 transition-all disabled:opacity-50"
+              >
+                {cancelling ? 'Cancelling...' : 'Yes, Cancel'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -23,6 +23,7 @@ from google.genai.types import (
 )
 
 from core.plans import PlanInfo, require_pro
+from core.database import supabase
 from ai.vertex import _client, _call_with_retry
 import settings
 
@@ -180,7 +181,8 @@ _function_declarations = [
 _tools = [Tool(function_declarations=_function_declarations)]
 
 
-def _build_system_prompt(user_name: str = "User", user_email: str = "unknown") -> str:
+def _build_system_prompt(user_name: str = "User", user_email: str = "unknown", user_prompt: str | None = None) -> str:
+    from ai.prompts import format_user_prefs
     today = date.today().isoformat()
     return f"""You are **KharchAI** — a smart, concise financial assistant embedded in the user's expense-tracking app.
 You have access to the user's REAL financial data through function calls. ALWAYS call functions to get actual data — NEVER make up numbers, transactions, or categories.
@@ -207,7 +209,7 @@ Currency: INR (₹). Always format amounts as ₹X,XXX.
 6. If a function returns an error, explain it in plain language.
 7. Keep responses concise — 2-4 sentences for simple queries, bullet lists for data.
 8. Be warm but professional. No emoji unless the user uses them first.
-9. If the user asks about something outside finance/the app, politely redirect."""
+9. If the user asks about something outside finance/the app, politely redirect.""" + format_user_prefs(user_prompt)
 
 
 # ── Request / Response models ───────────────────────────────────────────────
@@ -276,7 +278,9 @@ async def chat(req: ChatRequest, plan: PlanInfo = Depends(require_pro)):
     Proxy a chat turn through Vertex AI.
     Returns either a text response or function calls for the client to execute.
     """
-    system_prompt = _build_system_prompt(req.user_name, req.user_email)
+    user_pref_resp = supabase.table("profiles").select("user_prompt").eq("id", plan.user_id).maybe_single().execute()
+    user_prompt = (user_pref_resp.data or {}).get("user_prompt")
+    system_prompt = _build_system_prompt(req.user_name, req.user_email, user_prompt=user_prompt)
     contents = _to_vertex_contents(req.contents)
 
     config = GenerateContentConfig(
