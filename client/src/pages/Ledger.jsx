@@ -340,14 +340,14 @@ export default function Ledger() {
               </button>
 
               {showFilters && (
-                <div className="absolute right-0 top-full mt-2 w-64 glass-panel refractive-edge z-30">
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-slate-200 shadow-xl z-30">
                   <div className="p-4 space-y-4">
                     <div>
                       <label className="block text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400 mb-2">Payment Method</label>
                       <select
                         value={filterPayment}
                         onChange={(e) => setFilterPayment(e.target.value)}
-                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary"
+                        className="w-full bg-white border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary"
                       >
                         <option value="">All Methods</option>
                         {uniquePayments.map(p => (
@@ -361,7 +361,7 @@ export default function Ledger() {
                       <select
                         value={filterBank}
                         onChange={(e) => setFilterBank(e.target.value)}
-                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary"
+                        className="w-full bg-white border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary"
                       >
                         <option value="">All Banks</option>
                         {uniqueBanks.map(b => (
@@ -379,7 +379,7 @@ export default function Ledger() {
                           onChange={(e) => setAmountMin(e.target.value)}
                           placeholder="Min"
                           min="0"
-                          className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] font-mono text-emerald-900 focus:outline-none focus:border-primary"
+                          className="w-full bg-white border-b border-outline-variant px-3 py-2 text-[0.875rem] font-mono text-emerald-900 focus:outline-none focus:border-primary"
                         />
                         <span className="text-slate-400 text-xs">—</span>
                         <input
@@ -388,7 +388,7 @@ export default function Ledger() {
                           onChange={(e) => setAmountMax(e.target.value)}
                           placeholder="Max"
                           min="0"
-                          className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] font-mono text-emerald-900 focus:outline-none focus:border-primary"
+                          className="w-full bg-white border-b border-outline-variant px-3 py-2 text-[0.875rem] font-mono text-emerald-900 focus:outline-none focus:border-primary"
                         />
                       </div>
                     </div>
@@ -396,7 +396,7 @@ export default function Ledger() {
                     {(filterPayment || filterBank || amountMin || amountMax) && (
                       <button
                         onClick={() => { setFilterPayment(''); setFilterBank(''); setAmountMin(''); setAmountMax(''); }}
-                        className="w-full py-2 text-[0.6875rem] uppercase font-bold tracking-widest text-red-600 hover:bg-white/40 transition-all"
+                        className="w-full py-2 text-[0.6875rem] uppercase font-bold tracking-widest text-red-600 hover:bg-slate-50 transition-all"
                       >
                         Clear Filters
                       </button>
@@ -425,7 +425,7 @@ export default function Ledger() {
               </button>
 
               {showDatePicker && (
-                <div className="absolute right-0 top-full mt-2 w-72 glass-panel refractive-edge z-30">
+                <div className="absolute right-0 top-full mt-2 w-72 bg-white border border-slate-200 shadow-xl z-30">
                   <div className="p-4 space-y-4">
                     <div>
                       <label className="block text-[0.6875rem] uppercase tracking-widest font-bold text-slate-400 mb-2">From</label>
@@ -433,7 +433,7 @@ export default function Ledger() {
                         type="date"
                         value={dateFrom}
                         onChange={(e) => setDateFrom(e.target.value)}
-                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary font-mono"
+                        className="w-full bg-white border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary font-mono"
                       />
                     </div>
                     <div>
@@ -442,7 +442,7 @@ export default function Ledger() {
                         type="date"
                         value={dateTo}
                         onChange={(e) => setDateTo(e.target.value)}
-                        className="w-full bg-transparent border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary font-mono"
+                        className="w-full bg-white border-b border-outline-variant px-3 py-2 text-[0.875rem] text-emerald-900 focus:outline-none focus:border-primary font-mono"
                       />
                     </div>
 
