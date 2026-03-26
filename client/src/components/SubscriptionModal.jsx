@@ -48,32 +48,20 @@ export default function SubscriptionModal({
 
   const hasActiveSub = currentPlan?.status === 'active' || currentPlan?.status === 'created';
 
-  const handleChangePlan = async (planKey) => {
-    setLoading(planKey);
-    try {
-      await fetchWithAuth('/subscription/change-plan', {
-        method: 'POST',
-        body: JSON.stringify({ new_plan: planKey, billing_cycle: billingCycle }),
-      });
-      await refresh();
-      addToast('Your plan has been updated!', 'success');
-      if (onClose) onClose();
-    } catch (err) {
-      addToast(err.message || 'Failed to change plan.', 'error');
-    } finally {
-      setLoading(null);
-    }
-  };
-
   const handleSubscribe = async (planKey) => {
-    if (hasActiveSub) {
-      return handleChangePlan(planKey);
-    }
     setLoading(planKey);
     try {
-      const data = await fetchWithAuth('/subscription/create', {
+      // If the user already has an active subscription, hit change-plan
+      // (which cancels the old one and creates a fresh Razorpay subscription).
+      // Otherwise hit create. Both return { subscription_id, razorpay_key }.
+      const endpoint = hasActiveSub ? '/subscription/change-plan' : '/subscription/create';
+      const payload = hasActiveSub
+        ? { new_plan: planKey, billing_cycle: billingCycle }
+        : { plan: planKey, billing_cycle: billingCycle };
+
+      const data = await fetchWithAuth(endpoint, {
         method: 'POST',
-        body: JSON.stringify({ plan: planKey, billing_cycle: billingCycle }),
+        body: JSON.stringify(payload),
       });
 
       // Open Razorpay checkout
