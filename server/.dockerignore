@@ -9,4 +9,3 @@ __pycache__/
 .git
 .gitignore
 temp_token.txt
-mcp_server.py
