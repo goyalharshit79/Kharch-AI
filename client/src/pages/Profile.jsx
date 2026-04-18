@@ -1,4 +1,4 @@
-import { User, CreditCard, LogOut, Crown, Clock, SlidersHorizontal, AlertTriangle } from 'lucide-react';
+import { User, CreditCard, LogOut, Crown, Clock, SlidersHorizontal, AlertTriangle, Cpu, Copy, Check, RefreshCw, Trash2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { fetchWithAuth, AuthError } from '../lib/api';
 import { supabase } from '../lib/supabase';
@@ -15,6 +15,12 @@ export default function Profile() {
   const [userPrompt, setUserPrompt] = useState('');
   const [savingPrompt, setSavingPrompt] = useState(false);
   const [promptSaved, setPromptSaved] = useState(false);
+  const [mcpHasToken, setMcpHasToken] = useState(false);
+  const [mcpCreatedAt, setMcpCreatedAt] = useState(null);
+  const [mcpNewToken, setMcpNewToken] = useState(null);
+  const [mcpGenerating, setMcpGenerating] = useState(false);
+  const [mcpRevoking, setMcpRevoking] = useState(false);
+  const [mcpCopied, setMcpCopied] = useState('');
   const navigate = useNavigate();
   const { plan, effectiveTier, isTrialActive, daysLeft, isPro, isPlus, refresh } = useSubscription();
 
@@ -60,6 +66,12 @@ export default function Profile() {
       setLoading(false);
     }
     loadProfile();
+    fetchWithAuth('/mcp-token/status').then(data => {
+      if (data) {
+        setMcpHasToken(data.has_token);
+        setMcpCreatedAt(data.created_at);
+      }
+    }).catch(() => {});
   }, []);
 
   const handleLogout = async () => {
@@ -106,6 +118,56 @@ export default function Profile() {
       setSavingPrompt(false);
     }
   };
+
+  const mcpServerUrl = (() => {
+    const base = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000/api`;
+    return base.replace(/\/api\/?$/, '/mcp');
+  })();
+
+  const handleGenerateToken = async () => {
+    setMcpGenerating(true);
+    try {
+      const data = await fetchWithAuth('/mcp-token/generate', { method: 'POST' });
+      if (data) {
+        setMcpNewToken(data.token);
+        setMcpHasToken(true);
+        setMcpCreatedAt(data.created_at);
+      }
+    } catch (err) {
+      console.error('[Profile] Generate MCP token error:', err);
+    } finally {
+      setMcpGenerating(false);
+    }
+  };
+
+  const handleRevokeToken = async () => {
+    setMcpRevoking(true);
+    try {
+      await fetchWithAuth('/mcp-token/revoke', { method: 'DELETE' });
+      setMcpHasToken(false);
+      setMcpCreatedAt(null);
+      setMcpNewToken(null);
+    } catch (err) {
+      console.error('[Profile] Revoke MCP token error:', err);
+    } finally {
+      setMcpRevoking(false);
+    }
+  };
+
+  const copyToClipboard = (text, label) => {
+    navigator.clipboard.writeText(text);
+    setMcpCopied(label);
+    setTimeout(() => setMcpCopied(''), 2000);
+  };
+
+  const mcpConfigJson = (token) => JSON.stringify({
+    mcpServers: {
+      kharchai: {
+        url: mcpServerUrl,
+        headers: { Authorization: `Bearer ${token || '<YOUR_TOKEN>'}` },
+      },
+    },
+  }, null, 2);
 
   // Derive display values from subscription context
   const planDisplayName = isTrialActive
@@ -258,6 +320,126 @@ export default function Profile() {
               {savingPrompt ? 'Saving…' : promptSaved ? 'Saved ✓' : 'Save Preferences'}
             </button>
           </div>
+        </section>
+
+        {/* MCP API Access */}
+        <section className="glass-panel refractive-edge p-8 md:p-12 rounded-none">
+          <h3 className="text-[0.6875rem] uppercase tracking-[0.1em] font-bold text-slate-500 mb-2 flex items-center gap-2">
+            <Cpu className="w-4 h-4 text-emerald-700" />
+            Connect AI Agents
+          </h3>
+          <p className="text-xs text-slate-400 mb-6">
+            Generate an API token to connect Claude, Cursor, or any MCP-compatible AI agent to your KharchAI account.
+          </p>
+
+          {mcpNewToken ? (
+            /* State: Token just generated — show it once */
+            <div className="space-y-4">
+              <div className="bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 font-medium">
+                This token will only be shown once. Copy it now.
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">API Token</label>
+                <div className="flex gap-2">
+                  <input type="text" readOnly value={mcpNewToken} className="flex-1 bg-white/40 border border-emerald-900/10 text-xs text-emerald-900 font-mono p-3 focus:outline-none" />
+                  <button onClick={() => copyToClipboard(mcpNewToken, 'token')} className="px-3 border border-emerald-900/10 hover:bg-emerald-50 transition-colors">
+                    {mcpCopied === 'token' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-slate-500" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Server URL</label>
+                <div className="flex gap-2">
+                  <input type="text" readOnly value={mcpServerUrl} className="flex-1 bg-white/40 border border-emerald-900/10 text-xs text-emerald-900 font-mono p-3 focus:outline-none" />
+                  <button onClick={() => copyToClipboard(mcpServerUrl, 'url')} className="px-3 border border-emerald-900/10 hover:bg-emerald-50 transition-colors">
+                    {mcpCopied === 'url' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-slate-500" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">MCP Client Config</label>
+                  <button onClick={() => copyToClipboard(mcpConfigJson(mcpNewToken), 'config')} className="flex items-center gap-1 text-[0.6875rem] text-emerald-700 font-bold hover:text-emerald-900 transition-colors">
+                    {mcpCopied === 'config' ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy Config</>}
+                  </button>
+                </div>
+                <pre className="bg-slate-900 text-emerald-300 text-xs font-mono p-4 overflow-x-auto">{mcpConfigJson(mcpNewToken)}</pre>
+              </div>
+
+              <button
+                onClick={handleRevokeToken}
+                disabled={mcpRevoking}
+                className="px-4 py-2 border border-red-300 text-red-600 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-red-50 transition-all disabled:opacity-50 rounded-none"
+              >
+                {mcpRevoking ? 'Revoking...' : 'Revoke Token'}
+              </button>
+            </div>
+          ) : mcpHasToken ? (
+            /* State: Token exists but plaintext not available */
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-sm text-emerald-800 font-medium">
+                <Check className="w-4 h-4 text-emerald-600" />
+                API token active
+                {mcpCreatedAt && (
+                  <span className="text-xs text-slate-400 font-normal">
+                    (created {new Date(mcpCreatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })})
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">Server URL</label>
+                <div className="flex gap-2">
+                  <input type="text" readOnly value={mcpServerUrl} className="flex-1 bg-white/40 border border-emerald-900/10 text-xs text-emerald-900 font-mono p-3 focus:outline-none" />
+                  <button onClick={() => copyToClipboard(mcpServerUrl, 'url')} className="px-3 border border-emerald-900/10 hover:bg-emerald-50 transition-colors">
+                    {mcpCopied === 'url' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-slate-500" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[0.6875rem] uppercase font-bold text-slate-500 tracking-[0.1em]">MCP Client Config</label>
+                  <button onClick={() => copyToClipboard(mcpConfigJson(null), 'config')} className="flex items-center gap-1 text-[0.6875rem] text-emerald-700 font-bold hover:text-emerald-900 transition-colors">
+                    {mcpCopied === 'config' ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy Config</>}
+                  </button>
+                </div>
+                <pre className="bg-slate-900 text-emerald-300 text-xs font-mono p-4 overflow-x-auto">{mcpConfigJson(null)}</pre>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={handleGenerateToken}
+                  disabled={mcpGenerating}
+                  className="flex items-center gap-2 px-4 py-2 bg-emerald-900 text-white text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-emerald-800 transition-all disabled:opacity-50 rounded-none"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${mcpGenerating ? 'animate-spin' : ''}`} />
+                  {mcpGenerating ? 'Generating...' : 'Regenerate Token'}
+                </button>
+                <button
+                  onClick={handleRevokeToken}
+                  disabled={mcpRevoking}
+                  className="flex items-center gap-2 px-4 py-2 border border-red-300 text-red-600 text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-red-50 transition-all disabled:opacity-50 rounded-none"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  {mcpRevoking ? 'Revoking...' : 'Revoke'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* State: No token */
+            <button
+              onClick={handleGenerateToken}
+              disabled={mcpGenerating}
+              className="px-6 py-3 bg-emerald-900 text-white text-[0.6875rem] uppercase font-bold tracking-[0.1em] hover:bg-emerald-800 transition-all disabled:opacity-50 rounded-none flex items-center gap-2"
+            >
+              <Cpu className={`w-3.5 h-3.5 ${mcpGenerating ? 'animate-spin' : ''}`} />
+              {mcpGenerating ? 'Generating...' : 'Generate API Token'}
+            </button>
+          )}
         </section>
 
         {/* Support */}

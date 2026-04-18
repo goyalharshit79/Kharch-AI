@@ -182,3 +182,16 @@ class StoredProjectionsOut(BaseModel):
     projections_15d: list[ProjectionPoint] = []
     projections_30d: list[ProjectionPoint] = []
     generated_at: Optional[str] = None
+
+
+# --- MCP Token ---
+
+class McpTokenStatusOut(BaseModel):
+    has_token: bool
+    created_at: Optional[str] = None
+
+
+class McpTokenGenerateOut(BaseModel):
+    token: str
+    server_url: str
+    created_at: str

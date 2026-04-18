@@ -5,22 +5,27 @@ Exposes KharchAI as an MCP (Model Context Protocol) server so any AI assistant
 can manage your expenses, view dashboards, and get AI financial insights.
 
 Authentication:
-  Option A (personal/stdio): Set MCP_USER_ID env var to your Supabase user UUID.
-  Option B (multi-user):     Call the `authenticate` tool with your Supabase JWT
-                             token. The server validates it and extracts your user ID.
+  Stdio mode:  Set MCP_USER_ID env var to your Supabase user UUID.
+  Hosted mode: Bearer token auth (generate a token from the KharchAI web app).
+  Legacy:      Call the `authenticate` tool with your Supabase JWT token.
 
 Usage:
   python mcp_server.py                                # stdio (Claude Desktop)
   python mcp_server.py --transport sse --port 8001    # SSE  (web clients, Cursor, etc.)
 
+When imported by the FastAPI backend (MCP_HOSTED=true), the server is mounted
+as a Starlette sub-app at /mcp with token-based auth.
+
 Requires the same .env as the FastAPI backend (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, etc.)
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
 import sys
+import time
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -37,23 +42,91 @@ logger = logging.getLogger("kharchai-mcp")
 # ---------------------------------------------------------------------------
 from mcp.server.fastmcp import FastMCP  # noqa: E402
 
-mcp = FastMCP("KharchAI")
-
 # ---------------------------------------------------------------------------
-# Auth state — supports both env-var and JWT-based auth
+# Token verifier for hosted mode
 # ---------------------------------------------------------------------------
-_authenticated_user_id: str | None = os.getenv("MCP_USER_ID") or None
+_token_cache: dict[str, tuple[str, float]] = {}  # hash -> (user_id, timestamp)
+_CACHE_TTL = 60  # seconds
 
 
-def _get_uid() -> str:
-    """Get the authenticated user ID. Raises if not authenticated."""
-    if not _authenticated_user_id:
-        raise ValueError(
-            "Not authenticated. Either:\n"
-            "  1. Set MCP_USER_ID env var to your Supabase user UUID, or\n"
-            "  2. Call the 'authenticate' tool with your Supabase JWT token first."
+class McpTokenVerifier:
+    """Verify long-lived API tokens against profiles.mcp_token_hash."""
+
+    async def verify_token(self, token: str):
+        from mcp.server.auth.provider import AccessToken
+
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+        # Check cache
+        cached = _token_cache.get(token_hash)
+        if cached and (time.time() - cached[1]) < _CACHE_TTL:
+            user_id = cached[0]
+        else:
+            result = (
+                supabase.table("profiles")
+                .select("id")
+                .eq("mcp_token_hash", token_hash)
+                .maybe_single()
+                .execute()
+            )
+            if not result.data:
+                return None
+            user_id = result.data["id"]
+            _token_cache[token_hash] = (user_id, time.time())
+
+        return AccessToken(
+            token=token,
+            client_id=user_id,
+            scopes=["mcp"],
+            expires_at=None,
         )
-    return _authenticated_user_id
+
+
+# ---------------------------------------------------------------------------
+# Conditional FastMCP init: hosted (multi-user) vs local (stdio/sse)
+# ---------------------------------------------------------------------------
+if settings.MCP_HOSTED:
+    from mcp.server.auth.settings import AuthSettings
+
+    _issuer = settings.MCP_BASE_URL or "https://localhost"
+    mcp = FastMCP(
+        "KharchAI",
+        token_verifier=McpTokenVerifier(),
+        auth=AuthSettings(
+            issuer_url=_issuer,
+            resource_server_url=_issuer,
+        ),
+        stateless_http=True,
+        streamable_http_path="/",
+    )
+else:
+    mcp = FastMCP("KharchAI")
+
+
+# ---------------------------------------------------------------------------
+# Auth helpers
+# ---------------------------------------------------------------------------
+def _get_uid() -> str:
+    """Get the authenticated user ID. Works in both stdio and hosted mode."""
+    # 1. Env var for local/stdio mode
+    env_uid = os.getenv("MCP_USER_ID")
+    if env_uid:
+        return env_uid
+
+    # 2. Auth context for hosted mode (set by SDK's auth middleware)
+    try:
+        from mcp.server.auth.middleware.auth_context import get_access_token
+        access_token = get_access_token()
+        if access_token:
+            return access_token.client_id
+    except Exception:
+        pass
+
+    raise ValueError(
+        "Not authenticated. Either:\n"
+        "  1. Set MCP_USER_ID env var to your Supabase user UUID, or\n"
+        "  2. Use a valid API token (generate one at your KharchAI profile)."
+    )
 
 
 def _get_user_plan() -> dict:
@@ -102,24 +175,34 @@ def _fmt(amount: float) -> str:
 
 
 # ===========================================================================
-# TOOL: authenticate
+# TOOL: authenticate (kept for backward compat in stdio/SSE mode)
 # ===========================================================================
 @mcp.tool()
 def authenticate(token: str) -> str:
-    """Authenticate with your Supabase JWT token. This must be called before using
-    any other tool (unless MCP_USER_ID is set in the environment).
-
-    You can get your token from the KharchAI web app: open browser DevTools → Application →
-    Local Storage → look for 'ee_token'.
+    """Authenticate with your Supabase JWT token. Only needed in stdio/SSE mode.
+    If you connected via a hosted URL with an API token, you are already authenticated.
 
     Args:
         token: Your Supabase access token (JWT). Starts with 'eyJ...'.
     """
-    global _authenticated_user_id
+    # In hosted mode, auth is handled at the transport layer
+    if settings.MCP_HOSTED:
+        try:
+            uid = _get_uid()
+            profile = supabase.table("profiles").select("full_name, email").eq("id", uid).execute()
+            name = profile.data[0].get("full_name", "Unknown") if profile.data else "Unknown"
+            email = profile.data[0].get("email", "") if profile.data else ""
+            return json.dumps({
+                "success": True,
+                "message": f"Already authenticated as {name} ({email}) via API token.",
+            })
+        except Exception:
+            pass
+
+    # Legacy: validate Supabase JWT for stdio/SSE mode
     import jwt as pyjwt
 
     try:
-        # Try ES256 first (Supabase default for newer projects)
         header = pyjwt.get_unverified_header(token)
         alg = header.get("alg", "HS256")
 
@@ -143,7 +226,6 @@ def authenticate(token: str) -> str:
         if not user_id:
             return json.dumps({"error": "Token does not contain a user ID ('sub' claim)."})
 
-        # Verify user exists in DB
         profile = supabase.table("profiles").select("full_name, email").eq("id", user_id).execute()
         name = "Unknown"
         email = ""
@@ -151,7 +233,8 @@ def authenticate(token: str) -> str:
             name = profile.data[0].get("full_name", "Unknown")
             email = profile.data[0].get("email", "")
 
-        _authenticated_user_id = user_id
+        # In non-hosted mode, set env var so _get_uid() picks it up
+        os.environ["MCP_USER_ID"] = user_id
         return json.dumps({
             "success": True,
             "message": f"Authenticated as {name} ({email})",
@@ -856,8 +939,16 @@ def get_overview() -> str:
     }, indent=2)
 
 
+# ---------------------------------------------------------------------------
+# Hosted mode: expose Starlette app for mounting on FastAPI
+# ---------------------------------------------------------------------------
+def get_hosted_app():
+    """Return the MCP Starlette app for mounting as a sub-application."""
+    return mcp.streamable_http_app()
+
+
 # ===========================================================================
-# Entry point
+# Entry point (standalone mode)
 # ===========================================================================
 if __name__ == "__main__":
     import argparse

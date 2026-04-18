@@ -27,7 +27,9 @@
       "Bash(grep -r \"GOOGLE_CLIENT_ID\\\\|GOOGLE_CLIENT_SECRET\\\\|SUPABASE_\" /d/Projects/Expense_tracker --include=*.py --include=*.js --include=*.jsx)",
       "Bash(find /d/Projects/Expense_tracker -type f -name *.md ! -path */node_modules/*)",
       "Bash(grep -rn \"https://aiplatform\\\\|googleapis.com\\\\|bcwrozvmnhaymvrgptaw\\\\|custom-seeker\" /d/Projects/Expense_tracker --include=*.py --include=*.js --include=*.jsx)",
-      "Bash(python -c \"import py_compile; [py_compile.compile\\(f, doraise=True\\) for f in [''settings.py'', ''routers/report.py'', ''routers/assistant.py'']]; print\\(''All OK''\\)\")"
+      "Bash(python -c \"import py_compile; [py_compile.compile\\(f, doraise=True\\) for f in [''settings.py'', ''routers/report.py'', ''routers/assistant.py'']]; print\\(''All OK''\\)\")",
+      "Bash(python -c ':*)",
+      "Bash(npm run:*)"
     ]
   }
 }
