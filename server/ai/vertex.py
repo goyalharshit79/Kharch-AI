@@ -106,7 +106,13 @@ async def parse_email_batch(emails: list[dict], user_prompt: str | None = None) 
         ),
     )
 
-    parsed = json.loads(response.text)
+    raw = response.text
+    if not raw:
+        raise ValueError("Vertex AI returned an empty response for email batch parse")
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Vertex AI returned non-JSON for email batch parse: {e}") from e
 
     # Normalize — the model returns {"results": [...]}
     results = parsed.get("results", [])
@@ -146,7 +152,13 @@ async def generate_weekly_insight(metrics: dict, category_data: list[dict], top_
         ),
     )
 
-    return json.loads(response.text)
+    raw = response.text
+    if not raw:
+        raise ValueError("Vertex AI returned an empty response for weekly insight")
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Vertex AI returned non-JSON for weekly insight: {e}") from e
 
 
 async def categorize_expense(merchant: str, description: str = "", user_prompt: str | None = None) -> dict:
@@ -166,7 +178,13 @@ async def categorize_expense(merchant: str, description: str = "", user_prompt: 
         ),
     )
 
-    return json.loads(response.text)
+    raw = response.text
+    if not raw:
+        raise ValueError("Vertex AI returned an empty response for expense categorization")
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Vertex AI returned non-JSON for expense categorization: {e}") from e
 
 
 async def project_spending(historical_data: list[dict], project_days: int, user_prompt: str | None = None) -> dict:
@@ -190,4 +208,10 @@ async def project_spending(historical_data: list[dict], project_days: int, user_
         ),
     )
 
-    return json.loads(response.text)
+    raw = response.text
+    if not raw:
+        raise ValueError("Vertex AI returned an empty response for spending projection")
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Vertex AI returned non-JSON for spending projection: {e}") from e

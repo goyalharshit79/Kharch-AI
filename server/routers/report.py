@@ -256,6 +256,8 @@ Generate a comprehensive, visually rich financial report for the last {days} day
             ),
         )
         report_text = response.text
+        if not report_text:
+            raise ValueError("Vertex AI returned an empty response (possible content block)")
     except Exception as e:
         logger.error(f"Report generation failed: {e}")
         report_text = f"## Report Generation Failed\n\nThe AI encountered an error while generating your report. Please try again.\n\nError: {str(e)[:200]}"
