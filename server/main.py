@@ -25,7 +25,8 @@ app = FastAPI(
 
 
 class CatchAllErrorMiddleware(BaseHTTPMiddleware):
-    """Catch unhandled exceptions and return a proper JSON 500 with CORS headers."""
+    """Convert unhandled exceptions into a JSON 500 so the outer CORSMiddleware
+    can attach the right Access-Control-Allow-* headers to the response."""
 
     async def dispatch(self, request: Request, call_next):
         try:
@@ -34,22 +35,19 @@ class CatchAllErrorMiddleware(BaseHTTPMiddleware):
             logging.getLogger("uvicorn.error").error(
                 f"Unhandled error on {request.method} {request.url.path}: {exc}"
             )
-            origin = request.headers.get("origin", "")
-            response = JSONResponse(
+            return JSONResponse(
                 status_code=500,
                 content={"detail": "Internal server error"},
             )
-            # Manually attach CORS headers so the browser can read the response
-            if origin:
-                allowed = settings.ALLOWED_ORIGINS
-                if "*" in allowed or origin in allowed:
-                    response.headers["access-control-allow-origin"] = origin
-                    response.headers["access-control-allow-credentials"] = "true"
-            return response
 
 
-# Error-catching middleware must be added BEFORE CORSMiddleware
-# (middleware runs in reverse order, so this wraps CORSMiddleware)
+# Order matters: the LAST middleware added is the OUTERMOST in the request stack.
+# CORSMiddleware must wrap CatchAllErrorMiddleware so that:
+#   - CatchAll converts exceptions into a JSONResponse, then
+#   - CORSMiddleware sees that response and attaches CORS headers to it.
+# If CatchAll were outermost (or it set CORS headers itself while CORS was
+# outer), responses would get duplicate Access-Control-Allow-Origin headers
+# and the browser would reject them.
 app.add_middleware(CatchAllErrorMiddleware)
 
 app.add_middleware(
@@ -58,6 +56,7 @@ app.add_middleware(
     allow_credentials=("*" not in settings.ALLOWED_ORIGINS),
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 app.include_router(auth.router)
