@@ -50,6 +50,10 @@ class CatchAllErrorMiddleware(BaseHTTPMiddleware):
 # and the browser would reject them.
 app.add_middleware(CatchAllErrorMiddleware)
 
+logging.getLogger("uvicorn.error").info(
+    f"CORS allow_origins={settings.ALLOWED_ORIGINS}"
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,

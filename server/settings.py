@@ -18,7 +18,11 @@ APP_VERSION: str = "2.0.0"
 # --- Server ---
 HOST: str = os.getenv("HOST", "0.0.0.0")
 PORT: int = int(os.getenv("PORT", "8000"))
-ALLOWED_ORIGINS: list[str] = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+ALLOWED_ORIGINS: list[str] = [
+    o.strip().rstrip("/")
+    for o in os.getenv("ALLOWED_ORIGINS", "*").split(",")
+    if o.strip()
+]
 MCP_HOSTED: bool = os.getenv("MCP_HOSTED", "false").lower() == "true"
 MCP_BASE_URL: str = os.getenv("MCP_BASE_URL", "")  # e.g. https://api.kharch.ai
 
