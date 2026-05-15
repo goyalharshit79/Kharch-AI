@@ -87,7 +87,7 @@ class McpTokenVerifier:
 # ---------------------------------------------------------------------------
 if settings.MCP_HOSTED:
     from mcp.server.auth.settings import AuthSettings
-    from mcp.server.fastmcp.utilities.transport_security import TransportSecuritySettings
+    from mcp.server.transport_security import TransportSecuritySettings
     from urllib.parse import urlparse
 
     _issuer = settings.MCP_BASE_URL or "https://localhost"
