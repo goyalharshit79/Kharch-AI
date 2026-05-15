@@ -87,8 +87,14 @@ class McpTokenVerifier:
 # ---------------------------------------------------------------------------
 if settings.MCP_HOSTED:
     from mcp.server.auth.settings import AuthSettings
+    from mcp.server.fastmcp.utilities.transport_security import TransportSecuritySettings
+    from urllib.parse import urlparse
 
     _issuer = settings.MCP_BASE_URL or "https://localhost"
+    _issuer_host = urlparse(_issuer).hostname or "localhost"
+    _allowed_hosts = list({_issuer_host, "localhost", "127.0.0.1"})
+    _allowed_origins = list({_issuer, *[o.strip() for o in settings.ALLOWED_ORIGINS if o.strip() and o.strip() != "*"]})
+
     mcp = FastMCP(
         "KharchAI",
         token_verifier=McpTokenVerifier(),
@@ -98,6 +104,11 @@ if settings.MCP_HOSTED:
         ),
         stateless_http=True,
         streamable_http_path="/",
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=_allowed_hosts,
+            allowed_origins=_allowed_origins,
+        ),
     )
 else:
     mcp = FastMCP("KharchAI")
