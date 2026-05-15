@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,12 +16,30 @@ logging.basicConfig(
 )
 from routers import auth, transactions, categories, profile, dashboard, email_sync, intelligence, assistant, report, subscription, admin, mcp_token
 
+# When MCP is hosted, the streamable-HTTP session manager runs a background
+# task group that must be started in the app lifespan. If we just mount the
+# sub-app, FastAPI does not propagate its lifespan and every request fails
+# with "Task group is not initialized. Make sure to use run()."
+if settings.MCP_HOSTED:
+    from mcp_server import mcp as _mcp_instance
+    # Touch the property so the session manager is constructed before lifespan runs.
+    _mcp_streamable_app = _mcp_instance.streamable_http_app()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        async with _mcp_instance.session_manager.run():
+            yield
+else:
+    _mcp_streamable_app = None
+    lifespan = None
+
 app = FastAPI(
     title=settings.APP_TITLE,
     description="Backend for KharchAI — AI-powered expense tracking (Supabase + Vertex AI)",
     version=settings.APP_VERSION,
     docs_url="/docs" if settings.DEBUG else None,
     redoc_url="/redoc" if settings.DEBUG else None,
+    lifespan=lifespan,
 )
 
 
@@ -72,10 +91,11 @@ app.include_router(subscription.router)
 app.include_router(admin.router)
 app.include_router(mcp_token.router)
 
-# Mount MCP server as a sub-app when running in hosted mode
-if settings.MCP_HOSTED:
-    from mcp_server import get_hosted_app
-    app.mount("/mcp", get_hosted_app())
+# Mount MCP server as a sub-app when running in hosted mode.
+# We mount the already-constructed streamable app (built above so its session
+# manager is available to the lifespan).
+if settings.MCP_HOSTED and _mcp_streamable_app is not None:
+    app.mount("/mcp", _mcp_streamable_app)
 
 
 @app.get("/api/health")
