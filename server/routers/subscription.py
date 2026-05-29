@@ -20,6 +20,7 @@ from core.database import supabase
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/subscription", tags=["subscription"])
+ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
 
 # Initialize Razorpay client (lazy — will fail at call time if keys missing)
 _rzp = None
@@ -123,7 +124,7 @@ async def get_subscription_status(user_id: str = Depends(get_current_user)):
     try:
         profile_resp = (
             supabase.table("profiles")
-            .select("tier, trial_started_at, trial_ends_at")
+            .select("tier, trial_started_at, trial_ends_at, role, email")
             .eq("id", user_id)
             .maybe_single()
             .execute()
@@ -133,7 +134,7 @@ async def get_subscription_status(user_id: str = Depends(get_current_user)):
         # Trial columns may not exist yet (migration pending)
         profile_resp = (
             supabase.table("profiles")
-            .select("tier")
+            .select("tier, role, email")
             .eq("id", user_id)
             .maybe_single()
             .execute()
@@ -254,6 +255,11 @@ async def create_subscription(
         .execute()
     )
     profile = profile_resp.data or {}
+
+    is_admin = (
+        (profile.get("role") == "admin")
+        or ((profile.get("email") or "").lower() in ADMIN_EMAILS)
+    )
 
     # Create Razorpay subscription
     try:
@@ -668,3 +674,17 @@ async def razorpay_webhook(request: Request):
         categorized_count = sum(1 for r in rows if r.get("category_id") is not None)
     except Exception:
         pass
+
+    if is_admin:
+        return SubscriptionStatusOut(
+            plan="pro",
+            billing_cycle=profile.get("plan_billing") or "monthly",
+            status="active",
+            is_trial=False,
+            trial_ends_at=raw_trial,
+            trial_days_left=None,
+            current_period_end=profile.get("plan_renews"),
+            total_tracked_expenses=tx_total,
+            total_transactions=tx_count,
+            categorized_transactions=categorized_count,
+        )
