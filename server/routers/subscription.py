@@ -161,6 +161,42 @@ async def get_subscription_status(user_id: str = Depends(get_current_user)):
         delta = trial_ends_at - now
         trial_days_left = max(0, delta.days + (1 if delta.seconds > 0 else 0))
 
+    is_admin = (
+        (profile.get("role") == "admin")
+        or ((profile.get("email") or "").lower() in ADMIN_EMAILS)
+    )
+
+    tx_total = 0.0
+    tx_count = 0
+    categorized_count = 0
+    try:
+        tx_resp = (
+            supabase.table("transactions")
+            .select("amount, category_id")
+            .eq("user_id", user_id)
+            .execute()
+        )
+        rows = tx_resp.data or []
+        tx_count = len(rows)
+        tx_total = float(sum((r.get("amount") or 0) for r in rows))
+        categorized_count = sum(1 for r in rows if r.get("category_id") is not None)
+    except Exception:
+        pass
+
+    if is_admin:
+        return SubscriptionStatusOut(
+            plan="pro",
+            billing_cycle=profile.get("plan_billing") or "monthly",
+            status="active",
+            is_trial=False,
+            trial_ends_at=raw_trial,
+            trial_days_left=None,
+            current_period_end=profile.get("plan_renews"),
+            total_tracked_expenses=tx_total,
+            total_transactions=tx_count,
+            categorized_transactions=categorized_count,
+        )
+
     # Fetch active subscription (table may not exist yet if migration hasn't run)
     sub = None
     try:
@@ -255,11 +291,6 @@ async def create_subscription(
         .execute()
     )
     profile = profile_resp.data or {}
-
-    is_admin = (
-        (profile.get("role") == "admin")
-        or ((profile.get("email") or "").lower() in ADMIN_EMAILS)
-    )
 
     # Create Razorpay subscription
     try:
@@ -658,33 +689,3 @@ async def razorpay_webhook(request: Request):
         }).eq("id", sub["id"]).execute()
 
     return {"status": "ok"}
-    tx_total = 0.0
-    tx_count = 0
-    categorized_count = 0
-    try:
-        tx_resp = (
-            supabase.table("transactions")
-            .select("amount, category_id")
-            .eq("user_id", user_id)
-            .execute()
-        )
-        rows = tx_resp.data or []
-        tx_count = len(rows)
-        tx_total = float(sum((r.get("amount") or 0) for r in rows))
-        categorized_count = sum(1 for r in rows if r.get("category_id") is not None)
-    except Exception:
-        pass
-
-    if is_admin:
-        return SubscriptionStatusOut(
-            plan="pro",
-            billing_cycle=profile.get("plan_billing") or "monthly",
-            status="active",
-            is_trial=False,
-            trial_ends_at=raw_trial,
-            trial_days_left=None,
-            current_period_end=profile.get("plan_renews"),
-            total_tracked_expenses=tx_total,
-            total_transactions=tx_count,
-            categorized_transactions=categorized_count,
-        )
