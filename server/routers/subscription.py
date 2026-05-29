@@ -72,6 +72,9 @@ class SubscriptionStatusOut(BaseModel):
     trial_days_left: int | None = None
     current_period_end: str | None = None
     razorpay_subscription_id: str | None = None
+    total_tracked_expenses: float = 0.0
+    total_transactions: int = 0
+    categorized_transactions: int = 0
 
 
 class ChangePlanRequest(BaseModel):
@@ -183,6 +186,9 @@ async def get_subscription_status(user_id: str = Depends(get_current_user)):
             trial_days_left=trial_days_left,
             current_period_end=sub.get("current_period_end"),
             razorpay_subscription_id=sub.get("razorpay_subscription_id"),
+            total_tracked_expenses=tx_total,
+            total_transactions=tx_count,
+            categorized_transactions=categorized_count,
         )
 
     return SubscriptionStatusOut(
@@ -190,6 +196,9 @@ async def get_subscription_status(user_id: str = Depends(get_current_user)):
         is_trial=is_trial,
         trial_ends_at=raw_trial,
         trial_days_left=trial_days_left,
+        total_tracked_expenses=tx_total,
+        total_transactions=tx_count,
+        categorized_transactions=categorized_count,
     )
 
 
@@ -643,3 +652,19 @@ async def razorpay_webhook(request: Request):
         }).eq("id", sub["id"]).execute()
 
     return {"status": "ok"}
+    tx_total = 0.0
+    tx_count = 0
+    categorized_count = 0
+    try:
+        tx_resp = (
+            supabase.table("transactions")
+            .select("amount, category_id")
+            .eq("user_id", user_id)
+            .execute()
+        )
+        rows = tx_resp.data or []
+        tx_count = len(rows)
+        tx_total = float(sum((r.get("amount") or 0) for r in rows))
+        categorized_count = sum(1 for r in rows if r.get("category_id") is not None)
+    except Exception:
+        pass

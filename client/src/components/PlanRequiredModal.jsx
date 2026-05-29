@@ -44,6 +44,13 @@ export default function PlanRequiredModal() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [billingCycle, setBillingCycle] = useState('monthly');
+  const planData = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('ee_subscription_status') || 'null');
+    } catch {
+      return null;
+    }
+  })();
 
   const handleLogout = async () => {
     localStorage.removeItem('ee_token');
@@ -66,7 +73,7 @@ export default function PlanRequiredModal() {
         initialPlan={selectedPlan}
         initialBillingCycle={billingCycle}
         onClose={() => setShowCheckout(false)}
-        isFullScreen
+        isFullScreen={false}
       />
     );
   }
@@ -96,6 +103,28 @@ export default function PlanRequiredModal() {
         </div>
 
         <div className="refractive-divider mx-8" />
+
+        <div className="mx-8 mt-4 mb-2 p-4 bg-emerald-50 border border-emerald-200 rounded-none">
+          <p className="text-[0.6875rem] uppercase tracking-[0.05em] font-semibold text-emerald-700 mb-2">
+            Your progress so far
+          </p>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div>
+              <p className="text-xs text-slate-500">Tracked Spend</p>
+              <p className="text-sm font-bold text-emerald-900">
+                Rs {(planData?.total_tracked_expenses || 0).toLocaleString('en-IN')}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Transactions</p>
+              <p className="text-sm font-bold text-emerald-900">{planData?.total_transactions || 0}</p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Categorized</p>
+              <p className="text-sm font-bold text-emerald-900">{planData?.categorized_transactions || 0}</p>
+            </div>
+          </div>
+        </div>
 
         {/* Billing toggle */}
         <div className="flex items-center justify-center gap-3 py-4">

@@ -11,8 +11,10 @@ export function SubscriptionProvider({ children }) {
     try {
       const data = await fetchWithAuth('/subscription/status');
       setPlan(data);
+      localStorage.setItem('ee_subscription_status', JSON.stringify(data));
     } catch {
       setPlan({ plan: null, status: null, is_trial: false });
+      localStorage.removeItem('ee_subscription_status');
     } finally {
       setLoading(false);
     }

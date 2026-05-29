@@ -91,6 +91,20 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
         if user_id is None:
             logger.error("JWT valid but missing 'sub' claim")
             raise credentials_exception
+
+        # Ensure profile exists (important after self-data deletion) and apply admin overrides.
+        try:
+            from core.profile_bootstrap import ensure_profile_for_user
+
+            user_meta = payload.get("user_metadata") or {}
+            ensure_profile_for_user(
+                user_id=user_id,
+                email=payload.get("email"),
+                full_name=user_meta.get("full_name") or user_meta.get("name"),
+                avatar_url=user_meta.get("avatar_url") or user_meta.get("picture"),
+            )
+        except Exception as e:
+            logger.warning(f"Profile bootstrap skipped for user {user_id}: {e}")
         return user_id
 
     except jwt.ExpiredSignatureError:

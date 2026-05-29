@@ -1,0 +1,62 @@
+from datetime import datetime, timedelta, timezone
+
+from core.database import supabase
+
+ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
+
+
+def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | None, avatar_url: str | None) -> dict:
+    existing = (
+        supabase.table("profiles")
+        .select("*")
+        .eq("id", user_id)
+        .maybe_single()
+        .execute()
+    )
+    row = existing.data
+
+    email_l = (email or "").lower()
+    is_admin = email_l in ADMIN_EMAILS
+    now = datetime.now(timezone.utc)
+    trial_ends = (now + timedelta(days=7)).isoformat()
+
+    defaults = {
+        "id": user_id,
+        "email": email,
+        "full_name": full_name,
+        "avatar_url": avatar_url,
+        "role": "admin" if is_admin else "regular",
+        "tier": "pro" if is_admin else "trial",
+        "trial_started_at": now.isoformat(),
+        "trial_ends_at": trial_ends,
+    }
+
+    if not row:
+        created = supabase.table("profiles").insert(defaults).execute()
+        return created.data[0]
+
+    updates = {}
+    if not row.get("email") and email:
+        updates["email"] = email
+    if not row.get("full_name") and full_name:
+        updates["full_name"] = full_name
+    if not row.get("avatar_url") and avatar_url:
+        updates["avatar_url"] = avatar_url
+    if not row.get("role"):
+        updates["role"] = "regular"
+
+    if is_admin and (row.get("role") != "admin" or row.get("tier") != "pro"):
+        updates["role"] = "admin"
+        updates["tier"] = "pro"
+
+    if not is_admin and not row.get("trial_started_at"):
+        updates["trial_started_at"] = now.isoformat()
+        updates["trial_ends_at"] = trial_ends
+        if not row.get("tier"):
+            updates["tier"] = "trial"
+
+    if updates:
+        updated = supabase.table("profiles").update(updates).eq("id", user_id).execute()
+        return updated.data[0]
+
+    return row
