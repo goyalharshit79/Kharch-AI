@@ -38,7 +38,7 @@ export default function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <p className="mt-4 text-sm text-slate-500">
-            Last updated: 23 March 2026
+            Last updated: 29 May 2026
           </p>
         </div>
 
@@ -66,6 +66,10 @@ export default function PrivacyPolicy() {
                 <strong>Gmail Read-Only Access:</strong> We use the <code>gmail.readonly</code> scope
                 to scan emails from financial institutions — including banks, credit card issuers,
                 UPI apps, and digital wallets — to extract transaction data.
+              </li>
+              <li>
+                <strong>Payment Data:</strong> For paid subscriptions, payment processing is handled by Razorpay.
+                We do not store your full card or bank credentials on KharchAI servers.
               </li>
             </ul>
           </section>
@@ -103,6 +107,10 @@ export default function PrivacyPolicy() {
                 support and explicitly grant permission, a support agent may view specific
                 transaction data (never raw email content) to resolve your issue.
               </li>
+              <li>
+                <strong>No Transfer for Advertising or Sale:</strong> We do not transfer Google user
+                data to third parties for advertising purposes, data brokering, or resale.
+              </li>
             </ul>
           </section>
 
@@ -135,12 +143,14 @@ export default function PrivacyPolicy() {
             <h2>5. Data Retention and Deletion</h2>
             <p>
               You can disconnect your Gmail account or delete your KharchAI account at any time
-              from the Settings page. Upon account deletion:
+              from the Settings page. Account deletion is irreversible. Upon account deletion:
             </p>
             <ul>
-              <li>All associated Google data (profile information, OAuth tokens) will be revoked and deleted immediately.</li>
-              <li>All extracted transaction history and personal data will be permanently purged from our servers within 30 days.</li>
-              <li>Backup copies, if any, will be purged within 90 days.</li>
+              <li>All associated Google OAuth tokens stored by KharchAI are removed from our systems.</li>
+              <li>Your active KharchAI subscription is ended immediately as part of deletion.</li>
+              <li>You are marked as a previously-deleted user so a new free trial is not re-issued on relogin.</li>
+              <li>All extracted transaction history and app profile data are deleted from active systems.</li>
+              <li>Limited backup/log retention may continue for security, fraud-prevention, or legal compliance windows and is deleted according to internal retention schedules.</li>
             </ul>
           </section>
 
@@ -176,6 +186,7 @@ export default function PrivacyPolicy() {
               <li>Access the personal data we hold about you.</li>
               <li>Request correction of inaccurate data.</li>
               <li>Request deletion of your account and all associated data.</li>
+              <li>Request support-led deletion assistance by contacting us at the email below.</li>
               <li>Revoke Gmail access at any time through your{' '}
                 <a
                   href="https://myaccount.google.com/permissions"
@@ -185,7 +196,7 @@ export default function PrivacyPolicy() {
                   Google Account permissions
                 </a>.
               </li>
-              <li>Export your transaction data from the app.</li>
+              <li>Export your transaction data from the app where available.</li>
             </ul>
           </section>
 

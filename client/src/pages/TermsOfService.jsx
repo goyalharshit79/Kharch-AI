@@ -38,7 +38,7 @@ export default function TermsOfService() {
             Terms of Service
           </h1>
           <p className="mt-4 text-sm text-slate-500">
-            Last updated: 23 March 2026
+            Last updated: 29 May 2026
           </p>
         </div>
 
@@ -101,7 +101,8 @@ export default function TermsOfService() {
             <ul>
               <li>
                 <strong>Free Trial:</strong> New users receive a 7-day free trial with full Pro
-                features. No payment is required during the trial period.
+                features unless they previously deleted their account data from within KharchAI.
+                No payment is required during the trial period.
               </li>
               <li>
                 <strong>Paid Plans:</strong> After the trial, continued access requires a Plus or
@@ -115,6 +116,11 @@ export default function TermsOfService() {
               <li>
                 <strong>Plan Changes:</strong> You may upgrade or downgrade your plan at any time.
                 Changes take effect on your next billing cycle.
+              </li>
+              <li>
+                <strong>Account Deletion and Subscription Impact:</strong> If you choose "Delete All My Data"
+                in Settings, your app data is permanently deleted and your active subscription is ended immediately.
+                If you later sign in again with the same Google account, you may be treated as a non-trial user.
               </li>
             </ul>
           </section>
