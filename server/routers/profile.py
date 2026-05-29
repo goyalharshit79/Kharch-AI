@@ -70,3 +70,28 @@ async def update_profile(
         user_prompt=p.get("user_prompt"),
         **trial,
     )
+
+
+@router.delete("/data", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_my_data(user_id: str = Depends(get_current_user)):
+    """
+    Permanently delete all application data for the authenticated user.
+    """
+    user_tables = [
+        ("transactions", "user_id"),
+        ("processed_emails", "user_id"),
+        ("ai_processing_jobs", "user_id"),
+        ("weekly_insights", "user_id"),
+        ("subscriptions", "user_id"),
+        ("payment_events", "user_id"),
+    ]
+
+    for table, col in user_tables:
+        try:
+            supabase.table(table).delete().eq(col, user_id).execute()
+        except Exception:
+            # Continue best-effort so one missing/empty table doesn't block deletion.
+            pass
+
+    # Delete profile last.
+    supabase.table("profiles").delete().eq("id", user_id).execute()

@@ -12,6 +12,8 @@ export default function Profile() {
   const [showSubModal, setShowSubModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showDeleteDataModal, setShowDeleteDataModal] = useState(false);
+  const [deletingData, setDeletingData] = useState(false);
   const [userPrompt, setUserPrompt] = useState('');
   const [savingPrompt, setSavingPrompt] = useState(false);
   const [promptSaved, setPromptSaved] = useState(false);
@@ -94,6 +96,25 @@ export default function Profile() {
     } finally {
       setCancelling(false);
       setShowCancelModal(false);
+    }
+  };
+
+  const handleDeleteAllData = async () => {
+    setDeletingData(true);
+    try {
+      await fetchWithAuth('/profile/data', { method: 'DELETE' });
+      await supabase.auth.signOut();
+      localStorage.removeItem('ee_token');
+      localStorage.removeItem('ee_user');
+      localStorage.removeItem('ee_provider_token');
+      localStorage.removeItem('ee_provider_refresh_token');
+      localStorage.removeItem('assistant_messages');
+      sessionStorage.removeItem('ee_initial_sync_shown');
+      navigate('/landing');
+    } catch (err) {
+      console.error('[Profile] Delete data error:', err);
+      setDeletingData(false);
+      setShowDeleteDataModal(false);
     }
   };
 
@@ -453,6 +474,13 @@ export default function Profile() {
             <div className="refractive-divider"></div>
             <div className="pt-2">
               <button
+                onClick={() => setShowDeleteDataModal(true)}
+                className="flex items-center gap-2 text-xs text-red-700 font-bold hover:underline mb-3"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete All My Data
+              </button>
+              <button
                 onClick={handleLogout}
                 className="flex items-center gap-2 text-xs text-red-600 font-bold hover:underline"
               >
@@ -495,6 +523,41 @@ export default function Profile() {
                 className="flex-1 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 transition-all disabled:opacity-50"
               >
                 {cancelling ? 'Cancelling...' : 'Yes, Cancel'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteDataModal && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md mx-4 w-full">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-red-600" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900">Delete All Data</h3>
+            </div>
+            <p className="text-sm text-slate-600 mb-2">
+              This will permanently delete your KharchAI profile and all associated app data.
+            </p>
+            <p className="text-xs text-slate-400 mb-6">
+              This action cannot be undone. You will be signed out immediately.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowDeleteDataModal(false)}
+                disabled={deletingData}
+                className="flex-1 py-2.5 bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-200 transition-all disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteAllData}
+                disabled={deletingData}
+                className="flex-1 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 transition-all disabled:opacity-50"
+              >
+                {deletingData ? 'Deleting...' : 'Yes, Delete Everything'}
               </button>
             </div>
           </div>
