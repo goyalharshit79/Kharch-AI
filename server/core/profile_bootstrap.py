@@ -26,9 +26,9 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
         "full_name": full_name,
         "avatar_url": avatar_url,
         "role": "admin" if is_admin else "regular",
-        "tier": "pro" if is_admin else "trial",
-        "trial_started_at": now.isoformat(),
-        "trial_ends_at": trial_ends,
+        "tier": "pro" if is_admin else (None if deleted_marker else "trial"),
+        "trial_started_at": now.isoformat() if (not is_admin and not deleted_marker) else None,
+        "trial_ends_at": trial_ends if (not is_admin and not deleted_marker) else None,
     }
 
     if not row:
@@ -49,7 +49,7 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
         updates["role"] = "admin"
         updates["tier"] = "pro"
 
-    if not is_admin and not row.get("trial_started_at"):
+    if not is_admin and not deleted_marker and not row.get("trial_started_at"):
         updates["trial_started_at"] = now.isoformat()
         updates["trial_ends_at"] = trial_ends
         if not row.get("tier"):
@@ -60,3 +60,15 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
         return updated.data[0]
 
     return row
+    deleted_marker = None
+    try:
+        tomb = (
+            supabase.table("deleted_users")
+            .select("user_id")
+            .eq("user_id", user_id)
+            .maybe_single()
+            .execute()
+        )
+        deleted_marker = tomb.data
+    except Exception:
+        deleted_marker = None

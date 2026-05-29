@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+import logging
 
 from core.database import supabase
 from core.schemas import UserOut, ProfileUpdateRequest
@@ -6,6 +7,7 @@ from core.auth import get_current_user
 from routers.auth import _compute_trial_fields
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
+logger = logging.getLogger(__name__)
 
 
 @router.get("", response_model=UserOut)
@@ -77,6 +79,46 @@ async def delete_my_data(user_id: str = Depends(get_current_user)):
     """
     Permanently delete all application data for the authenticated user.
     """
+    profile = (
+        supabase.table("profiles")
+        .select("email")
+        .eq("id", user_id)
+        .maybe_single()
+        .execute()
+    ).data or {}
+
+    # Immediately end any active Razorpay subscription before deleting local rows.
+    try:
+        from routers.subscription import _get_rzp
+
+        active_subs = (
+            supabase.table("subscriptions")
+            .select("razorpay_subscription_id, status")
+            .eq("user_id", user_id)
+            .in_("status", ["active", "created", "past_due", "cancelled"])
+            .execute()
+        )
+        rzp = _get_rzp()
+        for sub in (active_subs.data or []):
+            rid = sub.get("razorpay_subscription_id")
+            if rid and rid != "admin_granted":
+                try:
+                    rzp.subscription.cancel(rid)
+                except Exception as e:
+                    logger.warning(f"Failed to cancel Razorpay subscription {rid}: {e}")
+    except Exception as e:
+        logger.warning(f"Subscription-end step skipped for user {user_id}: {e}")
+
+    # Mark as deleted so relogin does not grant a fresh trial.
+    try:
+        supabase.table("deleted_users").upsert({
+            "user_id": user_id,
+            "email": profile.get("email"),
+            "reason": "self_service_delete",
+        }).execute()
+    except Exception as e:
+        logger.warning(f"Could not upsert deleted_users marker for {user_id}: {e}")
+
     user_tables = [
         ("transactions", "user_id"),
         ("processed_emails", "user_id"),

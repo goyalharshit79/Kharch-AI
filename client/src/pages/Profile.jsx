@@ -542,7 +542,7 @@ export default function Profile() {
               This will permanently delete your KharchAI profile and all associated app data.
             </p>
             <p className="text-xs text-slate-400 mb-6">
-              This action cannot be undone. You will be signed out immediately.
+              Your active subscription will be ended immediately and you will be treated as an unsubscribed user if you sign in again. This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
