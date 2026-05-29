@@ -22,17 +22,24 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
     trial_ends = (now + timedelta(days=7)).isoformat()
 
     deleted_marker = None
+    deleted_email_l = ""
     try:
         tomb = (
             supabase.table("deleted_users")
-            .select("user_id")
+            .select("user_id, email")
             .eq("user_id", user_id)
             .maybe_single()
             .execute()
         )
         deleted_marker = tomb.data
+        deleted_email_l = ((tomb.data or {}).get("email") or "").lower()
     except Exception:
         deleted_marker = None
+        deleted_email_l = ""
+
+    # Fallback admin resolution for relogin-after-delete when JWT email is missing.
+    if (not is_admin) and deleted_email_l in ADMIN_EMAILS:
+        is_admin = True
 
     defaults = {
         "id": user_id,
