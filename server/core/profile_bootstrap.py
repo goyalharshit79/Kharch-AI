@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from core.database import supabase
 
 ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
+ADMIN_USER_IDS = {"33be8727-8df2-43ec-957d-f36c293f551a"}
 
 
 def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | None, avatar_url: str | None) -> dict:
@@ -16,9 +17,22 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
     row = existing.data
 
     email_l = (email or "").lower()
-    is_admin = email_l in ADMIN_EMAILS
+    is_admin = (email_l in ADMIN_EMAILS) or (user_id in ADMIN_USER_IDS)
     now = datetime.now(timezone.utc)
     trial_ends = (now + timedelta(days=7)).isoformat()
+
+    deleted_marker = None
+    try:
+        tomb = (
+            supabase.table("deleted_users")
+            .select("user_id")
+            .eq("user_id", user_id)
+            .maybe_single()
+            .execute()
+        )
+        deleted_marker = tomb.data
+    except Exception:
+        deleted_marker = None
 
     defaults = {
         "id": user_id,
@@ -60,15 +74,3 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
         return updated.data[0]
 
     return row
-    deleted_marker = None
-    try:
-        tomb = (
-            supabase.table("deleted_users")
-            .select("user_id")
-            .eq("user_id", user_id)
-            .maybe_single()
-            .execute()
-        )
-        deleted_marker = tomb.data
-    except Exception:
-        deleted_marker = None
