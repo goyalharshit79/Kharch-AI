@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, field_validator
-from typing import Optional
+from typing import Optional, Union
 from datetime import datetime
 
 
@@ -95,7 +95,7 @@ class EmailSyncRequest(BaseModel):
 
 
 class EmailSyncJobOut(BaseModel):
-    job_id: int
+    job_id: Union[int, str]
     status: str
     total_items: int = 0
     processed_items: int = 0

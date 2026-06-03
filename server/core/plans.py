@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 
 # Plan hierarchy: higher number = more access
 PLAN_HIERARCHY = {"plus": 1, "pro": 2, "trial": 2}  # trial = pro-level
+ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
+ADMIN_USER_IDS = {"33be8727-8df2-43ec-957d-f36c293f551a"}
 
 # Grace period for trial expiry to handle clock skew
 TRIAL_GRACE_HOURS = 1
@@ -66,10 +68,13 @@ class PlanInfo:
 
 async def get_plan_info(user_id: str = Depends(get_current_user)) -> PlanInfo:
     """Fetch the user's current plan status. Single DB query."""
+    if user_id in ADMIN_USER_IDS:
+        return PlanInfo(user_id, "pro", False, None, None)
+
     try:
         result = (
             supabase.table("profiles")
-            .select("tier, trial_started_at, trial_ends_at")
+            .select("tier, trial_started_at, trial_ends_at, role, email")
             .eq("id", user_id)
             .maybe_single()
             .execute()
@@ -79,7 +84,7 @@ async def get_plan_info(user_id: str = Depends(get_current_user)) -> PlanInfo:
         logger.warning("Trial columns not found on profiles; falling back to basic query")
         result = (
             supabase.table("profiles")
-            .select("tier")
+            .select("tier, email")
             .eq("id", user_id)
             .maybe_single()
             .execute()
@@ -88,6 +93,9 @@ async def get_plan_info(user_id: str = Depends(get_current_user)) -> PlanInfo:
         raise HTTPException(status_code=404, detail="Profile not found")
 
     p = result.data
+    if p.get("role") == "admin" or (p.get("email") or "").lower() in ADMIN_EMAILS:
+        return PlanInfo(user_id, "pro", False, None, None)
+
     now = datetime.now(timezone.utc)
 
     # Parse trial_ends_at

@@ -43,12 +43,15 @@ export function EmailSyncProvider({ children }) {
   useEffect(() => {
     const checkExisting = async () => {
       if (!localStorage.getItem('ee_token')) return;
+      if (!localStorage.getItem('ee_sync_active_job')) return;
       try {
         const status = await getEmailSyncStatus();
         if (status && ['pending', 'fetching_emails', 'processing'].includes(status.status)) {
           setState('syncing');
           setJob(status);
           startPolling();
+        } else {
+          localStorage.removeItem('ee_sync_active_job');
         }
       } catch {
         // No active job — that's fine
@@ -69,6 +72,7 @@ export function EmailSyncProvider({ children }) {
         if (status.status === 'complete') {
           clearInterval(pollRef.current);
           pollRef.current = null;
+          localStorage.removeItem('ee_sync_active_job');
           setState('complete');
           notifyListeners();
           // Auto-dismiss after 5 seconds
@@ -83,6 +87,7 @@ export function EmailSyncProvider({ children }) {
         } else if (status.status === 'failed') {
           clearInterval(pollRef.current);
           pollRef.current = null;
+          localStorage.removeItem('ee_sync_active_job');
           setState('failed');
           setError(status.error_message || 'An unknown error occurred.');
         }
@@ -102,6 +107,7 @@ export function EmailSyncProvider({ children }) {
     try {
       const result = await startEmailSync();
       console.log('[EmailSync] sync started, job:', result);
+      localStorage.setItem('ee_sync_active_job', String(result?.job_id || '1'));
       setJob(result);
       startPolling();
     } catch (err) {
@@ -125,6 +131,7 @@ export function EmailSyncProvider({ children }) {
     setState('idle');
     setJob(null);
     setError(null);
+    localStorage.removeItem('ee_sync_active_job');
   };
 
   const progress = job?.total_items

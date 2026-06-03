@@ -3,6 +3,7 @@ Email sync endpoints: start sync, poll status, acknowledge/cleanup, token refres
 """
 
 import httpx
+import logging
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from core.plans import PlanInfo, require_plus
@@ -17,6 +18,7 @@ from services.pipeline import run_email_sync
 import settings
 
 router = APIRouter(prefix="/api/email-sync", tags=["email-sync"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("", status_code=202, response_model=EmailSyncJobOut)
@@ -56,32 +58,36 @@ async def start_sync(
 async def get_status(plan: PlanInfo = Depends(require_plus)):
     """Poll the latest sync job status for the current user."""
     user_id = plan.user_id
-    result = (
-        supabase.table("ai_processing_jobs")
-        .select("*")
-        .eq("user_id", user_id)
-        .order("created_at", desc=True)
-        .limit(1)
-        .execute()
-    )
+    try:
+        result = (
+            supabase.table("ai_processing_jobs")
+            .select("*")
+            .eq("user_id", user_id)
+            .order("created_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+    except Exception as e:
+        logger.warning(f"Could not query email sync status for user {user_id}: {e}")
+        raise HTTPException(status_code=404, detail="No sync job found.")
 
     if not result.data:
         raise HTTPException(status_code=404, detail="No sync job found.")
 
     row = result.data[0]
     return EmailSyncJobOut(
-        job_id=row["id"],
-        status=row["status"],
-        total_items=row.get("total_items", 0),
-        processed_items=row.get("processed_items", 0),
-        created_transactions=row.get("created_transactions", 0),
-        skipped_emails=row.get("skipped_emails", 0),
+        job_id=row.get("id"),
+        status=row.get("status") or "pending",
+        total_items=row.get("total_items") or 0,
+        processed_items=row.get("processed_items") or 0,
+        created_transactions=row.get("created_transactions") or 0,
+        skipped_emails=row.get("skipped_emails") or 0,
         error_message=row.get("error_message"),
     )
 
 
 @router.delete("/jobs/{job_id}", status_code=204)
-async def acknowledge_job(job_id: int, plan: PlanInfo = Depends(require_plus)):
+async def acknowledge_job(job_id: str, plan: PlanInfo = Depends(require_plus)):
     """Delete a completed/failed job row (frontend acknowledges it's done)."""
     user_id = plan.user_id
     result = (
