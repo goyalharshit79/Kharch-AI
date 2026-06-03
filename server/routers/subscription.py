@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/subscription", tags=["subscription"])
 ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
+ADMIN_USER_IDS = {"33be8727-8df2-43ec-957d-f36c293f551a"}
 
 # Initialize Razorpay client (lazy — will fail at call time if keys missing)
 _rzp = None
@@ -107,6 +108,47 @@ def _parse_ts(ts) -> datetime | None:
     """Parse a Unix timestamp (seconds) to datetime."""
     if ts is None:
         return None
+
+
+def _get_usage_stats(user_id: str) -> tuple[float, int, int]:
+    try:
+        tx_resp = (
+            supabase.table("transactions")
+            .select("amount, category_id")
+            .eq("user_id", user_id)
+            .execute()
+        )
+        rows = tx_resp.data or []
+        return (
+            float(sum((r.get("amount") or 0) for r in rows)),
+            len(rows),
+            sum(1 for r in rows if r.get("category_id") is not None),
+        )
+    except Exception as e:
+        logger.warning(f"Could not query usage stats for user {user_id}: {e}")
+        return 0.0, 0, 0
+
+
+def _get_profile_for_status(user_id: str) -> dict:
+    selects = [
+        "tier, trial_started_at, trial_ends_at, role, email, plan_billing, plan_renews",
+        "tier, trial_started_at, trial_ends_at, role, email",
+        "tier, trial_started_at, trial_ends_at",
+        "tier",
+    ]
+    for select in selects:
+        try:
+            resp = (
+                supabase.table("profiles")
+                .select(select)
+                .eq("id", user_id)
+                .maybe_single()
+                .execute()
+            )
+            return resp.data or {}
+        except Exception as e:
+            logger.warning(f"Profile status query failed with select '{select}': {e}")
+    return {}
     try:
         return datetime.fromtimestamp(int(ts), tz=timezone.utc)
     except (ValueError, TypeError):
@@ -119,27 +161,20 @@ def _parse_ts(ts) -> datetime | None:
 async def get_subscription_status(user_id: str = Depends(get_current_user)):
     """Get current subscription status including trial info."""
     now = datetime.now(timezone.utc)
+    tx_total, tx_count, categorized_count = _get_usage_stats(user_id)
 
-    # Fetch profile for trial info
-    try:
-        profile_resp = (
-            supabase.table("profiles")
-            .select("tier, trial_started_at, trial_ends_at, role, email")
-            .eq("id", user_id)
-            .maybe_single()
-            .execute()
+    if user_id in ADMIN_USER_IDS:
+        return SubscriptionStatusOut(
+            plan="pro",
+            billing_cycle="monthly",
+            status="active",
+            is_trial=False,
+            total_tracked_expenses=tx_total,
+            total_transactions=tx_count,
+            categorized_transactions=categorized_count,
         )
-        profile = profile_resp.data or {}
-    except Exception:
-        # Trial columns may not exist yet (migration pending)
-        profile_resp = (
-            supabase.table("profiles")
-            .select("tier, role, email")
-            .eq("id", user_id)
-            .maybe_single()
-            .execute()
-        )
-        profile = profile_resp.data or {}
+
+    profile = _get_profile_for_status(user_id)
 
     # Parse trial
     trial_ends_at = None
@@ -165,23 +200,6 @@ async def get_subscription_status(user_id: str = Depends(get_current_user)):
         (profile.get("role") == "admin")
         or ((profile.get("email") or "").lower() in ADMIN_EMAILS)
     )
-
-    tx_total = 0.0
-    tx_count = 0
-    categorized_count = 0
-    try:
-        tx_resp = (
-            supabase.table("transactions")
-            .select("amount, category_id")
-            .eq("user_id", user_id)
-            .execute()
-        )
-        rows = tx_resp.data or []
-        tx_count = len(rows)
-        tx_total = float(sum((r.get("amount") or 0) for r in rows))
-        categorized_count = sum(1 for r in rows if r.get("category_id") is not None)
-    except Exception:
-        pass
 
     if is_admin:
         return SubscriptionStatusOut(

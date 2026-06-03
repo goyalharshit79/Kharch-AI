@@ -16,6 +16,9 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
     )
     row = existing.data
 
+    if not email and user_id in ADMIN_USER_IDS:
+        email = "goyalharshit79@gmail.com"
+
     email_l = (email or "").lower()
     is_admin = (email_l in ADMIN_EMAILS) or (user_id in ADMIN_USER_IDS)
     now = datetime.now(timezone.utc)
@@ -53,8 +56,19 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
     }
 
     if not row:
-        created = supabase.table("profiles").insert(defaults).execute()
-        return created.data[0]
+        try:
+            created = supabase.table("profiles").insert(defaults).execute()
+            return created.data[0]
+        except Exception:
+            fallback = {
+                "id": user_id,
+                "email": email,
+                "full_name": full_name,
+                "avatar_url": avatar_url,
+                "tier": "pro" if is_admin else (None if deleted_marker else "trial"),
+            }
+            created = supabase.table("profiles").insert(fallback).execute()
+            return created.data[0]
 
     updates = {}
     if not row.get("email") and email:
