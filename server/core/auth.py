@@ -43,11 +43,9 @@ def _get_es256_key(kid: str):
     return _jwks_cache.get(kid)
 
 
-async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
-    """
-    Decode the Supabase JWT and return the user's UUID (the 'sub' claim).
-    This is used as a FastAPI dependency in all authenticated endpoints.
-    """
+def decode_supabase_token(token: str) -> dict:
+    """Validate a Supabase JWT and return its claims."""
+    header = {}
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -87,25 +85,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
                 leeway=30,  # tolerate up to 30s clock skew
             )
 
-        user_id: str = payload.get("sub")
-        if user_id is None:
-            logger.error("JWT valid but missing 'sub' claim")
-            raise credentials_exception
-
-        # Ensure profile exists (important after self-data deletion) and apply admin overrides.
-        try:
-            from core.profile_bootstrap import ensure_profile_for_user
-
-            user_meta = payload.get("user_metadata") or {}
-            ensure_profile_for_user(
-                user_id=user_id,
-                email=payload.get("email"),
-                full_name=user_meta.get("full_name") or user_meta.get("name"),
-                avatar_url=user_meta.get("avatar_url") or user_meta.get("picture"),
-            )
-        except Exception as e:
-            logger.warning(f"Profile bootstrap skipped for user {user_id}: {e}")
-        return user_id
+        return payload
 
     except jwt.ExpiredSignatureError:
         logger.warning("JWT expired")
@@ -115,5 +95,55 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
             headers={"WWW-Authenticate": "Bearer"},
         )
     except jwt.InvalidTokenError as e:
-        logger.warning(f"JWT invalid: {e} (alg={header.get('alg', '?') if 'header' in dir() else '?'})")
+        logger.warning(f"JWT invalid: {e} (alg={header.get('alg', '?')})")
         raise credentials_exception
+
+
+def _bootstrap_profile_from_payload(payload: dict) -> None:
+    user_id = payload.get("sub")
+    if not user_id:
+        return
+    try:
+        from core.profile_bootstrap import ensure_profile_for_user
+
+        user_meta = payload.get("user_metadata") or {}
+        ensure_profile_for_user(
+            user_id=user_id,
+            email=payload.get("email"),
+            full_name=user_meta.get("full_name") or user_meta.get("name"),
+            avatar_url=user_meta.get("avatar_url") or user_meta.get("picture"),
+        )
+    except Exception as e:
+        logger.warning(f"Profile bootstrap skipped for user {user_id}: {e}")
+
+
+async def get_current_user_claims(token: str = Depends(oauth2_scheme)) -> dict:
+    payload = decode_supabase_token(token)
+    if not payload.get("sub"):
+        logger.error("JWT valid but missing 'sub' claim")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    _bootstrap_profile_from_payload(payload)
+    return payload
+
+
+async def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
+    """
+    Decode the Supabase JWT and return the user's UUID (the 'sub' claim).
+    This is used as a FastAPI dependency in all authenticated endpoints.
+    """
+    payload = decode_supabase_token(token)
+    user_id: str = payload.get("sub")
+    if user_id is None:
+        logger.error("JWT valid but missing 'sub' claim")
+        credentials_exception = HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+        raise credentials_exception
+    _bootstrap_profile_from_payload(payload)
+    return user_id

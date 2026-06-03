@@ -19,7 +19,7 @@ from datetime import datetime, timezone, timedelta
 
 from fastapi import Depends, HTTPException, status
 
-from core.auth import get_current_user
+from core.auth import get_current_user_claims
 from core.database import supabase
 
 logger = logging.getLogger(__name__)
@@ -66,9 +66,13 @@ class PlanInfo:
         return self.plan_level > 0
 
 
-async def get_plan_info(user_id: str = Depends(get_current_user)) -> PlanInfo:
+async def get_plan_info(claims: dict = Depends(get_current_user_claims)) -> PlanInfo:
     """Fetch the user's current plan status. Single DB query."""
-    if user_id in ADMIN_USER_IDS:
+    user_id = claims["sub"]
+    user_meta = claims.get("user_metadata") or {}
+    claim_email = (claims.get("email") or user_meta.get("email") or "").lower()
+
+    if user_id in ADMIN_USER_IDS or claim_email in ADMIN_EMAILS:
         return PlanInfo(user_id, "pro", False, None, None)
 
     try:

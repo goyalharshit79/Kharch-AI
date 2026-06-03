@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 
 import settings
-from core.auth import get_current_user
+from core.auth import get_current_user, get_current_user_claims
 from core.database import supabase
 
 logger = logging.getLogger(__name__)
@@ -108,6 +108,10 @@ def _parse_ts(ts) -> datetime | None:
     """Parse a Unix timestamp (seconds) to datetime."""
     if ts is None:
         return None
+    try:
+        return datetime.fromtimestamp(int(ts), tz=timezone.utc)
+    except (ValueError, TypeError):
+        return None
 
 
 def _get_usage_stats(user_id: str) -> tuple[float, int, int]:
@@ -149,21 +153,20 @@ def _get_profile_for_status(user_id: str) -> dict:
         except Exception as e:
             logger.warning(f"Profile status query failed with select '{select}': {e}")
     return {}
-    try:
-        return datetime.fromtimestamp(int(ts), tz=timezone.utc)
-    except (ValueError, TypeError):
-        return None
 
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
 
 @router.get("/status", response_model=SubscriptionStatusOut)
-async def get_subscription_status(user_id: str = Depends(get_current_user)):
+async def get_subscription_status(claims: dict = Depends(get_current_user_claims)):
     """Get current subscription status including trial info."""
+    user_id = claims["sub"]
+    user_meta = claims.get("user_metadata") or {}
+    claim_email = (claims.get("email") or user_meta.get("email") or "").lower()
     now = datetime.now(timezone.utc)
     tx_total, tx_count, categorized_count = _get_usage_stats(user_id)
 
-    if user_id in ADMIN_USER_IDS:
+    if user_id in ADMIN_USER_IDS or claim_email in ADMIN_EMAILS:
         return SubscriptionStatusOut(
             plan="pro",
             billing_cycle="monthly",
