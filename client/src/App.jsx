@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from './lib/supabase';
 import { EmailSyncProvider } from './contexts/EmailSyncContext';
@@ -15,6 +15,7 @@ import Landing from './pages/Landing.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import TermsOfService from './pages/TermsOfService.jsx';
 import OAuthAuthorize from './pages/OAuthAuthorize.jsx';
+import McpSetup from './pages/McpSetup.jsx';
 import InitialSyncModal from './components/InitialSyncModal.jsx';
 
 function ProtectedRoute({ session }) {
@@ -42,6 +43,16 @@ function LoadingScreen() {
       <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
     </div>
   );
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  return null;
 }
 
 export default function App() {
@@ -111,6 +122,7 @@ export default function App() {
   return (
     <ToastProvider>
     <BrowserRouter>
+      <ScrollToTop />
       <EmailSyncProvider>
         {isFirstLogin && <InitialSyncModal onDismiss={dismissInitialSync} />}
         <Routes>
@@ -121,6 +133,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/oauth/authorize" element={<OAuthAuthorize session={session} />} />
+          <Route path="/mcp-setup" element={<McpSetup />} />
 
           {/* Protected app */}
           <Route element={<ProtectedRoute session={session} />}>

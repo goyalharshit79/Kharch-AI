@@ -2,7 +2,7 @@ import { User, CreditCard, LogOut, Crown, Clock, SlidersHorizontal, AlertTriangl
 import { useState, useEffect } from 'react';
 import { fetchWithAuth, AuthError } from '../lib/api';
 import { supabase } from '../lib/supabase';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import SubscriptionModal from '../components/SubscriptionModal';
 
@@ -353,7 +353,16 @@ export default function Profile() {
             Use the server URL with OAuth for MCP clients that support OAuth. Generate an API token only for clients that ask for a bearer token header.
           </p>
           <div className="mb-6 bg-emerald-50/70 border border-emerald-900/10 p-3 text-xs text-emerald-900">
-            OAuth setup: choose OAuth authentication and use <span className="font-mono">{mcpServerUrl}</span> as the MCP server URL. For clients that do not support OAuth, generate an API token below.
+            <div>
+              OAuth setup: choose OAuth authentication and use <span className="font-mono">{mcpServerUrl}</span> as the MCP server URL. For clients that do not support OAuth, generate an API token below.
+            </div>
+            <Link
+              to="/mcp-setup"
+              className="mt-3 inline-flex items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] font-bold text-emerald-800 hover:text-emerald-950"
+            >
+              View ChatGPT & Claude setup guide
+              <Cpu className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           {mcpNewToken ? (

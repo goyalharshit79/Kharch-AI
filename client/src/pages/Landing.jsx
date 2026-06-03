@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useInView, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from 'motion/react';
 import { Mail, Brain, BarChart3, ArrowRight, Zap, Eye, ChevronRight, Smartphone, Lock, TrendingDown, MessageCircle, Sparkles, X, Bot, LineChart, Shield, Globe, PieChart, Search, Plus, Trash2, RefreshCw, ArrowUpRight, Check, Clock, Cpu, Terminal } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -560,12 +561,19 @@ function McpSection({ openLoginModal }) {
               </div>
 
               {/* Tool count badge */}
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="px-3 py-1.5 bg-emerald-400/10 border border-emerald-400/20">
                   <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold">17 AI tools</span>
                 </div>
                 <span className="text-[10px] font-mono text-inverse-on-surface/30 uppercase tracking-wider">available as plugin</span>
               </div>
+              <Link
+                to="/mcp-setup"
+                className="mt-6 inline-flex items-center gap-3 px-6 py-3 bg-emerald-400 text-emerald-950 text-[0.68rem] uppercase font-black tracking-[0.16em] hover:bg-emerald-300 transition-colors"
+              >
+                Setup guide for ChatGPT & Claude
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </Reveal>
 
