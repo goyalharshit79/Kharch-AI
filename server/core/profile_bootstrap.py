@@ -6,15 +6,23 @@ ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
 ADMIN_USER_IDS = {"33be8727-8df2-43ec-957d-f36c293f551a"}
 
 
-def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | None, avatar_url: str | None) -> dict:
-    existing = (
+def _data(resp):
+    return getattr(resp, "data", None)
+
+
+def _select_profile(user_id: str) -> dict | None:
+    resp = (
         supabase.table("profiles")
         .select("*")
         .eq("id", user_id)
         .maybe_single()
         .execute()
     )
-    row = existing.data
+    return _data(resp)
+
+
+def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | None, avatar_url: str | None) -> dict:
+    row = _select_profile(user_id)
 
     if not email and user_id in ADMIN_USER_IDS:
         email = "goyalharshit79@gmail.com"
@@ -56,19 +64,35 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
     }
 
     if not row:
-        try:
-            created = supabase.table("profiles").insert(defaults).execute()
-            return created.data[0]
-        except Exception:
-            fallback = {
+        attempts = [
+            defaults,
+            {
                 "id": user_id,
                 "email": email,
                 "full_name": full_name,
                 "avatar_url": avatar_url,
                 "tier": "pro" if is_admin else (None if deleted_marker else "trial"),
-            }
-            created = supabase.table("profiles").insert(fallback).execute()
-            return created.data[0]
+            },
+            {
+                "id": user_id,
+                "email": email,
+                "tier": "pro" if is_admin else (None if deleted_marker else "trial"),
+            },
+            {"id": user_id, "email": email},
+            {"id": user_id},
+        ]
+
+        last_error = None
+        for payload in attempts:
+            try:
+                supabase.table("profiles").insert(payload).execute()
+                row = _select_profile(user_id)
+                if row:
+                    break
+            except Exception as e:
+                last_error = e
+        if not row:
+            raise RuntimeError(f"Could not create profile for user {user_id}: {last_error}")
 
     updates = {}
     if not row.get("email") and email:
@@ -91,7 +115,9 @@ def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | No
             updates["tier"] = "trial"
 
     if updates:
-        updated = supabase.table("profiles").update(updates).eq("id", user_id).execute()
-        return updated.data[0]
+        supabase.table("profiles").update(updates).eq("id", user_id).execute()
+        row = _select_profile(user_id)
+        if row:
+            return row
 
     return row

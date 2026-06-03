@@ -6,6 +6,7 @@ import httpx
 import logging
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
+from core.auth import get_current_user_claims
 from core.plans import PlanInfo, require_plus
 from core.database import supabase
 from core.schemas import (
@@ -34,10 +35,28 @@ def _first(resp) -> dict:
 async def start_sync(
     body: EmailSyncRequest,
     background_tasks: BackgroundTasks,
+    claims: dict = Depends(get_current_user_claims),
     plan: PlanInfo = Depends(require_plus),
 ):
     """Start an email sync job. Returns immediately with job ID."""
     user_id = plan.user_id
+    user_meta = claims.get("user_metadata") or {}
+    try:
+        from core.profile_bootstrap import ensure_profile_for_user
+
+        profile = ensure_profile_for_user(
+            user_id=user_id,
+            email=claims.get("email") or user_meta.get("email"),
+            full_name=user_meta.get("full_name") or user_meta.get("name"),
+            avatar_url=user_meta.get("avatar_url") or user_meta.get("picture"),
+        )
+    except Exception as e:
+        logger.error(f"Could not ensure profile before email sync for user {user_id}: {e}")
+        raise HTTPException(status_code=500, detail="Could not prepare your profile for email sync.")
+
+    if not profile:
+        raise HTTPException(status_code=500, detail="Could not prepare your profile for email sync.")
+
     # Check for existing active job
     existing = (
         supabase.table("ai_processing_jobs")
