@@ -75,27 +75,42 @@ class McpTokenVerifier:
             expires_at=None,
         )
 
+    @staticmethod
+    def _safe_data(result) -> dict | list | None:
+        return getattr(result, "data", None) if result is not None else None
+
     def _lookup_profile_token(self, token_hash: str) -> str | None:
-        result = (
-            supabase.table("profiles")
-            .select("id")
-            .eq("mcp_token_hash", token_hash)
-            .maybe_single()
-            .execute()
-        )
-        if not result.data:
+        try:
+            result = (
+                supabase.table("profiles")
+                .select("id")
+                .eq("mcp_token_hash", token_hash)
+                .maybe_single()
+                .execute()
+            )
+        except Exception as exc:
+            logger.warning("MCP profile token lookup failed: %s", exc)
             return None
-        return result.data["id"]
+
+        data = self._safe_data(result)
+        if not data:
+            return None
+        return data["id"]
 
     def _lookup_oauth_token(self, token_hash: str) -> str | None:
-        result = (
-            supabase.table("oauth_access_tokens")
-            .select("user_id, expires_at, revoked_at")
-            .eq("token_hash", token_hash)
-            .maybe_single()
-            .execute()
-        )
-        row = result.data
+        try:
+            result = (
+                supabase.table("oauth_access_tokens")
+                .select("user_id, expires_at, revoked_at")
+                .eq("token_hash", token_hash)
+                .maybe_single()
+                .execute()
+            )
+        except Exception as exc:
+            logger.warning("MCP OAuth token lookup failed: %s", exc)
+            return None
+
+        row = self._safe_data(result)
         if not row or row.get("revoked_at"):
             return None
 

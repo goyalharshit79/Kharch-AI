@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -14,6 +15,7 @@ from core.auth import get_current_user
 from core.database import supabase
 
 router = APIRouter(tags=["oauth"])
+logger = logging.getLogger(__name__)
 
 SUPPORTED_SCOPES = {"mcp", "offline_access"}
 DEFAULT_SCOPES = ["mcp"]
@@ -90,8 +92,11 @@ def _json_no_store(data: dict, status_code: int = 200) -> JSONResponse:
     )
 
 
-def _normalize_scope(scope: str | None) -> list[str]:
-    scopes = scope.split() if scope else DEFAULT_SCOPES
+def _normalize_scope(scope: str | list[str] | None) -> list[str]:
+    if isinstance(scope, list):
+        scopes = [str(item) for item in scope]
+    else:
+        scopes = str(scope).split() if scope else DEFAULT_SCOPES
     invalid = [s for s in scopes if s not in SUPPORTED_SCOPES]
     if invalid:
         raise HTTPException(
@@ -238,22 +243,32 @@ async def register_client(request: Request):
         client_secret = secrets.token_urlsafe(40)
         client_secret_hash = _hash_token(client_secret)
 
-    scope = body.get("scope") or "mcp offline_access"
-    _normalize_scope(scope)
+    scopes = _normalize_scope(body.get("scope") or "mcp offline_access")
+    scope_text = " ".join(scopes)
     now = _now().isoformat()
 
-    supabase.table("oauth_clients").insert({
-        "client_id": client_id,
-        "client_secret_hash": client_secret_hash,
-        "client_name": body.get("client_name") or body.get("software_id") or "ChatGPT MCP Client",
-        "redirect_uris": redirect_uris,
-        "grant_types": body.get("grant_types") or ["authorization_code", "refresh_token"],
-        "response_types": body.get("response_types") or ["code"],
-        "scope": scope,
-        "token_endpoint_auth_method": method,
-        "created_at": now,
-        "updated_at": now,
-    }).execute()
+    try:
+        supabase.table("oauth_clients").insert({
+            "client_id": client_id,
+            "client_secret_hash": client_secret_hash,
+            "client_name": body.get("client_name") or body.get("software_id") or "ChatGPT MCP Client",
+            "redirect_uris": redirect_uris,
+            "grant_types": body.get("grant_types") or ["authorization_code", "refresh_token"],
+            "response_types": body.get("response_types") or ["code"],
+            "scope": scope_text,
+            "token_endpoint_auth_method": method,
+            "created_at": now,
+            "updated_at": now,
+        }).execute()
+    except Exception as exc:
+        logger.exception("OAuth dynamic client registration failed")
+        if "oauth_clients" in str(exc) or "schema cache" in str(exc):
+            return _oauth_error(
+                "server_error",
+                "OAuth storage is not configured. Apply migration 015_mcp_oauth.sql.",
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return _oauth_error("server_error", "OAuth dynamic client registration failed", status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     response = {
         "client_id": client_id,
@@ -261,7 +276,7 @@ async def register_client(request: Request):
         "redirect_uris": redirect_uris,
         "grant_types": ["authorization_code", "refresh_token"],
         "response_types": ["code"],
-        "scope": scope,
+        "scope": scope_text,
         "token_endpoint_auth_method": method,
     }
     if client_secret:

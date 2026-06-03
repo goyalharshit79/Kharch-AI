@@ -57,3 +57,5 @@ ALTER TABLE oauth_clients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE oauth_authorization_codes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE oauth_access_tokens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE oauth_refresh_tokens ENABLE ROW LEVEL SECURITY;
+
+NOTIFY pgrst, 'reload schema';
