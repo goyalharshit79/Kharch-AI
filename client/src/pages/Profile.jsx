@@ -350,10 +350,10 @@ export default function Profile() {
             Connect AI Agents
           </h3>
           <p className="text-xs text-slate-400 mb-3">
-            Use the server URL with OAuth for ChatGPT apps. Generate an API token only for MCP clients that ask for a bearer token header, like Claude or Cursor.
+            Use the server URL with OAuth for MCP clients that support OAuth. Generate an API token only for clients that ask for a bearer token header.
           </p>
           <div className="mb-6 bg-emerald-50/70 border border-emerald-900/10 p-3 text-xs text-emerald-900">
-            ChatGPT setup: choose OAuth authentication and use <span className="font-mono">{mcpServerUrl}</span> as the MCP server URL.
+            OAuth setup: choose OAuth authentication and use <span className="font-mono">{mcpServerUrl}</span> as the MCP server URL. For clients that do not support OAuth, generate an API token below.
           </div>
 
           {mcpNewToken ? (

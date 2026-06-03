@@ -30,7 +30,7 @@ export default function OAuthAuthorize({ session }) {
         window.location.href = result.redirect_url;
       } catch (err) {
         setStatus('error');
-        setError(err.message || 'Could not authorize ChatGPT.');
+        setError(err.message || 'Could not authorize this MCP client.');
       }
     }
 
@@ -61,10 +61,10 @@ export default function OAuthAuthorize({ session }) {
           KharchAI MCP Authorization
         </p>
         <h1 className="font-serif text-3xl font-bold text-slate-950 mb-3">
-          Connect KharchAI to ChatGPT
+          Connect KharchAI to your MCP client
         </h1>
         <p className="text-sm leading-6 text-slate-600 mb-6">
-          ChatGPT is requesting access to your KharchAI MCP tools so it can help
+          Your AI app is requesting access to KharchAI MCP tools so it can help
           with your expenses using your authenticated account. Access is limited
           to your KharchAI data and is revoked if you delete your KharchAI data.
         </p>

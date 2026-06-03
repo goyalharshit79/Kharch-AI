@@ -1,4 +1,4 @@
--- Add OAuth 2.0 support for hosted MCP clients such as ChatGPT.
+-- Add OAuth 2.0 support for hosted MCP clients.
 
 CREATE TABLE IF NOT EXISTS oauth_clients (
   client_id TEXT PRIMARY KEY,

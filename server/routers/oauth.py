@@ -251,7 +251,7 @@ async def register_client(request: Request):
         supabase.table("oauth_clients").insert({
             "client_id": client_id,
             "client_secret_hash": client_secret_hash,
-            "client_name": body.get("client_name") or body.get("software_id") or "ChatGPT MCP Client",
+            "client_name": body.get("client_name") or body.get("software_id") or "MCP Client",
             "redirect_uris": redirect_uris,
             "grant_types": body.get("grant_types") or ["authorization_code", "refresh_token"],
             "response_types": body.get("response_types") or ["code"],
