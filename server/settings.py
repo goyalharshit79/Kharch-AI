@@ -21,6 +21,8 @@ PORT: int = int(os.getenv("PORT", "8000"))
 ALLOWED_ORIGINS: list[str] = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 MCP_HOSTED: bool = os.getenv("MCP_HOSTED", "false").lower() == "true"
 MCP_BASE_URL: str = os.getenv("MCP_BASE_URL", "")  # e.g. https://api.kharch.ai
+FRONTEND_BASE_URL: str = os.getenv("FRONTEND_BASE_URL", "https://kharchai.in")
+MCP_OAUTH_ACCESS_TOKEN_TTL_SECONDS: int = int(os.getenv("MCP_OAUTH_ACCESS_TOKEN_TTL_SECONDS", "3600"))
 
 # --- Supabase ---
 SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")

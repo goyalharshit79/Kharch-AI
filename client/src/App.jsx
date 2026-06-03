@@ -14,6 +14,7 @@ import Admin from './pages/Admin.jsx';
 import Landing from './pages/Landing.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import TermsOfService from './pages/TermsOfService.jsx';
+import OAuthAuthorize from './pages/OAuthAuthorize.jsx';
 import InitialSyncModal from './components/InitialSyncModal.jsx';
 
 function ProtectedRoute({ session }) {
@@ -84,7 +85,8 @@ export default function App() {
         }
 
         // Detect genuine first login (OAuth redirect), not page reload.
-        if (event === 'SIGNED_IN' && newSession && !sessionStorage.getItem('ee_initial_sync_shown')) {
+        const isOAuthAuthorize = window.location.pathname === '/oauth/authorize';
+        if (event === 'SIGNED_IN' && newSession && !isOAuthAuthorize && !sessionStorage.getItem('ee_initial_sync_shown')) {
           sessionStorage.setItem('ee_initial_sync_shown', '1');
           setIsFirstLogin(true);
         }
@@ -118,6 +120,7 @@ export default function App() {
           } />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
+          <Route path="/oauth/authorize" element={<OAuthAuthorize session={session} />} />
 
           {/* Protected app */}
           <Route element={<ProtectedRoute session={session} />}>

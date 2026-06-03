@@ -142,7 +142,7 @@ export default function Profile() {
 
   const mcpServerUrl = (() => {
     const base = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8000/api`;
-    return base.replace(/\/api\/?$/, '/mcp');
+    return base.replace(/\/api\/?$/, '/mcp/');
   })();
 
   const handleGenerateToken = async () => {
@@ -349,9 +349,12 @@ export default function Profile() {
             <Cpu className="w-4 h-4 text-emerald-700" />
             Connect AI Agents
           </h3>
-          <p className="text-xs text-slate-400 mb-6">
-            Generate an API token to connect Claude, Cursor, or any MCP-compatible AI agent to your KharchAI account.
+          <p className="text-xs text-slate-400 mb-3">
+            Use the server URL with OAuth for ChatGPT apps. Generate an API token only for MCP clients that ask for a bearer token header, like Claude or Cursor.
           </p>
+          <div className="mb-6 bg-emerald-50/70 border border-emerald-900/10 p-3 text-xs text-emerald-900">
+            ChatGPT setup: choose OAuth authentication and use <span className="font-mono">{mcpServerUrl}</span> as the MCP server URL.
+          </div>
 
           {mcpNewToken ? (
             /* State: Token just generated — show it once */

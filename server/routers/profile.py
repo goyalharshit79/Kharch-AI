@@ -126,6 +126,9 @@ async def delete_my_data(user_id: str = Depends(get_current_user)):
         ("weekly_insights", "user_id"),
         ("subscriptions", "user_id"),
         ("payment_events", "user_id"),
+        ("oauth_authorization_codes", "user_id"),
+        ("oauth_access_tokens", "user_id"),
+        ("oauth_refresh_tokens", "user_id"),
     ]
 
     for table, col in user_tables:

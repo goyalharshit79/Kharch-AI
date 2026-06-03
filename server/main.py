@@ -14,7 +14,7 @@ logging.basicConfig(
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
     datefmt="%H:%M:%S",
 )
-from routers import auth, transactions, categories, profile, dashboard, email_sync, intelligence, assistant, report, subscription, admin, mcp_token
+from routers import auth, transactions, categories, profile, dashboard, email_sync, intelligence, assistant, report, subscription, admin, mcp_token, oauth
 
 # When MCP is hosted, the streamable-HTTP session manager runs a background
 # task group that must be started in the app lifespan. If we just mount the
@@ -90,6 +90,7 @@ app.include_router(report.router)
 app.include_router(subscription.router)
 app.include_router(admin.router)
 app.include_router(mcp_token.router)
+app.include_router(oauth.router)
 
 # Mount MCP server as a sub-app when running in hosted mode.
 # We mount the already-constructed streamable app (built above so its session

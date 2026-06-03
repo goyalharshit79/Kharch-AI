@@ -28,6 +28,7 @@ import sys
 import time
 from collections import defaultdict
 from datetime import date, timedelta
+from datetime import datetime as dt, timezone
 
 # Ensure the server package is importable
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -50,7 +51,7 @@ _CACHE_TTL = 60  # seconds
 
 
 class McpTokenVerifier:
-    """Verify long-lived API tokens against profiles.mcp_token_hash."""
+    """Verify MCP bearer tokens from profile API tokens or OAuth grants."""
 
     async def verify_token(self, token: str):
         from mcp.server.auth.provider import AccessToken
@@ -62,16 +63,9 @@ class McpTokenVerifier:
         if cached and (time.time() - cached[1]) < _CACHE_TTL:
             user_id = cached[0]
         else:
-            result = (
-                supabase.table("profiles")
-                .select("id")
-                .eq("mcp_token_hash", token_hash)
-                .maybe_single()
-                .execute()
-            )
-            if not result.data:
+            user_id = self._lookup_profile_token(token_hash) or self._lookup_oauth_token(token_hash)
+            if not user_id:
                 return None
-            user_id = result.data["id"]
             _token_cache[token_hash] = (user_id, time.time())
 
         return AccessToken(
@@ -80,6 +74,39 @@ class McpTokenVerifier:
             scopes=["mcp"],
             expires_at=None,
         )
+
+    def _lookup_profile_token(self, token_hash: str) -> str | None:
+        result = (
+            supabase.table("profiles")
+            .select("id")
+            .eq("mcp_token_hash", token_hash)
+            .maybe_single()
+            .execute()
+        )
+        if not result.data:
+            return None
+        return result.data["id"]
+
+    def _lookup_oauth_token(self, token_hash: str) -> str | None:
+        result = (
+            supabase.table("oauth_access_tokens")
+            .select("user_id, expires_at, revoked_at")
+            .eq("token_hash", token_hash)
+            .maybe_single()
+            .execute()
+        )
+        row = result.data
+        if not row or row.get("revoked_at"):
+            return None
+
+        expires_at = row.get("expires_at")
+        if not expires_at:
+            return None
+        expires_dt = dt.fromisoformat(str(expires_at).replace("Z", "+00:00"))
+        if expires_dt <= dt.now(timezone.utc):
+            return None
+
+        return row["user_id"]
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +117,8 @@ if settings.MCP_HOSTED:
     from mcp.server.transport_security import TransportSecuritySettings
     from urllib.parse import urlparse
 
-    _issuer = settings.MCP_BASE_URL or "https://localhost"
+    _issuer = (settings.MCP_BASE_URL or "https://localhost").rstrip("/")
+    _resource_server_url = f"{_issuer}/mcp/"
     _issuer_host = urlparse(_issuer).hostname or "localhost"
     _allowed_hosts = list({_issuer_host, "localhost", "127.0.0.1"})
     _allowed_origins = list({_issuer, *[o.strip() for o in settings.ALLOWED_ORIGINS if o.strip() and o.strip() != "*"]})
@@ -100,7 +128,7 @@ if settings.MCP_HOSTED:
         token_verifier=McpTokenVerifier(),
         auth=AuthSettings(
             issuer_url=_issuer,
-            resource_server_url=_issuer,
+            resource_server_url=_resource_server_url,
         ),
         stateless_http=True,
         streamable_http_path="/",
