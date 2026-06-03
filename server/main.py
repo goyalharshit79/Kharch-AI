@@ -60,6 +60,20 @@ class CatchAllErrorMiddleware(BaseHTTPMiddleware):
             )
 
 
+class McpSlashCompatMiddleware:
+    """Serve /mcp and /mcp/ identically for clients that do not follow POST redirects."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http" and scope.get("path") == "/mcp":
+            scope = dict(scope)
+            scope["path"] = "/mcp/"
+            scope["raw_path"] = b"/mcp/"
+        await self.app(scope, receive, send)
+
+
 # Order matters: the LAST middleware added is the OUTERMOST in the request stack.
 # CORSMiddleware must wrap CatchAllErrorMiddleware so that:
 #   - CatchAll converts exceptions into a JSONResponse, then
@@ -77,6 +91,8 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["*"],
 )
+
+app.add_middleware(McpSlashCompatMiddleware)
 
 app.include_router(auth.router)
 app.include_router(transactions.router)
