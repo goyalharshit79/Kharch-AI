@@ -14,6 +14,15 @@ logger = logging.getLogger(__name__)
 AI_BATCH_SIZE = 10  # Number of emails per AI call
 
 
+def _rows(resp) -> list[dict]:
+    return getattr(resp, "data", None) or []
+
+
+def _first(resp) -> dict:
+    rows = _rows(resp)
+    return rows[0] if rows else {}
+
+
 def _update_job(job_id: int, **fields):
     """Update an ai_processing_jobs row."""
     fields["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -22,13 +31,16 @@ def _update_job(job_id: int, **fields):
 
 def _get_category_map() -> tuple[dict[str, int], int]:
     """Build a category name (lowercase) → id map. Returns (map, fallback_id)."""
-    rows = supabase.table("categories").select("id, name").execute().data
+    rows = _rows(supabase.table("categories").select("id, name").execute())
     cat_map = {row["name"].lower(): row["id"] for row in rows}
 
     # Ensure an "Other" category exists
     if "other" not in cat_map:
         result = supabase.table("categories").insert({"name": "Other"}).execute()
-        cat_map["other"] = result.data[0]["id"]
+        other = _first(result)
+        if not other.get("id"):
+            raise RuntimeError("Could not create fallback category.")
+        cat_map["other"] = other["id"]
 
     fallback_id = cat_map["other"]
     return cat_map, fallback_id
@@ -37,8 +49,9 @@ def _get_category_map() -> tuple[dict[str, int], int]:
 def _get_last_synced_at(user_id: str) -> str | None:
     """Get user's last_synced_at timestamp from profiles."""
     result = supabase.table("profiles").select("last_synced_at").eq("id", user_id).execute()
-    if result.data and result.data[0].get("last_synced_at"):
-        return result.data[0]["last_synced_at"]
+    row = _first(result)
+    if row.get("last_synced_at"):
+        return row["last_synced_at"]
     return None
 
 
@@ -53,7 +66,7 @@ def _get_processed_ids(user_id: str, gmail_ids: list[str]) -> set[str]:
         .in_("gmail_message_id", gmail_ids)
         .execute()
     )
-    return {row["gmail_message_id"] for row in result.data}
+    return {row["gmail_message_id"] for row in _rows(result)}
 
 
 def _record_processed(user_id: str, gmail_ids: list[str]):
@@ -84,7 +97,7 @@ def _transaction_exists(user_id: str, merchant: str, amount: float, transaction_
         .eq("transaction_date", transaction_date)
         .execute()
     )
-    return len(result.data) > 0
+    return len(_rows(result)) > 0
 
 
 async def _process_batch(user_id: str, emails: list[dict], job_id: int, category_map: dict, fallback_id: int, running_totals: dict, user_prompt: str | None = None):
@@ -212,7 +225,7 @@ async def run_email_sync(user_id: str, access_token: str, job_id: int):
 
         # Fetch user preferences once for the entire sync job
         pref_resp = supabase.table("profiles").select("user_prompt, last_synced_at").eq("id", user_id).maybe_single().execute()
-        pref_data = pref_resp.data or {}
+        pref_data = getattr(pref_resp, "data", None) or {}
         user_prompt = pref_data.get("user_prompt")
 
         # Smart sync: use last_synced_at to narrow the Gmail query

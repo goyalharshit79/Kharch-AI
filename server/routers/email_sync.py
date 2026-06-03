@@ -21,6 +21,15 @@ router = APIRouter(prefix="/api/email-sync", tags=["email-sync"])
 logger = logging.getLogger(__name__)
 
 
+def _rows(resp) -> list[dict]:
+    return getattr(resp, "data", None) or []
+
+
+def _first(resp) -> dict:
+    rows = _rows(resp)
+    return rows[0] if rows else {}
+
+
 @router.post("", status_code=202, response_model=EmailSyncJobOut)
 async def start_sync(
     body: EmailSyncRequest,
@@ -37,7 +46,7 @@ async def start_sync(
         .in_("status", ["pending", "fetching_emails", "processing"])
         .execute()
     )
-    if existing.data:
+    if _rows(existing):
         raise HTTPException(status_code=409, detail="A sync job is already in progress.")
 
     # Create job row
@@ -46,7 +55,10 @@ async def start_sync(
         .insert({"user_id": user_id, "job_type": "email_sync", "status": "pending"})
         .execute()
     )
-    job_id = job.data[0]["id"]
+    job_row = _first(job)
+    if not job_row.get("id"):
+        raise HTTPException(status_code=500, detail="Failed to create sync job.")
+    job_id = job_row["id"]
 
     # Launch pipeline in background
     background_tasks.add_task(run_email_sync, user_id, body.access_token, job_id)
@@ -71,10 +83,10 @@ async def get_status(plan: PlanInfo = Depends(require_plus)):
         logger.warning(f"Could not query email sync status for user {user_id}: {e}")
         raise HTTPException(status_code=404, detail="No sync job found.")
 
-    if not result.data:
+    if not _rows(result):
         raise HTTPException(status_code=404, detail="No sync job found.")
 
-    row = result.data[0]
+    row = _first(result)
     return EmailSyncJobOut(
         job_id=row.get("id"),
         status=row.get("status") or "pending",
@@ -98,10 +110,10 @@ async def acknowledge_job(job_id: str, plan: PlanInfo = Depends(require_plus)):
         .execute()
     )
 
-    if not result.data:
+    if not _rows(result):
         raise HTTPException(status_code=404, detail="Job not found.")
 
-    if result.data[0]["status"] not in ("complete", "failed"):
+    if _first(result).get("status") not in ("complete", "failed"):
         raise HTTPException(status_code=400, detail="Can only delete completed or failed jobs.")
 
     supabase.table("ai_processing_jobs").delete().eq("id", job_id).execute()

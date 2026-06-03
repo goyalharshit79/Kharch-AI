@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
 import settings
-from core.auth import get_current_user
+from core.auth import get_current_user, get_current_user_claims
 from core.database import supabase
 
 logger = logging.getLogger(__name__)
@@ -52,9 +52,17 @@ def _is_admin(user_id: str) -> bool:
     return False
 
 
-def _require_admin(user_id: str = Depends(get_current_user)) -> str:
+def _is_admin_claims(claims: dict) -> bool:
+    """Return True if verified JWT claims identify an admin."""
+    user_meta = claims.get("user_metadata") or {}
+    email = (claims.get("email") or user_meta.get("email") or "").lower()
+    return claims.get("sub") in ADMIN_USER_IDS or email in ADMIN_EMAILS
+
+
+def _require_admin(claims: dict = Depends(get_current_user_claims)) -> str:
     """Dependency that restricts access to admin users only."""
-    if not _is_admin(user_id):
+    user_id = claims["sub"]
+    if not (_is_admin_claims(claims) or _is_admin(user_id)):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required.",
@@ -119,9 +127,10 @@ class AdminStatsOut(BaseModel):
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.get("/check")
-async def check_admin(user_id: str = Depends(get_current_user)):
+async def check_admin(claims: dict = Depends(get_current_user_claims)):
     """Check if the current user is an admin. Safe — never raises 403."""
-    return {"is_admin": _is_admin(user_id)}
+    user_id = claims["sub"]
+    return {"is_admin": _is_admin_claims(claims) or _is_admin(user_id)}
 
 
 @router.get("/stats", response_model=AdminStatsOut)
