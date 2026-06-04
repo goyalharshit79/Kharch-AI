@@ -849,6 +849,18 @@ export default function Landing() {
                 5 min setup · Your first expense summary is on us
               </p>
             </motion.div>
+
+            <motion.div
+              className="mt-5 max-w-xl border border-amber-300/40 bg-amber-50/80 backdrop-blur-sm px-4 py-3 text-xs text-amber-900 leading-relaxed"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 1.75 }}
+            >
+              <span className="font-bold">Important during Google sign-in:</span>{' '}
+              tick the Gmail permission checkbox that says{' '}
+              <span className="font-semibold">"View your email messages and settings"</span>.
+              KharchAI needs this read-only access to find transaction emails and build your expense summary.
+            </motion.div>
           </div>
 
           {/* Stats strip */}
