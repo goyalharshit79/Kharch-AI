@@ -13,7 +13,7 @@ import logging
 import random
 
 from google import genai
-from google.genai.types import GenerateContentConfig
+from google.genai.types import GenerateContentConfig, ThinkingConfig, ThinkingLevel
 from google.api_core.exceptions import ResourceExhausted
 
 import settings
@@ -26,6 +26,21 @@ _client = genai.Client(
     project=settings.VERTEX_AI_PROJECT_ID,
     location=settings.VERTEX_AI_LOCATION,
 )
+
+
+
+def _no_thinking(model: str) -> ThinkingConfig | None:
+    """
+    Gemini 2.5 Flash "thinks" by default and thinking tokens are billed as output.
+    Extraction / categorisation don't need it, so turn it off where the model supports a budget.
+    """
+    if model.startswith("gemini-2.5"):
+        return ThinkingConfig(thinking_budget=0)
+    if model.startswith("gemini-3"):
+        # Gemini 3 can't fully disable thinking; MINIMAL is the cheapest level.
+        return ThinkingConfig(thinking_level=ThinkingLevel.MINIMAL)
+    return None
+
 
 # Retry config
 MAX_RETRIES = 5
@@ -101,8 +116,9 @@ async def parse_email_batch(emails: list[dict], user_prompt: str | None = None) 
         config=GenerateContentConfig(
             system_instruction=EMAIL_PARSE_SYSTEM_PROMPT + format_user_prefs(user_prompt),
             temperature=0.1,
-            max_output_tokens=4096,
+            max_output_tokens=3072,
             response_mime_type="application/json",
+            thinking_config=_no_thinking(settings.VERTEX_AI_MODEL),
         ),
     )
 
@@ -142,7 +158,7 @@ async def generate_weekly_insight(metrics: dict, category_data: list[dict], top_
     )
 
     response = await _call_with_retry(
-        model=settings.VERTEX_AI_MODEL,
+        model=settings.VERTEX_AI_REPORT_MODEL,
         contents=prompt,
         config=GenerateContentConfig(
             system_instruction=WEEKLY_INSIGHT_SYSTEM_PROMPT + format_user_prefs(user_prompt),
@@ -175,6 +191,7 @@ async def categorize_expense(merchant: str, description: str = "", user_prompt: 
             temperature=0.1,
             max_output_tokens=256,
             response_mime_type="application/json",
+            thinking_config=_no_thinking(settings.VERTEX_AI_MODEL),
         ),
     )
 

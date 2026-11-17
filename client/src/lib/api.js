@@ -40,7 +40,7 @@ function friendlyMessage(status, serverMessage) {
   if (status === 404) return 'The requested resource was not found.';
   if (status === 409) return 'This action conflicts with existing data. Please refresh and try again.';
   if (status === 422) return serverMessage || 'The data you submitted is invalid. Please check and try again.';
-  if (status === 429) return 'Too many requests. Please wait a moment and try again.';
+  if (status === 429) return serverMessage || 'Too many requests. Please wait a moment and try again.';
   if (status >= 500) return 'Something went wrong on our end. Please try again in a moment.';
   return serverMessage || 'Something went wrong. Please try again.';
 }
@@ -79,8 +79,10 @@ export async function fetchWithAuth(endpoint, options = {}) {
       'Authorization': `Bearer ${token}`,
     };
 
+    // eslint-disable-next-line no-unused-vars
+    const { raw, _attempt, _retried, ...fetchOptions } = options;
     response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
+      ...fetchOptions,
       headers,
     });
   } catch (err) {
@@ -97,7 +99,10 @@ export async function fetchWithAuth(endpoint, options = {}) {
 
   if (!response.ok) {
     // Retry on 429 (rate limit) or 5xx (server error) with backoff
-    if ((response.status === 429 || response.status >= 500) && attempt < MAX_RETRIES) {
+    // A daily AI cap (429 DAILY_LIMIT) won't clear by retrying.
+    const isDailyLimit = response.status === 429
+      && (await response.clone().json().catch(() => null))?.detail?.code === 'DAILY_LIMIT';
+    if ((response.status === 429 || response.status >= 500) && !isDailyLimit && attempt < MAX_RETRIES) {
       // Respect Retry-After header if present
       const retryAfter = response.headers.get('Retry-After');
       const delay = retryAfter
@@ -162,6 +167,11 @@ export async function fetchWithAuth(endpoint, options = {}) {
 
   if (response.status === 204) {
     return null;
+  }
+
+  // Streaming callers (e.g. assistant SSE) need the Response itself.
+  if (options.raw) {
+    return response;
   }
 
   return response.json();

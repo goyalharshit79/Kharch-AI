@@ -19,6 +19,7 @@ from datetime import datetime, timezone, timedelta
 
 from fastapi import Depends, HTTPException, status
 
+import settings
 from core.auth import get_current_user_claims
 from core.database import supabase
 
@@ -26,8 +27,9 @@ logger = logging.getLogger(__name__)
 
 # Plan hierarchy: higher number = more access
 PLAN_HIERARCHY = {"plus": 1, "pro": 2, "trial": 2}  # trial = pro-level
-ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
-ADMIN_USER_IDS = {"33be8727-8df2-43ec-957d-f36c293f551a"}
+# Admins come from env (ADMIN_EMAILS / ADMIN_USER_IDS) or profiles.role = 'admin' — not hard-coded.
+ADMIN_EMAILS = settings.ADMIN_EMAILS
+ADMIN_USER_IDS = settings.ADMIN_USER_IDS
 
 # Grace period for trial expiry to handle clock skew
 TRIAL_GRACE_HOURS = 1

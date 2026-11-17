@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, Query
 
 from core.database import supabase
 from core.plans import PlanInfo, require_pro
+from core.usage import consume
 from ai.vertex import _client
 from ai.prompts import format_user_prefs
 from google.genai.types import GenerateContentConfig
@@ -132,6 +133,7 @@ async def generate_report(
             }
 
     # ── Generate fresh report ────────────────────────────────────────────
+    consume(plan.user_id, "report")  # daily cap
     # Clamp days to allowed values
     if days not in (7, 14, 15, 30):
         days = 14

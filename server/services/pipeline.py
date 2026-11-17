@@ -1,17 +1,21 @@
 """
-Email sync pipeline: fetch Gmail in batches → deduplicate → parse with AI (batched) → save transactions.
+Email sync pipeline: fetch Gmail in batches → deduplicate → rules first → AI parse (batched,
+only what the rules can't read) → save transactions.
 """
 
 import logging
 from datetime import datetime, timezone
 
+import settings
 from core.database import supabase
-from ai.vertex import parse_email_batch, categorize_expense
+from ai.vertex import parse_email_batch
 from services.gmail import fetch_email_batch
+from services.rules_parser import categorize, has_money_amount, html_to_text, parse_alert, should_skip
 
 logger = logging.getLogger(__name__)
 
 AI_BATCH_SIZE = 10  # Number of emails per AI call
+RULES_MAX_CHARS = 1500  # Only trust rules on alert-sized emails; long/complex mails go to the LLM
 
 
 def _rows(resp) -> list[dict]:
@@ -100,8 +104,106 @@ def _transaction_exists(user_id: str, merchant: str, amount: float, transaction_
     return len(_rows(result)) > 0
 
 
-async def _process_batch(user_id: str, emails: list[dict], job_id: int, category_map: dict, fallback_id: int, running_totals: dict, user_prompt: str | None = None):
-    """Process a single batch: deduplicate → AI parse (batched) → save transactions."""
+def _get_merchant_rules(user_id: str) -> dict[str, int]:
+    """User-taught merchant → category_id (migration 016). Empty if the table doesn't exist yet."""
+    try:
+        rows = _rows(
+            supabase.table("merchant_category_rules").select("merchant, category_id").eq("user_id", user_id).execute()
+        )
+        return {r["merchant"]: r["category_id"] for r in rows}
+    except Exception:
+        return {}
+
+
+def _resolve_category(name: str | None, merchant: str, description: str, category_map: dict, fallback_id: int, merchant_rules: dict) -> int:
+    """User rule → model/rules suggestion → keyword rules → Other. No per-transaction AI call."""
+    learned = merchant_rules.get((merchant or "").strip().lower())
+    if learned:
+        return learned
+    cat_id = category_map.get((name or "").lower())
+    if cat_id:
+        return cat_id
+    return category_map.get(categorize(f"{merchant} {description}").lower(), fallback_id)
+
+
+def _save_txn(user_id: str, *, merchant: str, amount: float, txn_date: str, currency: str, description: str,
+              category_id: int, payment_method: str | None, bank_name: str | None, running_totals: dict) -> None:
+    if _transaction_exists(user_id, merchant, amount, txn_date):
+        running_totals["skipped"] += 1
+        return
+    supabase.table("transactions").insert({
+        "user_id": user_id,
+        "merchant": merchant,
+        "amount": amount,
+        "currency": currency,
+        "transaction_date": txn_date,
+        "description": description,
+        "category_id": category_id,
+        "source": "email",
+        "payment_method": payment_method,
+        "bank_name": bank_name,
+    }).execute()
+    running_totals["created"] += 1
+
+
+def _triage_with_rules(user_id: str, emails: list[dict], category_map: dict, fallback_id: int,
+                       merchant_rules: dict, running_totals: dict) -> list[dict]:
+    """
+    Handle what the rules can, return the rest for the LLM.
+      - no money amount at all -> not a transaction (skip, no AI)
+      - short alert that is an OTP / reminder / failed / promo -> skip, no AI
+      - short alert the rules parse confidently (debit) -> save, no AI
+    """
+    for_ai = []
+    handled_ids = []
+    for email in emails:
+        text = html_to_text(f"{email.get('subject', '')}. {email.get('body', '')}")
+        short = len(text) <= RULES_MAX_CHARS
+        if not has_money_amount(text):
+            running_totals["processed"] += 1
+            running_totals["skipped"] += 1
+            running_totals["rules_skipped"] += 1
+            handled_ids.append(email["gmail_message_id"])
+            continue
+        received = None
+        if email.get("received_at"):
+            try:
+                received = datetime.fromisoformat(email["received_at"]).replace(tzinfo=None)
+            except ValueError:
+                received = None
+        r = parse_alert(text, received=received, sender=email.get("sender", "")) if short else None
+        if short and r is None and should_skip(text):
+            running_totals["processed"] += 1
+            running_totals["skipped"] += 1
+            running_totals["rules_skipped"] += 1
+            handled_ids.append(email["gmail_message_id"])
+            continue
+        if r is not None and r.confident and r.type == "debit":
+            running_totals["processed"] += 1
+            running_totals["rules_parsed"] += 1
+            description = f"{r.payment_method} payment to {r.merchant}"
+            _save_txn(
+                user_id,
+                merchant=r.merchant or "Unknown",
+                amount=r.amount,
+                txn_date=r.transaction_date,
+                currency="INR",
+                description=description,
+                category_id=_resolve_category(r.category, r.merchant or "", description, category_map, fallback_id, merchant_rules),
+                payment_method=r.payment_method,
+                bank_name=r.bank_name,
+                running_totals=running_totals,
+            )
+            handled_ids.append(email["gmail_message_id"])
+            continue
+        for_ai.append(email)
+    _record_processed(user_id, handled_ids)
+    return for_ai
+
+
+async def _process_batch(user_id: str, emails: list[dict], job_id: int, category_map: dict, fallback_id: int, running_totals: dict, user_prompt: str | None = None, merchant_rules: dict | None = None):
+    """Process a single batch: deduplicate → rules → AI parse (batched, leftovers only) → save transactions."""
+    merchant_rules = merchant_rules or {}
 
     # Deduplicate: filter out already-processed emails
     all_gmail_ids = [e["gmail_message_id"] for e in emails]
@@ -119,12 +221,26 @@ async def _process_batch(user_id: str, emails: list[dict], job_id: int, category
         logger.info("All emails in this batch were already processed")
         return
 
+    if settings.RULES_FIRST_PARSING:
+        new_emails = _triage_with_rules(user_id, new_emails, category_map, fallback_id, merchant_rules, running_totals)
+        if not new_emails:
+            _update_job(
+                job_id,
+                status="processing",
+                total_items=running_totals["total"],
+                processed_items=running_totals["processed"],
+                created_transactions=running_totals["created"],
+                skipped_emails=running_totals["skipped"],
+            )
+            return
+
     # AI parse in sub-batches of AI_BATCH_SIZE
     for chunk_start in range(0, len(new_emails), AI_BATCH_SIZE):
         chunk = new_emails[chunk_start:chunk_start + AI_BATCH_SIZE]
         chunk_gmail_ids = [e["gmail_message_id"] for e in chunk]
 
         try:
+            running_totals["ai_calls"] += 1
             ai_results = await parse_email_batch(chunk, user_prompt=user_prompt)
         except Exception as e:
             logger.error(f"AI batch parse failed: {e}")
@@ -167,41 +283,19 @@ async def _process_batch(user_id: str, emails: list[dict], job_id: int, category
                     running_totals["skipped"] += 1
                     continue
 
-                # Duplicate check
-                if _transaction_exists(user_id, merchant, amount, txn_date):
-                    running_totals["skipped"] += 1
-                    continue
-
-                # Resolve category
-                cat_suggestion = txn.get("category_suggestion", "").lower()
-                category_id = category_map.get(cat_suggestion)
-
-                if not category_id:
-                    try:
-                        cat_result = await categorize_expense(merchant, description, user_prompt=user_prompt)
-                        cat_name = cat_result.get("category", "Other").lower()
-                        category_id = category_map.get(cat_name, fallback_id)
-                    except Exception:
-                        category_id = fallback_id
-
-                # Final safety net
-                if not category_id:
-                    category_id = fallback_id
-
-                supabase.table("transactions").insert({
-                    "user_id": user_id,
-                    "merchant": merchant,
-                    "amount": amount,
-                    "currency": currency,
-                    "transaction_date": txn_date,
-                    "description": description,
-                    "category_id": category_id,
-                    "source": "email",
-                    "payment_method": payment_method,
-                    "bank_name": bank_name,
-                }).execute()
-
-                running_totals["created"] += 1
+                running_totals["ai_parsed"] += 1
+                _save_txn(
+                    user_id,
+                    merchant=merchant,
+                    amount=amount,
+                    txn_date=txn_date,
+                    currency=currency,
+                    description=description,
+                    category_id=_resolve_category(txn.get("category_suggestion"), merchant, description, category_map, fallback_id, merchant_rules),
+                    payment_method=payment_method,
+                    bank_name=bank_name,
+                    running_totals=running_totals,
+                )
 
         # Record this chunk as processed
         _record_processed(user_id, chunk_gmail_ids)
@@ -235,7 +329,9 @@ async def run_email_sync(user_id: str, access_token: str, job_id: int):
         else:
             logger.info("First sync: fetching last 7 days of emails")
 
-        running_totals = {"total": 0, "processed": 0, "created": 0, "skipped": 0}
+        running_totals = {"total": 0, "processed": 0, "created": 0, "skipped": 0,
+                          "rules_parsed": 0, "rules_skipped": 0, "ai_parsed": 0, "ai_calls": 0}
+        merchant_rules = _get_merchant_rules(user_id)
         page_token = None
         batch_num = 0
 
@@ -256,7 +352,7 @@ async def run_email_sync(user_id: str, access_token: str, job_id: int):
             _update_job(job_id, status="processing", total_items=running_totals["total"])
 
             # Process this batch (deduplicate + AI parse + save)
-            await _process_batch(user_id, emails, job_id, category_map, fallback_id, running_totals, user_prompt=user_prompt)
+            await _process_batch(user_id, emails, job_id, category_map, fallback_id, running_totals, user_prompt=user_prompt, merchant_rules=merchant_rules)
 
             # Free the batch from memory
             del emails
@@ -281,7 +377,8 @@ async def run_email_sync(user_id: str, access_token: str, job_id: int):
         logger.info(
             f"Email sync complete for user {user_id}: "
             f"{running_totals['total']} fetched, {running_totals['created']} new transactions, "
-            f"{running_totals['skipped']} skipped/duplicates"
+            f"{running_totals['skipped']} skipped/duplicates; rules parsed {running_totals['rules_parsed']}, "
+            f"rules skipped {running_totals['rules_skipped']}, AI calls {running_totals['ai_calls']}"
         )
 
     except Exception as e:

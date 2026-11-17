@@ -34,9 +34,22 @@ SUPABASE_JWT_AUDIENCE: str = "authenticated"
 # --- Vertex AI ---
 VERTEX_AI_PROJECT_ID: str = os.getenv("VERTEX_AI_PROJECT_ID", "")
 VERTEX_AI_LOCATION: str = os.getenv("VERTEX_AI_LOCATION", "global")
-VERTEX_AI_MODEL: str = os.getenv("VERTEX_AI_MODEL", "gemini-2.5-flash")
+# Parsing / categorisation are simple extraction jobs: the cheapest model is enough.
+VERTEX_AI_MODEL: str = os.getenv("VERTEX_AI_MODEL", "gemini-2.5-flash-lite")
 VERTEX_AI_REPORT_MODEL: str = os.getenv("VERTEX_AI_REPORT_MODEL", "gemini-2.5-flash")
 VERTEX_AI_CHAT_MODEL: str = os.getenv("VERTEX_AI_CHAT_MODEL", "gemini-2.5-flash")
+
+# --- AI cost controls ---
+# Daily per-user caps (0 = unlimited). Counted in the ai_usage table (migration 016).
+AI_DAILY_CHAT_LIMIT: int = int(os.getenv("AI_DAILY_CHAT_LIMIT", "80"))  # model calls, incl. tool-call rounds
+AI_DAILY_REPORT_LIMIT: int = int(os.getenv("AI_DAILY_REPORT_LIMIT", "5"))
+AI_DAILY_INSIGHTS_LIMIT: int = int(os.getenv("AI_DAILY_INSIGHTS_LIMIT", "5"))  # forced regenerations
+# Parse emails with rules first; only send what the rules can't read to Gemini.
+RULES_FIRST_PARSING: bool = os.getenv("RULES_FIRST_PARSING", "true").lower() in ("1", "true", "yes")
+
+# --- Admins (comma-separated). Admins can also be marked with profiles.role = 'admin'. ---
+ADMIN_EMAILS: set[str] = {e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()}
+ADMIN_USER_IDS: set[str] = {u.strip() for u in os.getenv("ADMIN_USER_IDS", "").split(",") if u.strip()}
 
 # --- Google OAuth (for server-side token refresh) ---
 GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "")

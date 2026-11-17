@@ -24,13 +24,9 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 # Access is granted if user_id OR email matches any entry in these sets.
 # Email-based matching is the primary guarantee — UUID is a fast-path fallback.
 
-ADMIN_EMAILS: set[str] = {
-    "goyalharshit79@gmail.com",
-}
-
-ADMIN_USER_IDS: set[str] = {
-    "33be8727-8df2-43ec-957d-f36c293f551a",  # Harshit Goyal
-}
+# Configured via env (ADMIN_EMAILS / ADMIN_USER_IDS). profiles.role = 'admin' also grants access.
+ADMIN_EMAILS: set[str] = settings.ADMIN_EMAILS
+ADMIN_USER_IDS: set[str] = settings.ADMIN_USER_IDS
 
 
 def _is_admin(user_id: str) -> bool:
@@ -40,12 +36,15 @@ def _is_admin(user_id: str) -> bool:
     try:
         resp = (
             supabase.table("profiles")
-            .select("email")
+            .select("email, role")
             .eq("id", user_id)
             .maybe_single()
             .execute()
         )
-        if resp.data and (resp.data.get("email") or "").lower() in ADMIN_EMAILS:
+        if resp.data and (
+            resp.data.get("role") == "admin"
+            or (resp.data.get("email") or "").lower() in ADMIN_EMAILS
+        ):
             return True
     except Exception as e:
         logger.warning(f"Admin email check failed: {e}")

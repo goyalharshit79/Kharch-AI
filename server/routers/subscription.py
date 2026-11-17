@@ -20,8 +20,8 @@ from core.database import supabase
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/subscription", tags=["subscription"])
-ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
-ADMIN_USER_IDS = {"33be8727-8df2-43ec-957d-f36c293f551a"}
+ADMIN_EMAILS = settings.ADMIN_EMAILS
+ADMIN_USER_IDS = settings.ADMIN_USER_IDS
 
 # Initialize Razorpay client (lazy — will fail at call time if keys missing)
 _rzp = None

@@ -1,120 +1,24 @@
 import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
 import { MoreHorizontal, Send, Cpu, X, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
-import { functionDeclarations, executeFunction, getFunctionStatus } from '../lib/assistantTools';
+import { executeFunction, getFunctionStatus } from '../lib/assistantTools';
+import { fetchWithAuth, PlanError } from '../lib/api';
 
-const VERTEX_API_KEY = import.meta.env.VITE_VERTEX_API_KEY;
-const VERTEX_MODEL = import.meta.env.VITE_VERTEX_MODEL || 'gemini-2.5-flash';
-const VERTEX_STREAM_URL = `https://aiplatform.googleapis.com/v1/publishers/google/models/${VERTEX_MODEL}:streamGenerateContent?alt=sse&key=${VERTEX_API_KEY}`;
-// Non-streaming fallback for function-call-only turns (faster round-trips)
-const VERTEX_URL = `https://aiplatform.googleapis.com/v1/publishers/google/models/${VERTEX_MODEL}:generateContent?key=${VERTEX_API_KEY}`;
-
-function buildSystemPrompt() {
-  const today = new Date().toLocaleDateString('en-CA');
-  const user = (() => {
-    try { return JSON.parse(localStorage.getItem('ee_user') || '{}'); } catch { return {}; }
-  })();
-  const userPrompt = user.user_prompt;
-  const prefSection = userPrompt && userPrompt.trim()
-    ? `\n\n## User Preferences\n${userPrompt.trim()}`
-    : '';
-
-  return `You are **KharchAI** — a smart, concise financial assistant embedded in the user's expense-tracking app.
-You have access to the user's REAL financial data through function calls. ALWAYS call functions to get actual data — NEVER make up numbers, transactions, or categories.
-
-Today's date: ${today}
-User: ${user.full_name || user.name || 'User'} (${user.email || 'unknown'})
-Currency: INR (₹). Always format amounts as ₹X,XXX.
-
-## Your capabilities
-- **View transactions**: list, search, filter by category/merchant/date/amount
-- **Manage transactions**: add, update, delete (ALWAYS confirm destructive actions with the user first)
-- **Dashboard**: spending totals, trends, daily breakdown, category distribution
-- **AI insights**: weekly financial analysis, recommendations, spending projections
-- **Email sync**: trigger Gmail sync, check sync progress
-- **Profile**: view user information
-- **Navigation**: navigate to dashboard, ledger, intelligence, or profile pages
-
-## Guidelines
-1. **BE PROACTIVE — ACT FIRST, ASK LATER.** When the user asks something, ALWAYS call the relevant function(s) immediately. Do NOT ask clarifying questions before fetching data. Show results first, then ask the user what they want to do.
-2. **Searching**: When the user mentions a merchant name (e.g. "Swiggy", "Amazon", "Zomato"), use \`search_transactions\` or \`list_transactions\` with the merchant name as the \`search\` / \`query\` parameter. NEVER ask "which transaction?" without first searching.
-3. **Delete/Update flow**: When the user says "delete my Swiggy transaction", FIRST search for matching transactions, THEN show them in a numbered list, THEN ask which one to delete/update. Never ask for IDs or dates upfront.
-4. **Adding transactions**: For "add ₹500 for coffee", call \`add_transaction\` immediately with sensible defaults (today's date, best-guess category). Only the merchant, amount, and category are truly required — fill in smart defaults for everything else. If the user mentions a payment method (e.g. "UPI", "credit card"), use it. If they don't specify bank_name but you know from their previous transactions (e.g. most UPI transactions use "HDFC Bank"), infer it. Tell the user what you assumed: "Added ₹500 for coffee under Food (assumed UPI via HDFC based on your history)."
-5. Present data cleanly using **markdown**: use bullet points, bold key numbers (**₹1,234**), and keep it scannable.
-6. Keep responses concise — 2-4 sentences for simple queries, bullet/numbered lists for data.
-7. Be warm but professional. No emoji unless the user uses them first.
-8. If the user asks about something outside finance/the app, politely redirect.
-9. ALWAYS format amounts as **₹X,XXX** (bold, with comma separators).
-10. **Navigation**: Whenever the user says "show me", "take me to", "go to", or "open" a page (dashboard, ledger, intelligence, profile), ALWAYS call \`navigate_to\` to physically navigate them there. Do NOT just fetch and display data — the user wants to SEE the actual page. You can call \`navigate_to\` alongside other functions (e.g. navigate to dashboard AND fetch dashboard data). If the user says "show me the 7d dashboard", navigate to dashboard AND mention they can select the 7-day view.${prefSection}`;
-}
+// Chat goes through our backend (/api/assistant/chat/stream): the Gemini key stays on the
+// server, the system prompt and tools are server-side, and per-user daily caps apply.
+// The server replies in the same SSE shape as Vertex `streamGenerateContent?alt=sse`.
 
 /**
- * Non-streaming call to Vertex AI. Used for follow-up turns after function
- * execution, where we don't need streaming and want faster round-trips.
- */
-async function callVertexAI(contents) {
-  const body = {
-    contents,
-    systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-    tools: [{ functionDeclarations }],
-  };
-
-  const res = await fetch(VERTEX_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const msg = err?.error?.message || `Vertex AI error (${res.status})`;
-    throw new Error(msg);
-  }
-
-  const data = await res.json();
-  const candidate = data.candidates?.[0];
-  if (!candidate?.content?.parts) {
-    throw new Error('No response from AI');
-  }
-
-  const functionCalls = [];
-  const textParts = [];
-  const allParts = candidate.content.parts; // preserve all parts including thought signatures
-  for (const part of allParts) {
-    if (part.functionCall) functionCalls.push(part.functionCall);
-    else if (part.text) textParts.push(part.text);
-  }
-
-  return {
-    functionCalls: functionCalls.length > 0 ? functionCalls : null,
-    text: textParts.length > 0 ? textParts.join('') : null,
-    rawParts: allParts,
-  };
-}
-
-/**
- * Streaming call to Vertex AI. Reads SSE events, invokes `onToken` for every
- * text delta, and accumulates any functionCall parts. Returns the final result
- * with all function calls (if any) and the full assembled text.
+ * Streaming chat turn. Reads SSE events, invokes `onToken` for every text delta,
+ * and accumulates any functionCall parts. Returns the final result with all
+ * function calls (if any), the full text, and the raw model parts (incl. thought signatures).
  */
 async function callVertexAIStream(contents, onToken) {
-  const body = {
-    contents,
-    systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-    tools: [{ functionDeclarations }],
-  };
-
-  const res = await fetch(VERTEX_STREAM_URL, {
+  const res = await fetchWithAuth('/assistant/chat/stream', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ contents }),
+    raw: true,
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const msg = err?.error?.message || `Vertex AI error (${res.status})`;
-    throw new Error(msg);
-  }
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -140,11 +44,11 @@ async function callVertexAIStream(contents, onToken) {
       let json;
       if (trimmed.startsWith('data: ')) {
         try { json = JSON.parse(trimmed.slice(6)); } catch { continue; }
-      } else if (trimmed.startsWith('{')) {
-        try { json = JSON.parse(trimmed); } catch { continue; }
       } else {
         continue;
       }
+
+      if (json?.error) throw new Error(json.error.message || 'AI service error');
 
       const parts = json?.candidates?.[0]?.content?.parts;
       if (!parts) continue;
@@ -154,7 +58,7 @@ async function callVertexAIStream(contents, onToken) {
         allModelParts.push(part);
         if (part.functionCall) {
           allFunctionCalls.push(part.functionCall);
-        } else if (part.text) {
+        } else if (part.text && !part.thought) {
           fullText += part.text;
           onToken(part.text);
         }
@@ -425,14 +329,16 @@ export default function AssistantSidebar({ onClose, navigate }) {
       let errorMsg = 'Something went wrong. Please try again.';
       const raw = err?.message || String(err);
       console.error('[Assistant] Raw error message:', raw);
-      if (raw.includes('API key not valid') || raw.includes('API_KEY_INVALID')) {
-        errorMsg = 'The Vertex AI API key is missing or invalid. Check VITE_VERTEX_API_KEY in your .env.';
+      if (err instanceof PlanError) {
+        errorMsg = 'The assistant is part of KharchAI Pro. Upgrade to keep chatting.';
+      } else if (raw.includes('Daily chat limit')) {
+        errorMsg = raw;
       } else if (raw.includes('quota') || raw.includes('429') || raw.includes('RESOURCE_EXHAUSTED')) {
         errorMsg = 'AI rate limit reached. Please wait a moment and try again.';
       } else if (raw.includes('model') && raw.includes('not found')) {
         errorMsg = 'AI model not available. Please check the model configuration.';
       } else if (raw.includes('NetworkError') || raw.includes('Failed to fetch')) {
-        errorMsg = 'Could not reach Vertex AI. Check your internet connection.';
+        errorMsg = 'Could not reach the server. Check your internet connection.';
       }
       // Update the streaming placeholder with error message
       setMessages(prev =>

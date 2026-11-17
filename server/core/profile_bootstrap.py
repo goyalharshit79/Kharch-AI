@@ -1,9 +1,11 @@
 from datetime import datetime, timedelta, timezone
 
+import settings
 from core.database import supabase
 
-ADMIN_EMAILS = {"goyalharshit79@gmail.com"}
-ADMIN_USER_IDS = {"33be8727-8df2-43ec-957d-f36c293f551a"}
+# Admins come from env (ADMIN_EMAILS / ADMIN_USER_IDS); existing admins keep profiles.role = 'admin'.
+ADMIN_EMAILS = settings.ADMIN_EMAILS
+ADMIN_USER_IDS = settings.ADMIN_USER_IDS
 
 
 def _data(resp):
@@ -23,9 +25,6 @@ def _select_profile(user_id: str) -> dict | None:
 
 def ensure_profile_for_user(user_id: str, email: str | None, full_name: str | None, avatar_url: str | None) -> dict:
     row = _select_profile(user_id)
-
-    if not email and user_id in ADMIN_USER_IDS:
-        email = "goyalharshit79@gmail.com"
 
     email_l = (email or "").lower()
     is_admin = (email_l in ADMIN_EMAILS) or (user_id in ADMIN_USER_IDS)

@@ -20,7 +20,7 @@ npm run preview      # Preview production build
 pip install -r requirements.txt              # Install dependencies
 uvicorn main:app --reload --port 8000        # Dev server with hot reload
 ```
-No test runner or linter is configured for either side.
+Server tests: `python -m pytest tests` (rules parser). Mobile app: see `mobile/` (`npm test`, `npm run typecheck`).
 
 ## Architecture
 
@@ -32,7 +32,7 @@ React 19 (Vercel) <--REST/JWT--> FastAPI (Cloud Run) <--> Supabase (PostgreSQL)
 
 - **Auth**: Google OAuth via Supabase Auth. Frontend stores JWT in localStorage (`ee_token`). Backend validates JWT (ES256 via JWKS or HS256 via secret) in `server/core/auth.py` using FastAPI `Depends()`.
 - **Database**: Supabase PostgreSQL accessed via PostgREST client (`postgrest` package), NOT an ORM. All tables have Row-Level Security. Backend uses `service_role` key to bypass RLS.
-- **AI**: Vertex AI / Gemini Enterprise Agent Platform (Gemini models) for insights, reports, email parsing, and chat. Client in `server/ai/vertex.py` (with exponential-backoff retry for rate limits), prompts in `server/ai/prompts.py`. Separate model env vars for general / reports / chat. The chat assistant on the frontend calls Vertex AI directly via API key.
+- **AI**: Vertex AI / Gemini Enterprise Agent Platform (Gemini models) for insights, reports, email parsing, and chat. Client in `server/ai/vertex.py` (with exponential-backoff retry for rate limits), prompts in `server/ai/prompts.py`. Separate model env vars for general / reports / chat. Email parsing is rules-first (`server/services/rules_parser.py`, tests in `server/tests`); only alerts the rules can't read go to Gemini. The web chat assistant streams through `POST /api/assistant/chat/stream` (no API key in the browser); per-user daily AI caps live in `server/core/usage.py` (migration 016).
 - **Payments**: Razorpay subscriptions with webhook handling. Three tiers: Trial (free), Plus, Pro. Trial users get pro-level access during the trial window (`PLAN_HIERARCHY` in `server/core/plans.py`), with a 1-hour grace period after expiry.
 - **MCP**: FastMCP server in `server/mcp_server.py`. Supports stdio, SSE, and a hosted multi-user mode (token-based auth, gated by `MCP_HOSTED`).
 
@@ -47,7 +47,7 @@ React 19 (Vercel) <--REST/JWT--> FastAPI (Cloud Run) <--> Supabase (PostgreSQL)
 ## Environment
 
 Both `client/.env.example` and `server/.env.example` exist. Key variables:
-- Client: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`, `VITE_VERTEX_API_KEY`, `VITE_VERTEX_MODEL`
+- Client: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`
 - Server: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` (plus `SUPABASE_JWT_ALGORITHM`, `SUPABASE_JWT_AUDIENCE`), `VERTEX_AI_PROJECT_ID`, `VERTEX_AI_LOCATION`, `VERTEX_AI_MODEL`, `VERTEX_AI_REPORT_MODEL`, `VERTEX_AI_CHAT_MODEL`, `GOOGLE_CLIENT_*`, `RAZORPAY_*`, `ALLOWED_ORIGINS`, `HOST`, `PORT`, `ENV`, `MCP_HOSTED`, `MCP_BASE_URL`
 
 ## Deployment

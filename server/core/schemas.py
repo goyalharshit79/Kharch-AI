@@ -54,7 +54,7 @@ class TransactionCreate(BaseModel):
     category_id: int
     amount: float
     transaction_date: str  # ISO date string e.g. "2026-03-14"
-    currency: str = "USD"
+    currency: str = "INR"
     description: Optional[str] = None
     source: Optional[str] = "manual"
     tags: Optional[list[str]] = None
@@ -77,7 +77,7 @@ class TransactionOut(BaseModel):
     category_name: Optional[str] = None
     amount: float
     transaction_date: str
-    currency: str = "USD"
+    currency: str = "INR"
     description: Optional[str] = None
     source: Optional[str] = None
     tags: Optional[list[str]] = None

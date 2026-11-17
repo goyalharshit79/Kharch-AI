@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from core.database import supabase
 from core.schemas import AiWeeklyInsightOut
 from core.plans import PlanInfo, require_pro
+from core.usage import consume
 from ai.vertex import generate_weekly_insight, project_spending
 
 logger = logging.getLogger(__name__)
@@ -56,6 +57,9 @@ async def get_weekly_insights(
     # 3. If no generation needed, return from DB
     if not should_generate:
         return AiWeeklyInsightOut(**existing)
+
+    if force:
+        consume(plan.user_id, "insights")  # daily cap on forced regenerations
 
     # ==========================================
     # 4. Generate New Insight

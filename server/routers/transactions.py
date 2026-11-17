@@ -160,6 +160,18 @@ async def update_transaction(
     if not response.data:
         raise HTTPException(status_code=500, detail="Failed to update transaction")
 
+    # Learn: future email transactions from this merchant get the chosen category without AI.
+    if "category_id" in update_data:
+        merchant = (response.data[0].get("merchant") or "").strip().lower()
+        if merchant:
+            try:
+                supabase.table("merchant_category_rules").upsert(
+                    {"user_id": user_id, "merchant": merchant, "category_id": update_data["category_id"]},
+                    on_conflict="user_id,merchant",
+                ).execute()
+            except Exception:
+                pass  # migration 016 not applied yet
+
     # Re-fetch with category join to return the full object
     full = (
         supabase.table("transactions")

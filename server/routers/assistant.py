@@ -6,9 +6,11 @@ and returns the response (text or function calls). Function execution
 happens client-side, then results are sent back for the next turn.
 """
 
+import json
 import logging
 from datetime import date
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from google.genai.types import (
@@ -24,6 +26,7 @@ from google.genai.types import (
 
 from core.plans import PlanInfo, require_pro
 from core.database import supabase
+from core.usage import consume
 from ai.vertex import _client, _call_with_retry
 import settings
 
@@ -201,15 +204,16 @@ Currency: INR (₹). Always format amounts as ₹X,XXX.
 - **Navigation**: navigate to dashboard, ledger, intelligence, or profile pages
 
 ## Guidelines
-1. When asked about spending, ALWAYS call the relevant function first — never guess.
-2. Present data cleanly: use bullet points, bold key numbers, keep it scannable.
-3. For "how much did I spend on X" → use get_dashboard or search_transactions.
-4. For "add ₹500 for coffee" → confirm details, then call add_transaction.
-5. For delete/update → ALWAYS ask the user to confirm before executing.
-6. If a function returns an error, explain it in plain language.
-7. Keep responses concise — 2-4 sentences for simple queries, bullet lists for data.
-8. Be warm but professional. No emoji unless the user uses them first.
-9. If the user asks about something outside finance/the app, politely redirect.""" + format_user_prefs(user_prompt)
+1. **BE PROACTIVE — ACT FIRST, ASK LATER.** When the user asks something, ALWAYS call the relevant function(s) immediately. Do NOT ask clarifying questions before fetching data. Show results first, then ask the user what they want to do.
+2. **Searching**: When the user mentions a merchant name (e.g. "Swiggy", "Amazon", "Zomato"), use `search_transactions` or `list_transactions` with the merchant name as the `search` / `query` parameter. NEVER ask "which transaction?" without first searching.
+3. **Delete/Update flow**: When the user says "delete my Swiggy transaction", FIRST search for matching transactions, THEN show them in a numbered list, THEN ask which one to delete/update. Never ask for IDs or dates upfront.
+4. **Adding transactions**: For "add ₹500 for coffee", call `add_transaction` immediately with sensible defaults (today's date, best-guess category). Only merchant, amount and category are required. Tell the user what you assumed.
+5. Present data cleanly using **markdown**: bullet points, bold key numbers (**₹1,234**), keep it scannable.
+6. Keep responses concise — 2-4 sentences for simple queries, bullet/numbered lists for data.
+7. Be warm but professional. No emoji unless the user uses them first.
+8. If the user asks about something outside finance/the app, politely redirect.
+9. ALWAYS format amounts as **₹X,XXX** (bold, with comma separators).
+10. **Navigation**: When the user says "show me", "take me to", "go to" or "open" a page (dashboard, ledger, intelligence, profile), ALWAYS call `navigate_to`. You can call it alongside other functions.""" + format_user_prefs(user_prompt)
 
 
 # ── Request / Response models ───────────────────────────────────────────────
@@ -272,23 +276,79 @@ def _to_vertex_contents(messages: list[ChatMessage]) -> list[Content]:
 
 # ── Chat endpoint ───────────────────────────────────────────────────────────
 
+def _profile_context(user_id: str) -> tuple[str, str, str | None]:
+    resp = (
+        supabase.table("profiles")
+        .select("full_name, email, user_prompt")
+        .eq("id", user_id)
+        .maybe_single()
+        .execute()
+    )
+    p = resp.data or {}
+    return p.get("full_name") or "User", p.get("email") or "unknown", p.get("user_prompt")
+
+
+def _chat_config(user_id: str) -> GenerateContentConfig:
+    name, email, user_prompt = _profile_context(user_id)
+    return GenerateContentConfig(
+        system_instruction=_build_system_prompt(name, email, user_prompt=user_prompt),
+        tools=_tools,
+        temperature=0.4,
+        max_output_tokens=1536,
+    )
+
+
+MAX_HISTORY_MESSAGES = 40
+
+
+class StreamRequest(BaseModel):
+    """Conversation in Gemini wire format (camelCase parts, base64 thoughtSignature)."""
+    contents: list[dict]
+
+
+@router.post("/chat/stream")
+async def chat_stream(req: StreamRequest, plan: PlanInfo = Depends(require_pro)):
+    """
+    Streams one model turn as Server-Sent Events in the same shape as Vertex
+    `streamGenerateContent?alt=sse` (`data: {"candidates":[...]}`), so the web
+    sidebar keeps its parser. Replaces the browser calling Gemini with an API key.
+    Thought signatures and function calls are passed through unchanged.
+    """
+    consume(plan.user_id, "chat")
+    raw = req.contents[-MAX_HISTORY_MESSAGES:]
+    contents = [Content.model_validate_json(json.dumps(c)) for c in raw]
+    config = _chat_config(plan.user_id)
+
+    async def events():
+        try:
+            stream = await _client.aio.models.generate_content_stream(
+                model=settings.VERTEX_AI_CHAT_MODEL,
+                contents=contents,
+                config=config,
+            )
+            async for chunk in stream:
+                yield "data: " + chunk.model_dump_json(exclude_none=True, by_alias=True) + "\n\n"
+        except Exception as exc:
+            logger.error(f"Vertex AI chat stream error: {exc}")
+            err = {"error": {"message": "AI service is temporarily unavailable. Please try again."}}
+            yield "data: " + json.dumps(err) + "\n\n"
+
+    return StreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest, plan: PlanInfo = Depends(require_pro)):
     """
-    Proxy a chat turn through Vertex AI.
+    Proxy a chat turn through Vertex AI (non-streaming).
     Returns either a text response or function calls for the client to execute.
     """
-    user_pref_resp = supabase.table("profiles").select("user_prompt").eq("id", plan.user_id).maybe_single().execute()
-    user_prompt = (user_pref_resp.data or {}).get("user_prompt")
-    system_prompt = _build_system_prompt(req.user_name, req.user_email, user_prompt=user_prompt)
-    contents = _to_vertex_contents(req.contents)
-
-    config = GenerateContentConfig(
-        system_instruction=system_prompt,
-        tools=_tools,
-        temperature=0.4,
-        max_output_tokens=2048,
-    )
+    consume(plan.user_id, "chat")
+    contents = _to_vertex_contents(req.contents[-MAX_HISTORY_MESSAGES:])
+    config = _chat_config(plan.user_id)
 
     try:
         response = await _call_with_retry(

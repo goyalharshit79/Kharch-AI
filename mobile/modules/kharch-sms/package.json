@@ -1,0 +1,7 @@
+{
+  "name": "kharch-sms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads bank/UPI SMS and payment notifications on Android for KharchAI",
+  "main": "src/index.ts"
+}

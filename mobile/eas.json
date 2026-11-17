@@ -1,0 +1,32 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "KHARCH_SMS_PERMISSION": "1" }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "preview-sms": {
+      "extends": "preview",
+      "env": { "KHARCH_SMS_PERMISSION": "1" }
+    },
+    "production": {
+      "autoIncrement": true
+    },
+    "production-sms": {
+      "extends": "production",
+      "env": { "KHARCH_SMS_PERMISSION": "1" }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

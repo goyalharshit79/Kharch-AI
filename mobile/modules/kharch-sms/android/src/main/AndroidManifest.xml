@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      READ_SMS / RECEIVE_SMS are NOT declared here on purpose. They are added to the app
+      manifest only when KHARCH_SMS_PERMISSION=1 (see app.config.ts), so the default build
+      needs no Play SMS declaration. The notification listener needs no declaration form.
+    -->
+    <application>
+        <service
+            android:name="expo.modules.kharchsms.PaymentNotificationListener"
+            android:label="KharchAI payment alerts"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

@@ -20,7 +20,7 @@ npm run preview      # Preview production build
 pip install -r requirements.txt              # Install dependencies
 uvicorn main:app --reload --port 8000        # Dev server with hot reload
 ```
-No test runner or linter is configured for either side.
+Server tests: `python -m pytest tests` (rules parser). Mobile app: see `mobile/` (`npm test`, `npm run typecheck`).
 
 ## Architecture
 
@@ -32,7 +32,7 @@ React 19 (Vercel) <--REST/JWT--> FastAPI (Cloud Run) <--> Supabase (PostgreSQL)
 
 - **Auth**: Google OAuth via Supabase Auth. Frontend stores JWT in localStorage (`ee_token`). Backend validates JWT (ES256 via JWKS or HS256 via secret) in `server/core/auth.py` using FastAPI `Depends()`.
 - **Database**: Supabase PostgreSQL accessed via PostgREST client (`postgrest` package), NOT an ORM. All tables have Row-Level Security. Backend uses `service_role` key to bypass RLS.
-- **AI**: Vertex AI (Gemini models) for insights, reports, email parsing, and chat. Client in `server/ai/vertex.py`, prompts in `server/ai/prompts.py`. The chat assistant on the frontend calls Vertex AI directly via API key.
+- **AI**: Vertex AI (Gemini models) for insights, reports, email parsing, and chat. Client in `server/ai/vertex.py`, prompts in `server/ai/prompts.py`. Email parsing is rules-first (`server/services/rules_parser.py`, tests in `server/tests`); only alerts the rules can't read go to Gemini. The web chat assistant streams through `POST /api/assistant/chat/stream` (no API key in the browser); per-user daily AI caps live in `server/core/usage.py` (migration 016).
 - **Payments**: Razorpay subscriptions with webhook handling. Three tiers: Trial (free), Plus, Pro.
 - **MCP**: FastMCP server in `server/mcp_server.py` (stdio + SSE transport).
 
@@ -47,7 +47,7 @@ React 19 (Vercel) <--REST/JWT--> FastAPI (Cloud Run) <--> Supabase (PostgreSQL)
 ## Environment
 
 Both `client/.env.example` and `server/.env.example` exist. Key variables:
-- Client: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`, `VITE_VERTEX_API_KEY`
+- Client: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`
 - Server: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `VERTEX_AI_*`, `GOOGLE_CLIENT_*`, `RAZORPAY_*`
 
 ## Deployment
