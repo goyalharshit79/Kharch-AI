@@ -1,7 +1,8 @@
 # KharchAI — STATUS
 
 ## State
-- Live web app (React/Vite on Vercel + FastAPI on Cloud Run + Supabase + Gemini) is not redeployed. Everything below is on local branch `feat/mobile-app` and is **uncommitted**.
+- Working copy: `D:\Projects\KharchAI`, cloned from GitHub (`goyalharshit79/Kharch-AI`), branch `feat/mobile-app`. The old copy at `D:\Projects\Coding projects\Expense_tracker` is superseded.
+- All branches are pushed: `main`, `dev`, `feat/mobile-app` (mobile app + cost fixes) and the Razorpay fix branch. The cost fixes are NOT merged to `main` and the server is NOT redeployed.
 - Mobile app `mobile/` (Expo SDK 58, RN 0.88): on-device SMS parser (19 tests), Kotlin SMS/notification module, SQLite, all screens. Typecheck and lint are clean. Android SDK is installed at `D:\Tools\Android\Sdk`; build script `D:\Tools\scripts\build-kharch-apk.sh` (mirrors to `D:\kb`).
   - The Kotlin SMS module compiles, and the merged manifest has READ_SMS/RECEIVE_SMS and the notification listener.
   - Local full APK builds fail on the Windows 260-char path limit (`LongPathsEnabled=0`), so builds use **Expo cloud**.
@@ -30,8 +31,8 @@
 - None set.
 
 ## Blockers
-- GitHub credentials on laptop B are invalid (`gh auth login` needed). Local `main` is 1 commit ahead of origin.
 - Play Store: the READ_SMS build needs a Permissions Declaration. The launch build (notification access) does not.
 
 ## Last session
+- 2026-11-18 (laptop B, Claude Opus): fixed GitHub login, pushed all branches, re-cloned to `D:\Projects\KharchAI`. Deps install and all checks pass there.
 - 2026-11-17 (laptop B, Claude Opus): mobile plan and app, cost fixes, self-hosted model analysis, Android SDK and APK build.
